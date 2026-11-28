@@ -28,53 +28,124 @@ type ResearchHistory = HistoryItem & {
   research_result?: ResearchResult | null;
 };
 
+
 const sectionTitles: Record<string, string> = {
-  summary: "Tóm tắt", legal_basis: "Căn cứ pháp lý",
-  analysis: "Phân tích", conclusion: "Kết luận",
-  recommendation: "Kiến nghị", risks: "Rủi ro và lưu ý",
+  issue: "1. Vấn đề pháp lý",
+  facts: "2. Thông tin và tình tiết",
+  authority: "3. Căn cứ pháp lý",
+  analysis: "4. Phân tích pháp lý",
+  limitations: "5. Hạn chế và lưu ý",
+  next_steps: "6. Hướng xử lý tiếp theo",
 };
 
-function ResearchPanel({ result, citations, onOpenCitation }: {
+const sectionOrder = [
+  "issue",
+  "facts",
+  "authority",
+  "analysis",
+  "limitations",
+  "next_steps",
+] as const;
+
+function ResearchPanel({
+  result,
+  citations,
+  onOpenCitation,
+}: {
   result: ResearchResult;
   citations: Citation[];
   onOpenCitation: (citation: Citation) => void;
 }) {
   const statusLabels: Record<ResearchStatus, string> = {
-    draft: "Bản nháp AI — chưa thẩm định",
-    clarify: "Cần làm rõ thông tin",
-    abstain: "Chưa đủ căn cứ để trả lời",
+    draft: "Bản dự thảo — chưa thẩm định",
+    clarify: "Cần bổ sung thông tin",
+    abstain: "Chưa đủ căn cứ để kết luận",
   };
+
   return (
-    <div className="research-result" style={{ display: "grid", gap: 12 }}>
-      <strong role="status">{statusLabels[result.status]}</strong>
-      {Object.entries(result.sections ?? {}).map(([key, blocks]) => (
-        <section key={key} style={{ borderTop: "1px solid #e5e7eb", paddingTop: 10 }}>
-          <h3 style={{ fontSize: 15, marginBottom: 8 }}>{sectionTitles[key] ?? key.replaceAll("_", " ")}</h3>
-          {blocks.map((block, index) => (
-            <div key={index} style={{ marginBottom: 10 }}>
-              <p style={{ whiteSpace: "pre-wrap" }}>{block.text}</p>
-              {(block.citation_ids ?? []).map((citationId) => {
-                const citation = citations.find((c) =>
-                  String(c.source_id) === String(citationId) ||
-                  ("id" in c && String(c.id) === String(citationId))
-                );
-                return citation ? (
-                  <button key={citationId} type="button" className="citation-link"
-                    onClick={() => onOpenCitation(citation)}>
-                    {citationLabel(citation)} ↗
-                  </button>
-                ) : <small key={citationId} style={{ display: "block" }}>Mã trích dẫn: {citationId} (chưa đối chiếu được nguồn)</small>;
-              })}
-            </div>
-          ))}
-        </section>
-      ))}
-      {(result.clarification_questions ?? []).map((question, index) => (
-        <p key={`q-${index}`}>Cần làm rõ: {question}</p>
-      ))}
-      {(result.warnings ?? []).map((warning, index) => (
-        <p key={`w-${index}`} role="alert" style={{ color: "#b45309" }}>Cảnh báo: {warning}</p>
-      ))}
+    <div className="research-result">
+      <div
+        className={`research-status ${result.status}`}
+        role="status"
+      >
+        {statusLabels[result.status]}
+      </div>
+
+      {sectionOrder.map((key) => {
+        const blocks = result.sections?.[key] ?? [];
+
+        return (
+          <section key={key} className="research-section">
+            <h3>{sectionTitles[key]}</h3>
+
+            {blocks.length === 0 && (
+              <p className="research-empty">
+                Chưa có nội dung từ backend.
+              </p>
+            )}
+
+            {blocks.map((block, index) => (
+              <div key={index} className="research-block">
+                <p>{block.text}</p>
+
+                {(block.citation_ids ?? []).map(
+                  (citationId, citationIndex) => {
+                    const citation = citations.find(
+                      (c) =>
+                        String(c.source_id) === String(citationId) ||
+                        ("id" in c &&
+                          String(c.id) === String(citationId))
+                    );
+
+                    return citation ? (
+                      <button
+                        key={citationIndex}
+                        type="button"
+                        className="citation-link"
+                        onClick={() => onOpenCitation(citation)}
+                      >
+                        {citationLabel(citation)} ↗
+                      </button>
+                    ) : (
+                      <small key={citationIndex}>
+                        Mã trích dẫn: {citationId} (chưa đối chiếu được nguồn)
+                      </small>
+                    );
+                  }
+                )}
+              </div>
+            ))}
+          </section>
+        );
+      })}
+
+      {(result.clarification_questions ?? []).length > 0 && (
+        <div className="research-clarification">
+          <strong>Câu hỏi cần bổ sung</strong>
+
+          <ol>
+            {result.clarification_questions?.map((question, index) => (
+              <li key={index}>{question}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {(result.warnings ?? []).length > 0 && (
+        <div className="research-warning" role="alert">
+          <strong>Cảnh báo từ hệ thống</strong>
+
+          <ul>
+            {result.warnings?.map((warning, index) => (
+              <li key={index}>
+                {warning === "missing_context"
+                  ? "Thiếu thông tin về tình huống tra cứu."
+                  : warning}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -151,6 +222,9 @@ export default function Home() {
   const [sendErrors, setSendErrors] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [notice, setNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportErrors, setExportErrors] = useState<Record<string, string>>({});
+  const exportLock = useRef(false);
 
   // Tìm kiếm nguồn luật thật, không lấy dữ liệu luật từ hằng số giả.
   const [sourceQuery, setSourceQuery] = useState("");
@@ -192,7 +266,9 @@ export default function Home() {
           // Giữ những lượt tra cứu mới gửi trong khi GET lịch sử còn đang tải.
           const merged = new Map<string, HistoryItem>();
           for (const item of items) merged.set(item.id, item);
-          for (const item of current[id] ?? []) merged.set(item.id, item);
+          for (const item of current[id] ?? []) {
+            if (!merged.has(item.id)) merged.set(item.id, item);
+          }
           return { ...current, [id]: Array.from(merged.values()).sort(byCreatedAt) };
         });
       })
@@ -235,6 +311,18 @@ export default function Home() {
   const selectedMatter = matters.find((item) => item.id === selectedId);
   const history = histories[selectedId] ?? [];
   const latestHistory = history[history.length - 1];
+  const latestResult = latestHistory
+    ? (latestHistory as ResearchHistory).research_result ?? researchResults[latestHistory.id]
+    : null;
+  const exportReason = !selectedMatter ? "Hãy chọn hồ sơ."
+    : historyLoadingId === selectedId ? "Đang tải lịch sử."
+    : historyErrors[selectedId] ? "Không thể xác nhận lịch sử tra cứu."
+    : sendingId === selectedId ? "Đang xử lý lượt tra cứu."
+    : !latestHistory ? "Chưa có lượt tra cứu."
+    : !latestResult ? "Chưa có kết quả sáu phần để xuất Word."
+    : latestResult.status !== "draft" ? "Chỉ xuất báo cáo dự thảo; cần bổ sung thông tin hoặc căn cứ trước."
+    : !sectionOrder.every((key) => Array.isArray(latestResult.sections?.[key])) ? "Kết quả chưa đủ sáu phần."
+    : "";
   const draft = drafts[selectedId || "__unselected__"] ?? "";
   const filteredMatters = useMemo(() => matters.filter((item) => {
     const lower = search.toLowerCase();
@@ -357,36 +445,34 @@ export default function Home() {
     }
   }
 
-  function exportReport() {
-    if (!selectedMatter) return;
-    const lines = [
-      "VN TAX COPILOT - BAO CAO TRA CUU",
-      `Ma ho so: ${selectedMatter.id}`,
-      `Ten ho so: ${selectedMatter.name}`,
-      `Khach hang: ${selectedMatter.company}`,
-      `Sac thue: ${selectedMatter.tax}`,
-      `Nam ap dung: ${year}`,
-      "",
-      "LICH SU TRA CUU DA LUU TREN BACKEND",
-      ...history.flatMap((item) => [
-        `\nCau hoi: ${item.question}`,
-        `Thoi gian: ${item.created_at}`,
-        `Trang thai: ${reviewLabel(item.review_status)}`,
-        `Tra loi: ${item.answer ?? "Chua co cau tra loi AI"}`,
-        ...item.warnings.map((warning) => `Canh bao: ${warning}`),
-        ...item.citations.map((c) => `Can cu: ${citationLabel(c)} [source_id=${c.source_id}]`),
-      ]),
-      "",
-      "Tai lieu tra cuu, khong thay the viec tham dinh phap ly.",
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `bao-cao-${selectedMatter.id}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setNotice("Đã xuất báo cáo từ lịch sử API.");
+  async function exportReport() {
+    if (!selectedMatter || !latestHistory || exportReason || exportLock.current) return;
+    const matterId = selectedMatter.id;
+    const historyId = latestHistory.id;
+    exportLock.current = true;
+    setExporting(true);
+    setExportErrors((current) => ({ ...current, [matterId]: "" }));
+    setNotice("");
+    try {
+      const blob = await api.exportWord(matterId, historyId);
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `bao-cao-${historyId}.docx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } finally {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      if (selectedIdRef.current === matterId) setNotice("Đã gửi file Word tới trình duyệt để tải xuống.");
+    } catch (error) {
+      setExportErrors((current) => ({ ...current, [matterId]: getError(error) }));
+    } finally {
+      exportLock.current = false;
+      setExporting(false);
+    }
   }
 
   return (
@@ -615,7 +701,7 @@ export default function Home() {
                     </div>
                     <div className="message-bubble">
                       {(() => {
-                         const structured = researchResults[item.id] ?? (item as ResearchHistory).research_result;
+                         const structured = (item as ResearchHistory).research_result ?? researchResults[item.id];
                          return structured ? (
                            <ResearchPanel result={structured} citations={item.citations} onOpenCitation={openCitation} />
                          ) : (item.answer?.trim() || "Backend chưa cung cấp câu trả lời AI cho lượt tra cứu này.");
@@ -833,6 +919,11 @@ export default function Home() {
           </div>
         </div>
         {notice && <span className="notice-message" role="status">{notice}</span>}
+        {exportErrors[selectedId] ? (
+          <span className="notice-message" role="alert">{exportErrors[selectedId]}</span>
+        ) : exportReason && (
+          <span className="notice-message" role="status">{exportReason}</span>
+        )}
         <div className="review-actions">
           <button className="reject-button" disabled title="Backend chưa cung cấp API từ chối kết quả">
             Từ chối
@@ -840,8 +931,10 @@ export default function Home() {
           <button className="approve-button" disabled title="Backend chưa cung cấp API phê duyệt kết quả">
             ✓ Phê duyệt
           </button>
-          <button className="export-button" onClick={exportReport} disabled={!selectedMatter}>
-            ↓ Xuất báo cáo
+          <button className="export-button" onClick={exportReport}
+            disabled={exporting || !!exportReason}
+            title={exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
+            {exporting ? "Đang tải Word..." : "↓ Tải báo cáo Word"}
           </button>
         </div>
       </footer>
