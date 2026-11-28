@@ -72,7 +72,11 @@ def normalize_doc_metadata(
             "tax_types": tax_types,
             "as_of": raw_meta.get("as_of") or datetime.now(timezone.utc).replace(tzinfo=None),
             "version": str(raw_meta.get("version") or "1.0").strip(),
-            "ocr_quality_status": str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper(),
+            "ocr_quality_status": (
+                "VERIFIED"
+                if str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper() == "VERIFIED_OK"
+                else str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper()
+            ),
             "expert_review_status": str(raw_meta.get("expert_review_status") or "PENDING").strip().upper(),
         }
     )
