@@ -94,6 +94,11 @@ python -m scripts.import_legal_document --input mau.json
 Đúng khi: in ra dòng bắt đầu bằng `{"document_id": ...`.
 Báo `Mã văn bản đã tồn tại` → đã nạp từ trước, bỏ qua và làm tiếp.
 
+Nạp snapshot nhiều văn bản do registry xuất (`snapshot_v1.0-scrum39.json`, lệnh `run_batch` của nhánh `feature/05-data-legal-registry`): mỗi văn bản in 1 dòng, văn bản lỗi không chặn văn bản khác.
+```powershell
+python -m scripts.import_legal_document --input snapshot_v1.0-scrum39.json --as-of 2026-11-29
+```
+
 ## Bước 3 – Test trên giao diện (http://localhost:3000)
 
 | # | Làm gì | Đúng khi |

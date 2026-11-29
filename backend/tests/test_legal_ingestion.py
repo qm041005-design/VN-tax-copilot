@@ -378,7 +378,12 @@ def test_parser_naive_midnight_datetime_is_accepted(payload):
     assert ImportInput.model_validate(payload).document.effective_date == date(2024, 1, 1)
 
 
-@pytest.mark.parametrize("value", ["2024-01-01T00:00:00Z", datetime(2024, 1, 1, 12)])
+def test_chuoi_nua_dem_cua_registry_duoc_nhan():
+    assert legal_date("2024-01-01T00:00:00") == date(2024, 1, 1)
+
+
+@pytest.mark.parametrize("value", ["2024-01-01T00:00:00Z", datetime(2024, 1, 1, 12), "2024-01-01T12:00:00",
+                                   "2024-01-01T00:00:00+07:00"])
 def test_times_are_not_silently_truncated(value):
     with pytest.raises(ValueError):
         legal_date(value)
@@ -435,3 +440,44 @@ def test_ngay_het_hieu_luc_cua_doan_sau_van_ban_bi_tu_choi(client, payload):
     payload["chunks"][0]["expiry_date"] = "2026-01-01"
     with pytest.raises(ValidationError, match="expiry_date"):
         ImportInput.model_validate(payload)
+
+
+# --- Snapshot registry nhóm 5 (run_batch v1.0-scrum39): nhiều văn bản / 1 file, có stable_id, đoạn không có hierarchy_level
+def _snapshot_doc(code, **extra):
+    return {"source_file": f"{code}.json", "doc_code": code, "title": code, "doc_type": "UNKNOWN", "hierarchy_level": 5,
+            "source_url": "https://vanban.chinhphu.vn/x", "total_pages": 3, "tax_types": [], "effective_date": None,
+            "expiry_date": None, "status": "CHUA_XAC_DINH", "ocr_quality_status": "VERIFIED",
+            "expert_review_status": "PENDING", "version": "1.0", **extra,
+            "chunks": [{"stable_id": f"{code}::D1::K0::P0", "article_number": "1", "clause_number": "0", "point_letter": "",
+                        "citation_path": f"Điều 1, {code}", "content": f"snapshot_tax {code}", "source_page": 2,
+                        "source_url": "https://vanban.chinhphu.vn/x", "tax_types": [], "effective_date": None,
+                        "expiry_date": None, "status": "CHUA_XAC_DINH", "version": "1.0"}]}
+
+
+def test_lenh_nap_snapshot_nhieu_van_ban_moi_van_ban_mot_transaction(client, tmp_path, monkeypatch, capsys):
+    from backend.scripts import import_legal_document as cli
+    bad = _snapshot_doc("SNAP-BAD", doc_type="LUAT")  # LUAT mà hierarchy_level 5 -> importer từ chối
+    snapshot = {"summary": {}, "documents": [_snapshot_doc("SNAP-A", tax_types=["GTGT"]), bad, _snapshot_doc("SNAP-B")]}
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["x", "--input", str(path), "--as-of", "2026-11-29"])
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main()
+    assert exit_info.value.code == 1  # có 1 văn bản lỗi
+    lines = [json.loads(l) for l in capsys.readouterr().out.splitlines()]
+    assert [l["doc_code"] for l in lines] == ["SNAP-A", "SNAP-BAD", "SNAP-B"] and "error" in lines[1]
+    with SessionLocal() as db:
+        assert sorted(db.scalars(select(LegalDocument.doc_code)).all()) == ["SNAP-A", "SNAP-B"]
+        chunk = db.scalars(select(LegalChunk).join(LegalDocument).where(LegalDocument.doc_code == "SNAP-A")).one()
+        assert (chunk.hierarchy_level, chunk.source_page, chunk.document.tax_types) == (5, 2, ["VAT"])
+
+
+def test_lenh_nap_snapshot_bat_buoc_as_of(client, tmp_path, monkeypatch):
+    from backend.scripts import import_legal_document as cli
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps({"documents": [_snapshot_doc("SNAP-A")]}), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["x", "--input", str(path)])
+    with pytest.raises(SystemExit):
+        cli.main()
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(LegalDocument)) == 0

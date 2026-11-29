@@ -28,6 +28,9 @@ def legal_date(value):
     """Legal calendar dates, not instants. Reject times/zones rather than truncate."""
     if value is None:
         return None
+    # Registry nhóm 5 xuất ngày dạng "YYYY-MM-DDT00:00:00": chỉ nhận khi đúng nửa đêm, không múi giờ
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T[\d:.]+", value.strip()):
+        value = datetime.fromisoformat(value.strip())
     if isinstance(value, datetime):
         if value.tzinfo is not None or value.time() != time.min:
             raise ValueError("Ngày pháp lý phải là ngày, không có giờ hoặc múi giờ.")
