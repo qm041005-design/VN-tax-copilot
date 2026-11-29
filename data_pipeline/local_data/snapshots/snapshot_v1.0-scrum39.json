@@ -1,0 +1,1480 @@
+{
+  "summary": {
+    "snapshot_version": "v1.0-scrum39",
+    "created_at": "2026-11-29T04:28:57.820234+00:00",
+    "total_files": 10,
+    "ingested_documents": 9,
+    "failed_documents": 1,
+    "total_chunks": 75,
+    "total_segment_issues": 7
+  },
+  "documents": [
+    {
+      "source_file": "LUAT109_2025.json",
+      "doc_code": "109/2025/QH15",
+      "title": "Luật Thuế thu nhập cá nhân",
+      "doc_type": "LUAT",
+      "hierarchy_level": 1,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+      "total_pages": 10,
+      "tax_types": [
+        "TNCN"
+      ],
+      "effective_date": "2026-07-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "109/2025/QH15::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 109/2025/QH15",
+          "content": "Điều 1, 109/2025/QH15: Luật này quy định về người nộp thuế, thu nhập chịu thuế, thu nhập được miễn thuế, giảm thuế và căn cứ tính thuế thu nhập cá nhân.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D2::K1::P0",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 2, 109/2025/QH15",
+          "content": "Khoản 1, Điều 2, 109/2025/QH15: Người nộp thuế thu nhập cá nhân là cá nhân cư trú có thu nhập chịu thuế quy định tại Điều 3 của Luật này phát sinh trong và ngoài lãnh thổ Việt Nam và cá nhân không cư trú có thu nhập chịu thuế quy định tại Điều 3 của Luật này phát sinh trong lãnh thổ Việt Nam.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D2::K2::Pa",
+          "article_number": "2",
+          "clause_number": "2",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 2, Điều 2, 109/2025/QH15",
+          "content": "Điểm a, Khoản 2, Điều 2, 109/2025/QH15: Cá nhân cư trú là người đáp ứng một trong các điều kiện sau đây: Có mặt tại Việt Nam từ 183 ngày trở lên tính trong 01 năm dương lịch hoặc tính theo 12 tháng liên tục kể từ ngày đầu tiên có mặt tại Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D2::K2::Pb",
+          "article_number": "2",
+          "clause_number": "2",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 2, Điều 2, 109/2025/QH15",
+          "content": "Điểm b, Khoản 2, Điều 2, 109/2025/QH15: Cá nhân cư trú là người đáp ứng một trong các điều kiện sau đây: Có nơi ở thường xuyên tại Việt Nam, bao gồm có nơi ở đăng ký thường trú hoặc có nhà thuê để ở tại Việt Nam theo hợp đồng thuê có thời hạn.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D2::K3::P0",
+          "article_number": "2",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 2, 109/2025/QH15",
+          "content": "Khoản 3, Điều 2, 109/2025/QH15: Cá nhân không cư trú là người không đáp ứng điều kiện quy định tại khoản 2 Điều này.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D2::K4::P0",
+          "article_number": "2",
+          "clause_number": "4",
+          "point_letter": "",
+          "citation_path": "Khoản 4, Điều 2, 109/2025/QH15",
+          "content": "Khoản 4, Điều 2, 109/2025/QH15: Chính phủ quy định chi tiết Điều này.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D3::K1::Pa",
+          "article_number": "3",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 3, 109/2025/QH15",
+          "content": "Điểm a, Khoản 1, Điều 3, 109/2025/QH15: Thu nhập chịu thuế thu nhập cá nhân gồm các loại thu nhập sau đây, trừ thu nhập được miễn thuế quy định tại Điều 4 của Luật này: Thu nhập từ kinh doanh, bao gồm: Thu nhập từ hoạt động sản xuất, kinh doanh hàng hoá, dịch vụ;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D8::K1::P0",
+          "article_number": "8",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 8, 109/2025/QH15",
+          "content": "Khoản 1, Điều 8, 109/2025/QH15: Thuế thu nhập cá nhân đối với thu nhập từ tiền lương, tiền công của cá nhân cư trú được xác định bằng thu nhập tính thuế quy định tại khoản 2 Điều này, không phân biệt nơi trả thu nhập, nhân (x) với thuế suất tại Biểu thuế lũy tiến từng phần quy định tại Điều 9 của Luật này.",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D8::K2::P0",
+          "article_number": "8",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 8, 109/2025/QH15",
+          "content": "Khoản 2, Điều 8, 109/2025/QH15: Thu nhập tính thuế đối với thu nhập từ tiền lương, tiền công là tổng thu nhập chịu thuế quy định tại khoản 2 Điều 3 của Luật này mà người nộp thuế nhận được trong kỳ tính thuế, trừ (-) đi các khoản đóng góp bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp, bảo hiểm trách nhiệm nghề nghiệp đối với một số ngành, nghề phải tham gia bảo hiểm bắt buộc, khoản đóng góp tham gia bảo hiểm hưu trí bổ sung theo quy định của Luật Bảo hiểm xã hội, mua bảo hiểm hưu trí tự nguyện, bảo hiểm nhân thọ không vượt quá mức do Chính phủ quy định và các khoản giảm trừ quy định tại Điều 10 và Điều 11 của Luật này.",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D8::K3::P0",
+          "article_number": "8",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 8, 109/2025/QH15",
+          "content": "Khoản 3, Điều 8, 109/2025/QH15: Thời điểm xác định thu nhập tính thuế từ tiền lương, tiền công là thời điểm tổ chức, cá nhân trả thu nhập cho người nộp thuế hoặc thời điểm người nộp thuế nhận được thu nhập.",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D9::K1::P0",
+          "article_number": "9",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 9, 109/2025/QH15",
+          "content": "Khoản 1, Điều 9, 109/2025/QH15: Biểu thuế luỹ tiến từng phần áp dụng đối với thu nhập tính thuế quy định tại khoản 2 Điều 8 của Luật này.",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D9::K2::P0",
+          "article_number": "9",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 9, 109/2025/QH15",
+          "content": "Khoản 2, Điều 9, 109/2025/QH15: Biểu thuế luỹ tiến từng phần được quy định như sau:\n\n| Bậc thuế | Phần thu nhập tính thuế/năm (triệu đồng) | Phần thu nhập tính thuế/tháng (triệu đồng) | Thuế suất (%) |\n|---:|---:|---:|---:|\n| 1 | Đến 120 | Đến 10 | 5 |\n| 2 | Trên 120 đến 360 | Trên 10 đến 30 | 10 |\n| 3 | Trên 360 đến 720 | Trên 30 đến 60 | 20 |\n| 4 | Trên 720 đến 1.200 | Trên 60 đến 100 | 30 |\n| 5 | Trên 1.200 | Trên 100 | 35 |",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D10::K1::Pa",
+          "article_number": "10",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 10, 109/2025/QH15",
+          "content": "Điểm a, Khoản 1, Điều 10, 109/2025/QH15: Giảm trừ gia cảnh là số tiền được trừ vào thu nhập chịu thuế trước khi tính thuế đối với thu nhập từ tiền lương, tiền công của người nộp thuế là cá nhân cư trú. Giảm trừ gia cảnh gồm: Mức giảm trừ đối với người nộp thuế là 15,5 triệu đồng/tháng (186 triệu đồng/năm);",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D10::K1::Pb",
+          "article_number": "10",
+          "clause_number": "1",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 1, Điều 10, 109/2025/QH15",
+          "content": "Điểm b, Khoản 1, Điều 10, 109/2025/QH15: Giảm trừ gia cảnh là số tiền được trừ vào thu nhập chịu thuế trước khi tính thuế đối với thu nhập từ tiền lương, tiền công của người nộp thuế là cá nhân cư trú. Giảm trừ gia cảnh gồm: Mức giảm trừ đối với mỗi người phụ thuộc là 6,2 triệu đồng/tháng.",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D10::K2::P0",
+          "article_number": "10",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 10, 109/2025/QH15",
+          "content": "Khoản 2, Điều 10, 109/2025/QH15: Căn cứ biến động của giá cả, thu nhập, Chính phủ trình Ủy ban Thường vụ Quốc hội quy định mức giảm trừ gia cảnh quy định tại khoản 1 Điều này phù",
+          "source_page": 8,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D13::K1::P0",
+          "article_number": "13",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 13, 109/2025/QH15",
+          "content": "Khoản 1, Điều 13, 109/2025/QH15: Thuế thu nhập cá nhân đối với thu nhập từ chuyển nhượng vốn của cá nhân cư trú được xác định bằng thu nhập tính thuế nhân (x) với thuế suất 20% theo từng lần chuyển nhượng. Trong đó, thu nhập tính thuế từ chuyển nhượng vốn được xác định bằng giá chuyển nhượng trừ (-) đi giá mua và các khoản chi phí hợp lý liên quan đến việc tạo ra thu nhập từ chuyển nhượng vốn.\n\nTrường hợp không xác định giá mua và các chi phí liên quan đến việc chuyển nhượng vốn thì thuế thu nhập cá nhân được xác định bằng giá chuyển nhượng nhân (x) với thuế suất 2%.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D13::K2::P0",
+          "article_number": "13",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 13, 109/2025/QH15",
+          "content": "Khoản 2, Điều 13, 109/2025/QH15: Thuế thu nhập cá nhân đối với thu nhập từ chuyển nhượng chứng khoán được xác định bằng giá chuyển nhượng nhân (x) với thuế suất 0,1% theo từng lần chuyển nhượng.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D13::K3::P0",
+          "article_number": "13",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 13, 109/2025/QH15",
+          "content": "Khoản 3, Điều 13, 109/2025/QH15: Thời điểm xác định thu nhập tính thuế từ chuyển nhượng vốn là thời điểm giao dịch hoàn thành theo quy định của pháp luật.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D13::K4::P0",
+          "article_number": "13",
+          "clause_number": "4",
+          "point_letter": "",
+          "citation_path": "Khoản 4, Điều 13, 109/2025/QH15",
+          "content": "Khoản 4, Điều 13, 109/2025/QH15: Chính phủ quy định chi tiết Điều này.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D14::K1::P0",
+          "article_number": "14",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 14, 109/2025/QH15",
+          "content": "Khoản 1, Điều 14, 109/2025/QH15: Thuế thu nhập cá nhân đối với thu nhập từ chuyển nhượng bất động sản của cá nhân cư trú được xác định bằng giá chuyển nhượng nhân (x) với thuế suất 2%.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D14::K2::P0",
+          "article_number": "14",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 14, 109/2025/QH15",
+          "content": "Khoản 2, Điều 14, 109/2025/QH15: Thời điểm xác định thu nhập tính thuế từ chuyển nhượng bất động sản là thời điểm hợp đồng chuyển nhượng có hiệu lực theo quy định của pháp luật hoặc thời điểm đăng ký quyền sử dụng, quyền sở hữu bất động sản.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D14::K3::P0",
+          "article_number": "14",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 14, 109/2025/QH15",
+          "content": "Khoản 3, Điều 14, 109/2025/QH15: Chính phủ quy định chi tiết Điều này.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D15::K1::P0",
+          "article_number": "15",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 15, 109/2025/QH15",
+          "content": "Khoản 1, Điều 15, 109/2025/QH15: Thuế thu nhập cá nhân đối với thu nhập từ trúng thưởng của cá nhân cư trú được xác định bằng thu nhập tính thuế nhân (x) với thuế suất 10%.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "109/2025/QH15::D15::K2::P0",
+          "article_number": "15",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 15, 109/2025/QH15",
+          "content": "Khoản 2, Điều 15, 109/2025/QH15: Thu nhập tính thuế từ trúng thưởng là phần giá trị giải thưởng vượt trên 20 triệu đồng mà người nộp thuế nhận được theo từng lần trúng thưởng.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2026-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "LUAT48_2024.json",
+      "doc_code": "48/2024/QH15",
+      "title": "Luật Thuế giá trị gia tăng",
+      "doc_type": "LUAT",
+      "hierarchy_level": 1,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+      "total_pages": 18,
+      "tax_types": [
+        "VAT"
+      ],
+      "effective_date": "2025-07-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "48/2024/QH15::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 48/2024/QH15",
+          "content": "Điều 1, 48/2024/QH15: Luật này quy định về đối tượng chịu thuế, đối tượng không chịu thuế, người nộp thuế, căn cứ và phương pháp tính thuế, khấu trừ và hoàn thuế giá trị gia tăng.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D2::K0::P0",
+          "article_number": "2",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 2, 48/2024/QH15",
+          "content": "Điều 2, 48/2024/QH15: Thuế giá trị gia tăng là thuế tính trên giá trị tăng thêm của hàng hóa, dịch vụ phát sinh trong quá trình từ sản xuất, lưu thông đến tiêu dùng.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D3::K0::P0",
+          "article_number": "3",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 3, 48/2024/QH15",
+          "content": "Điều 3, 48/2024/QH15: Hàng hóa, dịch vụ sử dụng cho sản xuất, kinh doanh và tiêu dùng ở Việt Nam là đối tượng chịu thuế giá trị gia tăng, trừ các đối tượng quy định tại Điều 5 của Luật này.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D4::K1::P0",
+          "article_number": "4",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 4, 48/2024/QH15",
+          "content": "Khoản 1, Điều 4, 48/2024/QH15: Tổ chức, hộ, cá nhân sản xuất, kinh doanh hàng hóa, dịch vụ chịu thuế giá trị gia tăng (sau đây gọi là cơ sở kinh doanh).",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D4::K2::P0",
+          "article_number": "4",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 4, 48/2024/QH15",
+          "content": "Khoản 2, Điều 4, 48/2024/QH15: Tổ chức, cá nhân nhập khẩu hàng hóa chịu thuế giá trị gia tăng (sau đây gọi là người nhập khẩu).",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D4::K3::P0",
+          "article_number": "4",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 4, 48/2024/QH15",
+          "content": "Khoản 3, Điều 4, 48/2024/QH15: Tổ chức, cá nhân sản xuất, kinh doanh tại Việt Nam mua dịch vụ (kể cả trường hợp mua dịch vụ gắn với hàng hóa) của tổ chức nước ngoài không có cơ sở thường trú tại Việt Nam, cá nhân ở nước ngoài là đối tượng không cư trú tại Việt Nam, trừ trường hợp quy định tại khoản 4 và khoản 5 Điều này; tổ chức sản xuất, kinh doanh tại Việt Nam mua hàng hóa, dịch vụ để tiến hành hoạt động tìm kiếm thăm dò, phát triển mỏ dầu khí và khai thác dầu khí của tổ chức nước ngoài không có cơ sở thường trú tại Việt Nam, cá nhân ở nước ngoài là đối tượng không cư trú tại Việt Nam.\n\nNgười ký: CỔNG THÔNG TIN ĐIỆN TỬ CHÍNH PHỦ\nEmail: thongtinchinhphu@chinhphu.vn\nCơ quan: VĂN PHÒNG CHÍNH PHỦ\nThời gian ký: 07.01.2025 16:39:33 +07:00",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "48/2024/QH15::D16::K1::Pa",
+          "article_number": "16",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 16, 48/2024/QH15",
+          "content": "Điểm a, Khoản 1, Điều 16, 48/2024/QH15: Việc mua bán hàng hóa, dịch vụ phải có hóa đơn, chứng từ theo quy định\ncủa pháp luật và các quy định sau đây: Cơ sở kinh doanh áp dụng phương pháp khấu trừ thuế sử dụng hóa đơn giá\ntrị gia tăng. Trường hợp bán hàng hóa, dịch vụ chịu thuế giá trị gia tăng mà trên\nhóa đơn giá trị gia tăng không ghi khoản thuế giá trị gia tăng thì thuế giá trị gia\ntăng đầu ra được xác định bằng giá thanh toán ghi trên hóa đơn nhân với thuế suất\nthuế giá trị gia tăng, trừ trường hợp quy định tại khoản 2 Điều này;",
+          "source_page": 18,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2025-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "LUAT67_2025.json",
+      "doc_code": "67/2025/QH15",
+      "title": "Luật Thuế thu nhập doanh nghiệp",
+      "doc_type": "LUAT",
+      "hierarchy_level": 1,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+      "total_pages": 21,
+      "tax_types": [
+        "TNDN"
+      ],
+      "effective_date": "2025-10-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "67/2025/QH15::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 67/2025/QH15",
+          "content": "Điều 1, 67/2025/QH15: Luật này quy định về người nộp thuế, thu nhập chịu thuế, thu nhập được miễn thuế, căn cứ tính thuế, phương pháp tính thuế và ưu đãi thuế thu nhập doanh nghiệp.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K1::Pa",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 2, 67/2025/QH15",
+          "content": "Điểm a, Khoản 1, Điều 2, 67/2025/QH15: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hóa, dịch vụ có thu nhập chịu thuế theo quy định của Luật này (sau đây gọi là doanh nghiệp), bao gồm: Doanh nghiệp được thành lập theo quy định của pháp luật Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K1::Pb",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 1, Điều 2, 67/2025/QH15",
+          "content": "Điểm b, Khoản 1, Điều 2, 67/2025/QH15: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hóa, dịch vụ có thu nhập chịu thuế theo quy định của Luật này (sau đây gọi là doanh nghiệp), bao gồm: Doanh nghiệp được thành lập theo quy định của pháp luật nước ngoài (sau đây gọi là doanh nghiệp nước ngoài) có cơ sở thường trú hoặc không có cơ sở thường trú tại Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K1::Pc",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "c",
+          "citation_path": "Điểm c, Khoản 1, Điều 2, 67/2025/QH15",
+          "content": "Điểm c, Khoản 1, Điều 2, 67/2025/QH15: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hóa, dịch vụ có thu nhập chịu thuế theo quy định của Luật này (sau đây gọi là doanh nghiệp), bao gồm: Hợp tác xã, liên hiệp hợp tác xã được thành lập theo quy định của Luật Hợp tác xã;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K1::Pd",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "d",
+          "citation_path": "Điểm d, Khoản 1, Điều 2, 67/2025/QH15",
+          "content": "Điểm d, Khoản 1, Điều 2, 67/2025/QH15: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hóa, dịch vụ có thu nhập chịu thuế theo quy định của Luật này (sau đây gọi là doanh nghiệp), bao gồm: Đơn vị sự nghiệp được thành lập theo quy định của pháp luật Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K1::Pđ",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "đ",
+          "citation_path": "Điểm đ, Khoản 1, Điều 2, 67/2025/QH15",
+          "content": "Điểm đ, Khoản 1, Điều 2, 67/2025/QH15: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hóa, dịch vụ có thu nhập chịu thuế theo quy định của Luật này (sau đây gọi là doanh nghiệp), bao gồm: Tổ chức khác có hoạt động sản xuất, kinh doanh có thu nhập.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K2::Pa",
+          "article_number": "2",
+          "clause_number": "2",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 2, Điều 2, 67/2025/QH15",
+          "content": "Điểm a, Khoản 2, Điều 2, 67/2025/QH15: Doanh nghiệp có thu nhập chịu thuế quy định tại Điều 3 của Luật này phải nộp thuế thu nhập doanh nghiệp như sau: Doanh nghiệp được thành lập theo quy định của pháp luật Việt Nam nộp thuế đối với thu nhập chịu thuế phát sinh tại Việt Nam và thu nhập chịu thuế phát sinh ngoài Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D2::K2::Pb",
+          "article_number": "2",
+          "clause_number": "2",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 2, Điều 2, 67/2025/QH15",
+          "content": "Điểm b, Khoản 2, Điều 2, 67/2025/QH15: Doanh nghiệp có thu nhập chịu thuế quy định tại Điều 3 của Luật này phải nộp thuế thu nhập doanh nghiệp như sau: Doanh nghiệp nước ngoài có cơ sở thường trú tại Việt Nam nộp thuế đối với thu nhập chịu thuế phát sinh tại Việt Nam và thu nhập chịu thuế phát sinh ngoài Việt Nam liên quan đến hoạt động của cơ sở thường trú đó;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D11::K1::P0",
+          "article_number": "11",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 11, 67/2025/QH15",
+          "content": "Khoản 1, Điều 11, 67/2025/QH15: Số thuế thu nhập doanh nghiệp phải nộp trong kỳ tính thuế được tính bằng thu nhập tính thuế nhân với thuế suất, trừ trường hợp quy định tại khoản 2 Điều này.",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D11::K2::Pa",
+          "article_number": "11",
+          "clause_number": "2",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 2, Điều 11, 67/2025/QH15",
+          "content": "Điểm a, Khoản 2, Điều 11, 67/2025/QH15: Chính phủ quy định số thuế thu nhập doanh nghiệp phải nộp tính theo tỷ lệ % trên doanh thu đối với các trường hợp sau đây: Doanh nghiệp quy định tại điểm c, điểm d khoản 2 Điều 2 của Luật này; đối tượng thực hiện nghĩa vụ kê khai, nộp thuế, thời điểm và cách xác định doanh thu tính thuế thu nhập chịu thuế phát sinh tại Việt Nam;",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D11::K2::Pb",
+          "article_number": "11",
+          "clause_number": "2",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 2, Điều 11, 67/2025/QH15",
+          "content": "Điểm b, Khoản 2, Điều 11, 67/2025/QH15: Chính phủ quy định số thuế thu nhập doanh nghiệp phải nộp tính theo tỷ lệ % trên doanh thu đối với các trường hợp sau đây: Doanh nghiệp có tổng doanh thu năm không quá 03 tỷ đồng quy định tại khoản 2 Điều 10 của Luật này trong trường hợp xác định được doanh thu nhưng không xác định được chi phí, thu nhập của hoạt động sản xuất, kinh doanh;",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D11::K2::Pc",
+          "article_number": "11",
+          "clause_number": "2",
+          "point_letter": "c",
+          "citation_path": "Điểm c, Khoản 2, Điều 11, 67/2025/QH15",
+          "content": "Điểm c, Khoản 2, Điều 11, 67/2025/QH15: Chính phủ quy định số thuế thu nhập doanh nghiệp phải nộp tính theo tỷ lệ % trên doanh thu đối với các trường hợp sau đây: Hợp tác xã, liên hiệp hợp tác xã, đơn vị sự nghiệp và tổ chức khác quy định tại các điểm c, d và đ khoản 1 Điều 2 của Luật này có hoạt động sản xuất, kinh doanh hàng hoá, dịch vụ có thu nhập chịu thuế thu nhập doanh nghiệp (trừ thu nhập được miễn thuế quy định tại Điều 4 của Luật này) mà các đơn vị này hạch toán được doanh thu nhưng không xác định được chi phí, thu nhập của hoạt động sản xuất, kinh doanh.\n﻿11",
+          "source_page": 10,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D12::K1::P0",
+          "article_number": "12",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 12, 67/2025/QH15",
+          "content": "Khoản 1, Điều 12, 67/2025/QH15: Doanh nghiệp được hưởng ưu đãi thuế thu nhập doanh nghiệp theo ngành, nghề ưu đãi thuế thu nhập doanh nghiệp, địa bàn ưu đãi thuế thu nhập doanh nghiệp quy định tại Điều này. Mức ưu đãi thuế thu nhập doanh nghiệp thực hiện theo quy định tại Điều 13, Điều 14 của Luật này.\n\nTrường hợp luật khác có quy định về ưu đãi thuế thu nhập doanh nghiệp khác với quy định của Luật này thì thực hiện theo quy định của Luật này, trừ Luật Thủ đô và các nghị quyết quy định cơ chế, chính sách đặc biệt, đặc thù của Quốc hội.\n\nTrong cùng một thời gian, nếu doanh nghiệp được hưởng nhiều mức ưu đãi thuế khác nhau theo quy định của Luật này đối với cùng một khoản thu nhập thì doanh nghiệp được lựa chọn áp dụng mức ưu đãi thuế có lợi nhất.",
+          "source_page": 11,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D12::K2::Pa",
+          "article_number": "12",
+          "clause_number": "2",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 2, Điều 12, 67/2025/QH15",
+          "content": "Điểm a, Khoản 2, Điều 12, 67/2025/QH15: Ngành, nghề ưu đãi thuế thu nhập doanh nghiệp bao gồm: Ứng dụng công nghệ cao, đầu tư mạo hiểm cho phát triển công nghệ cao thuộc danh mục công nghệ cao được ưu tiên đầu tư phát triển theo quy định của Luật Công nghệ cao; ứng dụng công nghệ chiến lược theo quy định của pháp luật; ươm tạo công nghệ cao, ươm tạo doanh nghiệp công nghệ cao; đầu tư xây dựng - kinh doanh cơ sở ươm tạo công nghệ cao, ươm tạo doanh nghiệp công nghệ cao;",
+          "source_page": 11,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D12::K2::Pb",
+          "article_number": "12",
+          "clause_number": "2",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 2, Điều 12, 67/2025/QH15",
+          "content": "Điểm b, Khoản 2, Điều 12, 67/2025/QH15: Ngành, nghề ưu đãi thuế thu nhập doanh nghiệp bao gồm: Sản xuất sản phẩm phần mềm; sản xuất sản phẩm an toàn thông tin mạng và cung cấp dịch vụ an toàn thông tin mạng đảm bảo các điều kiện theo quy định của pháp luật về an toàn thông tin mạng; sản xuất sản phẩm, cung cấp dịch vụ công nghệ số trọng điểm, sản xuất thiết bị điện tử theo quy định của pháp luật về công nghiệp công nghệ số; nghiên cứu và phát triển, thiết kế, sản xuất, đóng gói, kiểm thử sản phẩm chip bán dẫn, xây dựng trung tâm dữ liệu trí tuệ nhân tạo;",
+          "source_page": 11,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D12::K2::Pc",
+          "article_number": "12",
+          "clause_number": "2",
+          "point_letter": "c",
+          "citation_path": "Điểm c, Khoản 2, Điều 12, 67/2025/QH15",
+          "content": "Điểm c, Khoản 2, Điều 12, 67/2025/QH15: Ngành, nghề ưu đãi thuế thu nhập doanh nghiệp bao gồm: Sản xuất sản phẩm công nghiệp hỗ trợ thuộc Danh mục sản phẩm công nghiệp hỗ trợ ưu tiên phát triển do Chính phủ quy định đáp ứng một trong các tiêu chí sau đây:\n\nc1) Sản phẩm công nghiệp hỗ trợ cho công nghệ cao theo quy định của Luật Công nghệ cao;\n\nc2) Sản phẩm công nghiệp hỗ trợ cho sản xuất sản phẩm các ngành dệt - may, da - giày, điện tử - tin học (bao gồm cả thiết kế, sản xuất bản dẫn), sản xuất, lắp ráp ô tô, cơ khí chế tạo đến ngày Luật này có hiệu lực thi hành mà trong nước chưa sản xuất được hoặc sản xuất được nhưng phải đáp ứng tiêu chuẩn kỹ thuật của Liên minh Châu Âu hoặc tương đương (nếu có) theo quy định của Bộ trưởng",
+          "source_page": 11,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D20::K1::P0",
+          "article_number": "20",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 20, 67/2025/QH15",
+          "content": "Khoản 1, Điều 20, 67/2025/QH15: Doanh nghiệp có dự án đầu tư được hưởng ưu đãi thuế thu nhập doanh nghiệp theo quy định của pháp luật về thuế thu nhập doanh nghiệp tại thời điểm cấp phép hoặc cấp Giấy chứng nhận đầu tư trước thời điểm Luật này có hiệu lực thi hành thì tiếp tục được hưởng ưu đãi thuế thu nhập doanh nghiệp cho thời gian ưu đãi còn lại theo quy định của pháp luật về thuế thu nhập doanh nghiệp có hiệu lực tại thời điểm cấp phép, cấp Giấy chứng nhận đầu tư, được phép đầu tư hoặc theo quy định của pháp luật mới được sửa đổi, bổ sung mà doanh nghiệp đáp ứng điều kiện ưu đãi thuế theo quy định của pháp luật mới được sửa đổi, bổ sung thì doanh nghiệp được quyền lựa chọn hưởng ưu đãi về thuế suất và về thời gian miễn thuế, giảm thuế theo quy định của pháp luật tại thời điểm cấp phép, cấp Giấy chứng nhận đầu tư, được phép đầu tư hoặc theo quy định của pháp luật mới được sửa đổi, bổ sung cho thời gian còn lại.",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "67/2025/QH15::D20::K2::P0",
+          "article_number": "20",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 20, 67/2025/QH15",
+          "content": "Khoản 2, Điều 20, 67/2025/QH15: Trường hợp doanh nghiệp có dự án đầu tư mà không thuộc diện được hưởng ưu đãi theo quy định của các văn bản quy phạm pháp luật về thuế thu nhập doanh nghiệp trước thời điểm Luật này có hiệu lực thi hành nhưng thuộc diện hưởng ưu đãi theo quy định của Luật này thì được áp dụng ưu đãi theo quy định của Luật này cho thời gian còn lại kể từ kỳ tính thuế năm 2025.\n\nLuật này được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam khoá XV, Kỳ họp thứ 9 thông qua ngày 14 tháng 6 năm 2025.\n\nCHỦ TỊCH QUỐC HỘI\n\n(Đã ký, đóng dấu)\n\nTrần Thanh Mẫn",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2025-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "title": "Nghị định quy định về hóa đơn, chứng từ",
+      "doc_type": "NGHI_DINH",
+      "hierarchy_level": 2,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+      "total_pages": 62,
+      "tax_types": [
+        "HOA_DON",
+        "VAT"
+      ],
+      "effective_date": "2022-07-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 123/2020/NĐ-CP",
+          "content": "Điều 1, 123/2020/NĐ-CP: Nghị định này quy định việc quản lý, sử dụng hóa đơn khi bán hàng hóa, cung cấp dịch vụ; việc quản lý, sử dụng chứng từ khi thực hiện các thủ tục về thuế, thu phí, lệ phí và quy định nhiệm vụ, quyền hạn và trách nhiệm của cơ quan, tổ chức, cá nhân trong việc quản lý, sử dụng hóa đơn, chứng từ.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D2::K1::Pa",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 2, 123/2020/NĐ-CP",
+          "content": "Điểm a, Khoản 1, Điều 2, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ bao gồm: Doanh nghiệp được thành lập và hoạt động theo pháp luật Việt Nam; chi nhánh, văn phòng đại diện của doanh nghiệp nước ngoài hoạt động tại Việt Nam;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D2::K1::Pb",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 1, Điều 2, 123/2020/NĐ-CP",
+          "content": "Điểm b, Khoản 1, Điều 2, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ bao gồm: Hợp tác xã, liên hiệp hợp tác xã;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D54::K0::P0",
+          "article_number": "54",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 54, 123/2020/NĐ-CP",
+          "content": "Điều 54, 123/2020/NĐ-CP: Kinh phí thực hiện việc tra cứu, cung cấp, sử dụng thông tin hóa đơn điện tử của các cơ quan quản lý nhà nước theo quy định tại Quy chế này được cấp từ ngân sách nhà nước trên cơ sở dự toán kinh phí hằng năm được phê duyệt cho các cơ quan, đơn vị theo quy định của pháp luật.",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pa",
+          "article_number": "55",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content": "Điểm a, Khoản 1, Điều 55, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ có quyền: Tạo hóa đơn điện tử không có mã của cơ quan thuế để sử dụng nếu đáp ứng các yêu cầu theo quy định tại khoản 2 Điều 91 Luật Quản lý thuế số 38/2019/QH14;",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pb",
+          "article_number": "55",
+          "clause_number": "1",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content": "Điểm b, Khoản 1, Điều 55, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ có quyền: Sử dụng hóa đơn điện tử có mã của cơ quan thuế nếu thuộc trường hợp và đối tượng quy định tại khoản 1, 3, 4 Điều 91 Luật Quản lý thuế số 38/2019/QH14;",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pc",
+          "article_number": "55",
+          "clause_number": "1",
+          "point_letter": "c",
+          "citation_path": "Điểm c, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content": "Điểm c, Khoản 1, Điều 55, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ có quyền: Sử dụng hóa đơn do cơ quan thuế đặt in theo quy định tại Điều 24 Nghị định này;",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pd",
+          "article_number": "55",
+          "clause_number": "1",
+          "point_letter": "d",
+          "citation_path": "Điểm d, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content": "Điểm d, Khoản 1, Điều 55, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ có quyền: Sử dụng hóa đơn hợp pháp để phục vụ cho các hoạt động kinh doanh;",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pđ",
+          "article_number": "55",
+          "clause_number": "1",
+          "point_letter": "đ",
+          "citation_path": "Điểm đ, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content": "Điểm đ, Khoản 1, Điều 55, 123/2020/NĐ-CP: Tổ chức, cá nhân bán hàng hóa, cung cấp dịch vụ có quyền: Khiếu kiện các tổ chức, cá nhân có hành vi xâm phạm các quyền tạo, phát hành và sử dụng hóa đơn hợp pháp.",
+          "source_page": 62,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=201365",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2022-07-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 123/2020/NĐ-CP ngày 19 tháng 10 năm 2020 của Chính phủ quy định về hóa đơn, chứng từ",
+      "doc_type": "NGHI_DINH",
+      "hierarchy_level": 2,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=213179",
+      "total_pages": 1,
+      "tax_types": [
+        "HOA_DON",
+        "VAT"
+      ],
+      "effective_date": "2025-06-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K1::P0",
+          "article_number": "1",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 1, 70/2025/NĐ-CP",
+          "content": "Khoản 1, Điều 1, 70/2025/NĐ-CP: Bổ sung điểm e vào khoản 1 Điều 2 như sau:\n\n“e) Nhà cung cấp ở nước ngoài không có cơ sở thường trú tại Việt Nam có hoạt động kinh doanh thương mại điện tử, kinh doanh dựa trên nền tảng số và các dịch vụ khác đăng ký tự nguyện sử dụng hóa đơn điện tử theo quy định tại Nghị định này.”",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=213179",
+          "tax_types": [
+            "HOA_DON",
+            "VAT"
+          ],
+          "effective_date": "2025-06-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "title": "Thông tư hướng dẫn thực hiện Luật Thuế thu nhập cá nhân, Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân và Nghị định số 65/2013/NĐ-CP của Chính phủ quy định chi tiết một số điều của Luật Thuế thu nhập cá nhân và Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân",
+      "doc_type": "THONG_TU",
+      "hierarchy_level": 3,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+      "total_pages": 21,
+      "tax_types": [
+        "TNCN"
+      ],
+      "effective_date": "2013-10-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "111/2013/TT-BTC::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 111/2013/TT-BTC",
+          "content": "Điều 1, 111/2013/TT-BTC: Người nộp thuế là cá nhân cư trú và cá nhân không cư trú theo quy định tại Điều 2 Luật Thuế thu nhập cá nhân, Điều 2 Nghị định số 65/2013/NĐ-CP",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D7::K1::Pa",
+          "article_number": "7",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 7, 111/2013/TT-BTC",
+          "content": "Điểm a, Khoản 1, Điều 7, 111/2013/TT-BTC: Căn cứ tính thuế đối với thu nhập từ kinh doanh và thu nhập từ tiền lương, tiền công là thu nhập tính thuế và thuế suất, cụ thể như sau: Thu nhập tính thuế được xác định bằng thu nhập chịu thuế theo hướng dẫn tại Điều 8 Thông tư này trừ (-) các khoản giảm trừ sau: Các khoản giảm trừ gia cảnh theo hướng dẫn tại khoản 1, Điều 9 Thông tư này.",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D7::K1::Pb",
+          "article_number": "7",
+          "clause_number": "1",
+          "point_letter": "b",
+          "citation_path": "Điểm b, Khoản 1, Điều 7, 111/2013/TT-BTC",
+          "content": "Điểm b, Khoản 1, Điều 7, 111/2013/TT-BTC: Căn cứ tính thuế đối với thu nhập từ kinh doanh và thu nhập từ tiền lương, tiền công là thu nhập tính thuế và thuế suất, cụ thể như sau: Thu nhập tính thuế được xác định bằng thu nhập chịu thuế theo hướng dẫn tại Điều 8 Thông tư này trừ (-) các khoản giảm trừ sau: Các khoản đóng bảo hiểm, quỹ hưu trí tự nguyện theo hướng dẫn tại khoản 2, Điều 9 Thông tư này.",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D7::K1::Pc",
+          "article_number": "7",
+          "clause_number": "1",
+          "point_letter": "c",
+          "citation_path": "Điểm c, Khoản 1, Điều 7, 111/2013/TT-BTC",
+          "content": "Điểm c, Khoản 1, Điều 7, 111/2013/TT-BTC: Căn cứ tính thuế đối với thu nhập từ kinh doanh và thu nhập từ tiền lương, tiền công là thu nhập tính thuế và thuế suất, cụ thể như sau: Thu nhập tính thuế được xác định bằng thu nhập chịu thuế theo hướng dẫn tại Điều 8 Thông tư này trừ (-) các khoản giảm trừ sau: Các khoản đóng góp từ thiện, nhân đạo, khuyến học theo hướng dẫn tại khoản 3, Điều 9 Thông tư này.",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D7::K2::P0",
+          "article_number": "7",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 7, 111/2013/TT-BTC",
+          "content": "Khoản 2, Điều 7, 111/2013/TT-BTC: Căn cứ tính thuế đối với thu nhập từ kinh doanh và thu nhập từ tiền lương, tiền công là thu nhập tính thuế và thuế suất, cụ thể như sau: Thuế suất\n\nThuế suất thuế thu nhập cá nhân đối với thu nhập từ kinh doanh, từ tiền lương, tiền công được áp dụng theo Biểu thuế luỹ tiến từng phần quy định tại Điều 22 Luật Thuế thu nhập cá nhân, cụ thể như sau:\n\n| Bậc thuế | Phần thu nhập tính thuế/năm (triệu đồng) | Phần thu nhập tính thuế/tháng (triệu đồng) | Thuế suất (%) |\n|---:|---|---|---:|\n| 1 | Đến 60 | Đến 5 | 5 |\n| 2 | Trên 60 đến 120 | Trên 5 đến 10 | 10 |\n| 3 | Trên 120 đến 216 | Trên 10 đến 18 | 15 |\n| 4 | Trên 216 đến 384 | Trên 18 đến 32 | 20 |\n| 5 | Trên 384 đến 624 | Trên 32 đến 52 | 25 |\n| 6 | Trên 624 đến 960 | Trên 52 đến 80 | 30 |\n| 7 | Trên 960 | Trên 80 | 35 |",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D7::K3::P0",
+          "article_number": "7",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 7, 111/2013/TT-BTC",
+          "content": "Khoản 3, Điều 7, 111/2013/TT-BTC: Căn cứ tính thuế đối với thu nhập từ kinh doanh và thu nhập từ tiền lương, tiền công là thu nhập tính thuế và thuế suất, cụ thể như sau: Cách tính thuế\n\nThuế thu nhập cá nhân đối với thu nhập từ kinh doanh, từ tiền lương, tiền công là tổng số thuế tính theo từng bậc thu nhập. Số thuế tính theo từng bậc thu nhập bằng thu nhập tính thuế của bậc thu nhập nhân (x) với thuế suất tương ứng của bậc thu nhập đó.\n\nĐể thuận tiện cho việc tính toán, có thể áp dụng phương pháp tính rút gọn theo phụ lục số 01/PL-TNCN ban hành kèm theo Thông tư này.\n\n21",
+          "source_page": 21,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=169566",
+          "tax_types": [
+            "TNCN"
+          ],
+          "effective_date": "2013-10-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT219_2013.json",
+      "doc_code": "219/2013/TT-BTC",
+      "title": "Hướng dẫn thi hành Luật Thuế giá trị gia tăng và Nghị định số 209/2013/NĐ-CP ngày 18/12/2013 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều Luật Thuế giá trị gia tăng",
+      "doc_type": "THONG_TU",
+      "hierarchy_level": 3,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+      "total_pages": 68,
+      "tax_types": [
+        "VAT"
+      ],
+      "effective_date": "2014-01-01T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "219/2013/TT-BTC::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 219/2013/TT-BTC",
+          "content": "Điều 1, 219/2013/TT-BTC: Thông tư này hướng dẫn về đối tượng chịu thuế, đối tượng không chịu thuế, người nộp thuế, căn cứ và phương pháp tính thuế, khấu trừ, hoàn thuế và nơi nộp thuế giá trị gia tăng.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2014-01-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "219/2013/TT-BTC::D2::K0::P0",
+          "article_number": "2",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 2, 219/2013/TT-BTC",
+          "content": "Điều 2, 219/2013/TT-BTC: Đối tượng chịu thuế giá trị gia tăng (GTGT) là hàng hoá, dịch vụ dùng cho sản xuất, kinh doanh và tiêu dùng ở Việt Nam (bao gồm cả hàng hoá, dịch vụ mua của tổ chức, cá nhân ở nước ngoài), trừ các đối tượng không chịu thuế GTGT hướng dẫn tại Điều 4 Thông tư này.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2014-01-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "219/2013/TT-BTC::D3::K0::P0",
+          "article_number": "3",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 3, 219/2013/TT-BTC",
+          "content": "Điều 3, 219/2013/TT-BTC: Người nộp thuế GTGT là tổ chức, cá nhân sản xuất, kinh doanh hàng hoá, dịch vụ chịu thuế GTGT ở Việt Nam, không phân biệt ngành nghề, hình",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2014-01-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "219/2013/TT-BTC::D18::K1::P0",
+          "article_number": "18",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 18, 219/2013/TT-BTC",
+          "content": "Khoản 1, Điều 18, 219/2013/TT-BTC: Cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ thuế nếu có số thuế GTGT đầu vào chưa được khấu trừ hết trong tháng (đối với trường hợp kê khai theo tháng) hoặc trong quý (đối với trường hợp kê khai theo quý) thì được khấu trừ vào kỳ tiếp theo; trường hợp lũy kế sau ít nhất mười hai tháng tính từ tháng đầu tiên hoặc sau ít nhất bốn quý tính từ quý đầu tiên phát sinh số thuế GTGT đầu vào chưa được khấu trừ hết mà vẫn còn số thuế GTGT đầu vào chưa được khấu trừ hết thì cơ sở kinh doanh được hoàn thuế.\n\nVí dụ 71: Doanh nghiệp A thực hiện kê khai thuế GTGT theo tháng có số thuế GTGT đầu vào, đầu ra như sau:\n\nĐơn vị tính: triệu đồng\n\n| Kỳ tính thuế (1) | Thuế đầu vào còn được khấu trừ từ kỳ trước chuyển sang (2) | Thuế đầu vào được khấu trừ trong kỳ (3) | Thuế đầu ra của hàng hóa, dịch vụ bán ra trong kỳ (4) | Thuế GTGT phát sinh trong kỳ (5)=(4)-(3) | Thuế GTGT còn phải nộp (hoặc chưa khấu trừ hết kỳ này được khấu trừ chuyển kỳ sau) trong kỳ (6)=(5)-(2) |\n|---|---:|---:|---:|---:|---:|\n| Tháng 4/2014 | 0 | 350 | 360 | 10 | 10 |\n| Tháng 5/2014 | 0 | 500 | 100 | -400 | -400 |\n| Tháng 6/2014 | 400 | 300 | 350 | 50 | -350 |\n| Tháng 7/2014 | 350 | 250 | 260 | 10 | -340 |\n| Tháng 8/2014 | 340 | 310 | 300 | -10 | -350 |\n| Tháng 9/2014 | 350 | 300 | 350 | 50 | -300 |\n| Tháng 10/2014 | 300 | 250 | 330 | 80 | -220 |\n| Tháng 11/2014 | 220 | 300 | 350 | 50 | -170 |\n| Tháng 12/2014 | 170 | 290 | 350 | 60 | -110 |\n| Tháng 1/2015 | 110 | 360 | 350 | -10 | -120 |\n| Tháng 2/2015 | 120 | 350 | 310 | -40 | -160 |\n| Tháng 3/2015 | 160 | 270 | 320 | 50 | -110 |\n| Tháng 4/2015 | 110 | 400 | 320 | -80 | -190 |\n\nTheo ví dụ trên, doanh nghiệp A luỹ kế sau 12 tháng tính từ tháng đầu tiên có số thuế GTGT đầu vào chưa được khấu trừ hết (tháng 5/2014) đến tháng 4/2015 vẫn còn số thuế đầu vào chưa khấu trừ hết. Doanh nghiệp A thuộc đối tượng được hoàn thuế GTGT với số thuế tối đa là 190 triệu đồng.\n\nVí dụ 72: Doanh nghiệp B thực hiện kê khai thuế GTGT theo tháng có số thuế GTGT đầu vào, đầu ra như sau:\n﻿69\n\nĐơn vị tính: triệu đồng\n\n| Kỳ tính thuế (1) | Thuế đầu vào còn được khấu trừ từ kỳ trước chuyển sang (2) | Thuế đầu vào được khấu trừ trong kỳ (3) | Thuế đầu ra của hàng hóa, dịch vụ bán ra trong kỳ (4) | Thuế GTGT phát sinh trong kỳ (5)=(4)-(3) | Thuế GTGT còn phải nộp (hoặc còn được khấu trừ chuyển kỳ sau) trong kỳ (6)=(5)-(2) |\n|---|---:|---:|---:|---:|---:|\n| Tháng 1/2014 | 0 | 300 | 280 | -20 | -20 |\n| Tháng 2/2014 | 20 | 320 | 310 | -10 | -30 |\n| Tháng 3/2014 | 30 | 280 | 260 | -20 | -50 |\n| Tháng 4/2014 | 50 | 350 | 410 | 60 | 10 |\n| Tháng 5/2014 | 0 | 500 | 100 | -400 | -400 |\n| Tháng 6/2014 | 400 | 300 | 350 | 50 | -350 |\n| Tháng 7/2014 | 350 | 250 | 260 | 10 | -340 |\n| Tháng 8/2014 | 340 | 310 | 300 | -10 | -350 |\n| Tháng 9/2014 | 350 | 300 | 350 | 50 | -300 |\n| Tháng 10/2014 | 300 | 250 | 330 | 80 | -220 |\n| Tháng 11/2014 | 220 | 300 | 350 | 50 | -170 |\n| Tháng 12/2014 | 170 | 290 | 350 | 60 | -110 |\n| Tháng 1/2015 | 110 | 360 | 350 | -10 | -120 |\n| Tháng 2/2015 | 120 | 350 | 310 | -40 | -160 |\n| Tháng 3/2015 | 160 | 270 | 320 | 50 | -110 |\n| Tháng 4/2015 | 110 | 390 | 320 | -70 | -180 |\n\nTheo ví dụ trên, doanh nghiệp B có tháng 1/2014, tháng 2/2014 và tháng 3/2014 có số thuế GTGT đầu vào chưa được khấu trừ hết chuyển sang tháng 4/2014 để tiếp tục khấu trừ. Tháng 4/2014, doanh nghiệp B phát sinh số thuế phải nộp là 10 triệu đồng. Tháng 5/2014 doanh nghiệp B lại có số thuế GTGT đầu vào chưa được khấu trừ hết, luỹ kế sau 12 tháng tính từ tháng 5/2014 đến tháng 4/2015, doanh nghiệp B vẫn còn số thuế GTGT đầu vào chưa được khấu trừ hết thì doanh nghiệp B thuộc đối tượng được hoàn thuế GTGT với số thuế tối đa là 180 triệu đồng.\n\nVí dụ 73: Doanh nghiệp C thực hiện kê khai thuế GTGT theo quý có số thuế GTGT đầu vào, đầu ra như sau:\n\nĐơn vị tính: triệu đồng\n\n| Kỳ tính thuế (1) | Thuế đầu vào còn được khấu trừ từ kỳ trước chuyển sang (2) | Thuế đầu vào được khấu trừ trong kỳ (3) | Thuế đầu ra của hàng hóa, dịch vụ bán ra trong kỳ (4) | Thuế GTGT phát sinh trong kỳ (5)=(4)-(3) | Thuế GTGT còn phải nộp (hoặc chưa khấu trừ hết kỳ này được khấu trừ chuyển kỳ sau) trong kỳ (6)=(5)-(2) |\n|---|---:|---:|---:|---:|---:|\n| Quý 1/2014 | 0 | 70 | 72 | 2 | 2 |\n| Quý 2/2014 | 0 | 100 | 20 | -80 | -80 |\n| Quý 3/2014 | 80 | 60 | 70 | 10 | -70 |\n| Quý 4/2014 | 70 | 50 | 52 | 2 | -68 |\n| Quý 1/2015 | 68 | 62 | 60 | -2 | -70 |",
+          "source_page": 68,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+          "tax_types": [
+            "VAT"
+          ],
+          "effective_date": "2014-01-01T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "title": "Thông tư hướng dẫn thi hành Nghị định số 218/2013/NĐ-CP ngày 26/12/2013 của Chính phủ quy định và hướng dẫn thi hành Luật Thuế thu nhập doanh nghiệp",
+      "doc_type": "THONG_TU",
+      "hierarchy_level": 3,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=174750",
+      "total_pages": 1,
+      "tax_types": [
+        "TNDN"
+      ],
+      "effective_date": "2014-08-02T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "78/2014/TT-BTC::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 78/2014/TT-BTC",
+          "content": "Điều 1, 78/2014/TT-BTC: Thông tư này hướng dẫn thi hành Nghị định số 218/2013/NĐ-CP ngày 26/12/2013 của Chính phủ quy định chi tiết một số điều của Luật Thuế thu nhập doanh nghiệp và Luật sửa đổi, bổ sung một số điều của Luật Thuế thu nhập doanh nghiệp.",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=174750",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2014-08-02T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D2::K1::Pa",
+          "article_number": "2",
+          "clause_number": "1",
+          "point_letter": "a",
+          "citation_path": "Điểm a, Khoản 1, Điều 2, 78/2014/TT-BTC",
+          "content": "Điểm a, Khoản 1, Điều 2, 78/2014/TT-BTC: Người nộp thuế thu nhập doanh nghiệp là tổ chức hoạt động sản xuất, kinh doanh hàng hoá, dịch vụ có thu nhập chịu thuế (sau đây gọi là doanh nghiệp), bao gồm: Doanh nghiệp được thành lập và hoạt động theo quy định của Luật Doanh nghiệp, Luật Đầu tư, Luật các tổ chức tín dụng, Luật Kinh doanh bảo hiểm, Luật Chứng khoán, Luật Dầu khí, Luật Thương mại và các văn bản quy phạm pháp luật khác dưới các hình thức: Công ty cổ phần; Công ty trách nhiệm hữu hạn; Công ty hợp danh; Doanh nghiệp tư nhân; Văn phòng Luật sư, Văn phòng công chứng tư; Các bên trong hợp đồng hợp tác kinh doanh; Các bên tham gia pháp luật khác;",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=174750",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2014-08-02T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT96_2015.json",
+      "doc_code": "96/2015/TT-BTC",
+      "title": "Thông tư hướng dẫn về thuế thu nhập doanh nghiệp tại Nghị định số 12/2015/NĐ-CP ngày 12/2/2015 của Chính phủ quy định chi tiết thi hành Luật sửa đổi, bổ sung một số điều của các Luật về thuế và sửa đổi, bổ sung một số điều của các Nghị định về thuế và sửa đổi, bổ sung một số điều của Thông tư số 78/2014/TT-BTC ngày 18/6/2014, Thông tư số 119/2014/TT-BTC ngày 25/8/2014, Thông tư số 151/2014/TT-BTC ngày 10/10/2014 của Bộ Tài chính",
+      "doc_type": "THONG_TU",
+      "hierarchy_level": 3,
+      "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650",
+      "total_pages": 38,
+      "tax_types": [
+        "TNDN"
+      ],
+      "effective_date": "2015-08-06T00:00:00",
+      "expiry_date": null,
+      "status": "CON_HIEU_LUC",
+      "ocr_quality_status": "VERIFIED",
+      "expert_review_status": "PENDING",
+      "version": "1.0",
+      "chunks": [
+        {
+          "stable_id": "96/2015/TT-BTC::D1::K0::P0",
+          "article_number": "1",
+          "clause_number": "0",
+          "point_letter": "",
+          "citation_path": "Điều 1, 96/2015/TT-BTC",
+          "content": "Điều 1, 96/2015/TT-BTC: “1. Số thuế thu nhập doanh nghiệp phải nộp trong kỳ tính thuế bằng thu nhập tính thuế trừ phần trích lập quỹ khoa học và công nghệ (nếu có) nhân với thuế suất thuế thu nhập doanh nghiệp.\n\nThuế thu nhập doanh nghiệp phải nộp được xác định theo công thức sau:",
+          "source_page": 1,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2015-08-06T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "96/2015/TT-BTC::D15::K1::P0",
+          "article_number": "15",
+          "clause_number": "1",
+          "point_letter": "",
+          "citation_path": "Khoản 1, Điều 15, 96/2015/TT-BTC",
+          "content": "Khoản 1, Điều 15, 96/2015/TT-BTC: Uỷ ban nhân dân các tỉnh, thành phố trực thuộc Trung ương chỉ đạo các cơ quan chức năng tổ chức thực hiện đúng theo quy định của Chính phủ và hướng dẫn của Bộ Tài chính.",
+          "source_page": 38,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2015-08-06T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "96/2015/TT-BTC::D15::K2::P0",
+          "article_number": "15",
+          "clause_number": "2",
+          "point_letter": "",
+          "citation_path": "Khoản 2, Điều 15, 96/2015/TT-BTC",
+          "content": "Khoản 2, Điều 15, 96/2015/TT-BTC: Cơ quan thuế các cấp có trách nhiệm phổ biến, hướng dẫn các doanh nghiệp thực hiện theo nội dung Thông tư này.",
+          "source_page": 38,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2015-08-06T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        },
+        {
+          "stable_id": "96/2015/TT-BTC::D15::K3::P0",
+          "article_number": "15",
+          "clause_number": "3",
+          "point_letter": "",
+          "citation_path": "Khoản 3, Điều 15, 96/2015/TT-BTC",
+          "content": "Khoản 3, Điều 15, 96/2015/TT-BTC: Doanh nghiệp thuộc đối tượng điều chỉnh của Thông tư này thực hiện theo hướng dẫn tại Thông tư này.\n\nTrong quá trình thực hiện nếu có vướng mắc, đề nghị các tổ chức, cá nhân phản ánh kịp thời về Bộ Tài chính để nghiên cứu giải quyết./.\n\nNơi nhận:\n- Văn phòng Trung ương và các Ban của Đảng;\n- Văn phòng Quốc hội;\n- Văn phòng Chủ tịch nước;\n- Văn phòng Tổng Bí thư;\n- Viện Kiểm sát nhân dân tối cao;\n- Văn phòng BCĐ phòng chống tham nhũng trung ương;\n- Toà án nhân dân tối cao;\n- Kiểm toán nhà nước;\n- Các Bộ, cơ quan ngang Bộ, cơ quan thuộc Chính phủ, cơ quan Trung ương của các đoàn thể;\n- Hội đồng nhân dân, Ủy ban nhân dân, Sở Tài chính, Cục Thuế, Kho bạc nhà nước các tỉnh, thành phố trực thuộc Trung ương;\n- Công báo;\n- Cục Kiểm tra văn bản (Bộ Tư pháp);\n- Website Chính phủ;\n- Website Bộ Tài chính; Website Tổng cục Thuế;\n- Các đơn vị thuộc Bộ Tài chính;\n- Lưu: VT, TCT (VT, CS). (450 b)\n\nKT. BỘ TRƯỞNG\nTHỨ TRƯỞNG\n\n(Đã ký và đóng dấu)\n\nĐỗ Hoàng Anh Tuấn",
+          "source_page": 38,
+          "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650",
+          "tax_types": [
+            "TNDN"
+          ],
+          "effective_date": "2015-08-06T00:00:00",
+          "expiry_date": null,
+          "status": "CON_HIEU_LUC",
+          "version": "1.0"
+        }
+      ]
+    }
+  ]
+}

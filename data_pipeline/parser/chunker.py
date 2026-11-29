@@ -109,6 +109,40 @@ def _build_metadata_fields(
     }
 
 
+_SECTION_LINE_RE = re.compile(
+    r"^[ \t]*(?i:chương|mục)[ \t]+(?:[IVXLCDM]+|\d+)([ \t]*[.:–-])?[ \t]*([^\n]*)$",
+    re.MULTILINE,
+)
+
+
+def _is_heading_title_text(text: str) -> bool:
+    stripped = text.strip()
+    if not stripped:
+        return True
+    letters = [ch for ch in stripped if ch.isalpha()]
+    if not letters:
+        return True
+    return (sum(1 for ch in letters if ch.isupper()) / len(letters)) >= 0.7
+
+
+def _strip_trailing_section_headings(art_body_raw: str) -> str:
+    """Cắt bỏ tiêu đề Chương/Mục tiếp theo bị dính ở cuối nội dung Điều."""
+    for match in _SECTION_LINE_RE.finditer(art_body_raw):
+        has_delim = match.group(1) is not None
+        same_line_rest = (match.group(2) or "").strip()
+        if same_line_rest:
+            if has_delim:
+                if not same_line_rest[0].isupper():
+                    continue
+            elif not _is_heading_title_text(same_line_rest):
+                continue
+        tail_after_line = art_body_raw[match.end():].strip()
+        if tail_after_line and tail_after_line[0].islower():
+            continue
+        return art_body_raw[: match.start()]
+    return art_body_raw
+
+
 def chunk_legal_document(
     text: str,
     doc_code: str,
@@ -162,7 +196,7 @@ def chunk_legal_document(
 
         body_start = art_match.end()
         body_end = articles[i + 1].start() if i + 1 < len(articles) else len(text)
-        art_body_raw = text[body_start:body_end]
+        art_body_raw = _strip_trailing_section_headings(text[body_start:body_end])
         art_body = art_body_raw.strip()
 
         if not art_body:

@@ -1048,3 +1048,42 @@ def test_run_batch_cli_end_to_end(tmp_path):
     missing_rc = run_batch.main(["--batch-dir", str(tmp_path / "khong_ton_tai")])
     assert missing_rc == 1
 
+def test_chunker_strips_trailing_chapter_and_section_headings():
+    from data_pipeline.parser.chunker import chunk_legal_document
+
+    text = (
+        "Điều 54. Kinh phí thực hiện\n"
+        "Kinh phí thực hiện theo quy định tại Chương V của Nghị định này và được cấp từ ngân sách nhà nước.\n\n"
+        "Chương V\n"
+        "QUYỀN, NGHĨA VỤ, TRÁCH NHIỆM CỦA CÁC TỔ CHỨC, CÁ NHÂN\n"
+        "Mục 1. QUY ĐỊNH CHUNG\n"
+    )
+    chunks = chunk_legal_document(text=text, doc_code="123/2020/NĐ-CP", hierarchy_level=2)
+    assert len(chunks) == 1
+    content = chunks[0]["content"]
+    assert "tại Chương V của Nghị định này" in content
+    assert "QUYỀN, NGHĨA VỤ, TRÁCH NHIỆM" not in content
+    assert "Mục 1. QUY ĐỊNH CHUNG" not in content
+
+
+def test_ingestor_applies_metadata_catalog_for_scrum39_codes():
+    from data_pipeline.registry.ingestor import normalize_doc_metadata
+
+    raw_meta = {
+        "doc_code": "LUAT48_2024",
+        "title": None,
+        "doc_type": None,
+        "effective_date": None,
+        "expiry_date": None,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+        "tax_types": [],
+        "ocr_quality_status": "verified_ok",
+    }
+    clean = normalize_doc_metadata(raw_meta, strict=True)
+    assert clean["doc_code"] == "48/2024/QH15"
+    assert clean["title"] == "Luật Thuế giá trị gia tăng"
+    assert clean["doc_type"] == "LUAT"
+    assert clean["hierarchy_level"] == 1
+    assert clean["effective_date"] == "2025-07-01"
+    assert clean["tax_types"] == ["VAT"]
+    assert clean["ocr_quality_status"] == "VERIFIED"
