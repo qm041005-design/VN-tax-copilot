@@ -930,3 +930,160 @@ def test_backend_required_fields_and_strict_mode(tmp_path):
     finally:
         session.close()
         engine.dispose()
+
+
+def test_chunk_ocr_pages_resets_context_on_page_gap_and_maps_exact_page():
+    """Khong dinh nham Dieu khi trang nhay coc va gan dung source_page ke ca khi co tham chieu cheo."""
+    from data_pipeline.parser.chunker import chunk_ocr_pages
+
+    pages = [
+        {
+            "page": 1,
+            "text": (
+                "Điều 1. Pham vi\n"
+                "1. Ap dung theo quy dinh tai Điều 2 cua Luat nay."
+            ),
+        },
+        {
+            "page": 2,
+            "text": (
+                "2. Noi dung khoan 2 nam o trang 2.\n"
+                "Điều 2. Doi tuong ap dung\n"
+                "1. Nguoi nop thue theo quy dinh."
+            ),
+        },
+        {
+            "page": 10,
+            "text": (
+                "1. Bieu mau phu luc trang 10 khong duoc dinh vao Điều 2.\n"
+                "Điều 10. Hieu luc thi hanh\n"
+                "1. Van ban co hieu luc thi hanh."
+            ),
+        },
+    ]
+
+    chunks = chunk_ocr_pages(pages=pages, doc_code="TEST_GAP_2025", hierarchy_level=1)
+    coords = [
+        (c["article_number"], c["clause_number"], c["source_page"])
+        for c in chunks
+    ]
+    assert coords == [
+        ("1", "1", 1),
+        ("1", "2", 2),
+        ("2", "1", 2),
+        ("10", "1", 10),
+    ]
+
+
+def test_normalize_verified_ok_status_maps_to_verified():
+    """Trang thai verified_ok tu SCRUM-39 duoc chuan hoa thanh VERIFIED."""
+    from data_pipeline.registry.ingestor import normalize_doc_metadata
+
+    meta = normalize_doc_metadata(
+        {
+            "doc_code": "TT219_2013",
+            "ocr_quality_status": " verified_ok ",
+        }
+    )
+    assert meta["ocr_quality_status"] == "VERIFIED"
+
+    raw_meta = normalize_doc_metadata(
+        {
+            "doc_code": "TT219_2013",
+            "ocr_quality_status": "raw",
+        }
+    )
+    assert raw_meta["ocr_quality_status"] == "RAW"
+
+
+@pytest.mark.skipif(not HAS_SQLALCHEMY, reason="SQLAlchemy chua tai duoc tren moi truong nay")
+def test_run_batch_cli_end_to_end(tmp_path):
+    """Kiem tra CLI run_batch chay 1 lenh tao DB, snapshot va issues thanh cong."""
+    from data_pipeline.registry import run_batch
+
+    batch_dir = tmp_path / "handoff"
+    out_dir = tmp_path / "snapshots"
+    db_file = tmp_path / "registry.db"
+    batch_dir.mkdir()
+
+    (batch_dir / "TT219_2013.json").write_text(
+        json.dumps(
+            {
+                "metadata": {
+                    "doc_code": "TT219_2013",
+                    "title": "Thong tu 219",
+                    "doc_type": "THONG_TU",
+                    "effective_date": "2014-01-01",
+                    "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=172570",
+                    "tax_types": ["VAT"],
+                    "ocr_quality_status": "verified_ok",
+                },
+                "ocr_pages": [
+                    {
+                        "page": 1,
+                        "text": "Điều 1. Pham vi dieu chinh\n1. Huong dan thue GTGT.",
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    rc = run_batch.main(
+        [
+            "--batch-dir", str(batch_dir),
+            "--output-dir", str(out_dir),
+            "--db", str(db_file),
+            "--version", "v1.0-cli",
+            "--strict",
+            "--reset-db",
+        ]
+    )
+    assert rc == 0
+    assert db_file.exists()
+    assert (out_dir / "snapshot_v1.0-cli.json").exists()
+    assert (out_dir / "issues_v1.0-cli.json").exists()
+
+    missing_rc = run_batch.main(["--batch-dir", str(tmp_path / "khong_ton_tai")])
+    assert missing_rc == 1
+
+def test_chunker_strips_trailing_chapter_and_section_headings():
+    from data_pipeline.parser.chunker import chunk_legal_document
+
+    text = (
+        "Điều 54. Kinh phí thực hiện\n"
+        "Kinh phí thực hiện theo quy định tại Chương V của Nghị định này và được cấp từ ngân sách nhà nước.\n\n"
+        "Chương V\n"
+        "QUYỀN, NGHĨA VỤ, TRÁCH NHIỆM CỦA CÁC TỔ CHỨC, CÁ NHÂN\n"
+        "Mục 1. QUY ĐỊNH CHUNG\n"
+    )
+    chunks = chunk_legal_document(text=text, doc_code="123/2020/NĐ-CP", hierarchy_level=2)
+    assert len(chunks) == 1
+    content = chunks[0]["content"]
+    assert "tại Chương V của Nghị định này" in content
+    assert "QUYỀN, NGHĨA VỤ, TRÁCH NHIỆM" not in content
+    assert "Mục 1. QUY ĐỊNH CHUNG" not in content
+
+
+def test_ingestor_applies_metadata_catalog_for_scrum39_codes():
+    from data_pipeline.registry.ingestor import normalize_doc_metadata
+
+    raw_meta = {
+        "doc_code": "LUAT48_2024",
+        "title": None,
+        "doc_type": None,
+        "effective_date": None,
+        "expiry_date": None,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=212476",
+        "tax_types": [],
+        "ocr_quality_status": "verified_ok",
+    }
+    clean = normalize_doc_metadata(raw_meta, strict=True)
+    assert clean["doc_code"] == "48/2024/QH15"
+    assert clean["title"] == "Luật Thuế giá trị gia tăng"
+    assert clean["doc_type"] == "LUAT"
+    assert clean["hierarchy_level"] == 1
+    assert clean["effective_date"] == "2025-07-01"
+    assert clean["tax_types"] == ["VAT"]
+    assert clean["ocr_quality_status"] == "VERIFIED"

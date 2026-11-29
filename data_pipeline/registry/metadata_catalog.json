@@ -1,0 +1,105 @@
+{
+  "LUAT48_2024": {
+    "doc_code": "48/2024/QH15",
+    "title": "Luật Thuế giá trị gia tăng",
+    "doc_type": "LUAT",
+    "effective_date": "2025-07-01",
+    "expiry_date": null,
+    "tax_types": [
+      "VAT"
+    ]
+  },
+  "LUAT67_2025": {
+    "doc_code": "67/2025/QH15",
+    "title": "Luật Thuế thu nhập doanh nghiệp",
+    "doc_type": "LUAT",
+    "effective_date": "2025-10-01",
+    "expiry_date": null,
+    "tax_types": [
+      "TNDN"
+    ]
+  },
+  "LUAT109_2025": {
+    "doc_code": "109/2025/QH15",
+    "title": "Luật Thuế thu nhập cá nhân",
+    "doc_type": "LUAT",
+    "effective_date": "2026-07-01",
+    "expiry_date": null,
+    "tax_types": [
+      "TNCN"
+    ]
+  },
+  "ND123_2020": {
+    "doc_code": "123/2020/NĐ-CP",
+    "title": "Nghị định quy định về hóa đơn, chứng từ",
+    "doc_type": "NGHI_DINH",
+    "effective_date": "2022-07-01",
+    "expiry_date": null,
+    "tax_types": [
+      "HOA_DON",
+      "VAT"
+    ]
+  },
+  "ND70_2025": {
+    "doc_code": "70/2025/NĐ-CP",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 123/2020/NĐ-CP ngày 19 tháng 10 năm 2020 của Chính phủ quy định về hóa đơn, chứng từ",
+    "doc_type": "NGHI_DINH",
+    "effective_date": "2025-06-01",
+    "expiry_date": null,
+    "tax_types": [
+      "HOA_DON",
+      "VAT"
+    ]
+  },
+  "TT111_2013": {
+    "doc_code": "111/2013/TT-BTC",
+    "title": "Thông tư hướng dẫn thực hiện Luật Thuế thu nhập cá nhân, Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân và Nghị định số 65/2013/NĐ-CP của Chính phủ quy định chi tiết một số điều của Luật Thuế thu nhập cá nhân và Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân",
+    "doc_type": "THONG_TU",
+    "effective_date": "2013-10-01",
+    "expiry_date": null,
+    "tax_types": [
+      "TNCN"
+    ]
+  },
+  "TT219_2013": {
+    "doc_code": "219/2013/TT-BTC",
+    "title": "Thông tư hướng dẫn thi hành Luật Thuế giá trị gia tăng và Nghị định số 209/2013/NĐ-CP ngày 18/12/2013 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều Luật Thuế giá trị gia tăng",
+    "doc_type": "THONG_TU",
+    "effective_date": "2014-01-01",
+    "expiry_date": null,
+    "tax_types": [
+      "VAT"
+    ]
+  },
+  "TT26_2015": {
+    "doc_code": "26/2015/TT-BTC",
+    "title": "Thông tư hướng dẫn về thuế giá trị gia tăng và quản lý thuế tại Nghị định số 12/2015/NĐ-CP ngày 12 tháng 2 năm 2015 của Chính phủ quy định chi tiết thi hành Luật sửa đổi, bổ sung một số điều của các Luật về thuế và sửa đổi, bổ sung một số điều của các Nghị định về thuế và sửa đổi, bổ sung một số điều của Thông tư số 39/2014/TT-BTC ngày 31/3/2014 của Bộ Tài chính về hóa đơn bán hàng hóa, cung ứng dịch vụ",
+    "doc_type": "THONG_TU",
+    "effective_date": "2015-01-01",
+    "expiry_date": null,
+    "tax_types": [
+      "VAT",
+      "HOA_DON"
+    ]
+  },
+  "TT78_2014": {
+    "doc_code": "78/2014/TT-BTC",
+    "title": "Thông tư hướng dẫn thi hành Nghị định số 218/2013/NĐ-CP ngày 26/12/2013 của Chính phủ quy định và hướng dẫn thi hành Luật Thuế thu nhập doanh nghiệp",
+    "doc_type": "THONG_TU",
+    "effective_date": "2014-08-02",
+    "expiry_date": null,
+    "tax_types": [
+      "TNDN"
+    ]
+  },
+  "TT96_2015": {
+    "doc_code": "96/2015/TT-BTC",
+    "title": "Thông tư hướng dẫn về thuế thu nhập doanh nghiệp tại Nghị định số 12/2015/NĐ-CP ngày 12/2/2015 của Chính phủ quy định chi tiết thi hành Luật sửa đổi, bổ sung một số điều của các Luật về thuế và sửa đổi, bổ sung một số điều của các Nghị định về thuế và sửa đổi, bổ sung một số điều của Thông tư số 78/2014/TT-BTC ngày 18/6/2014, Thông tư số 119/2014/TT-BTC ngày 25/8/2014, Thông tư số 151/2014/TT-BTC ngày 10/10/2014 của Bộ Tài chính",
+    "doc_type": "THONG_TU",
+    "effective_date": "2015-08-06",
+    "expiry_date": null,
+    "tax_types": [
+      "TNDN"
+    ]
+  }
+}

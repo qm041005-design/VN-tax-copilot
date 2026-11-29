@@ -25,11 +25,57 @@ def build_stable_chunk_id(
     return f"{code}::D{art}::K{clause}::P{point}"
 
 
+CATALOG_PATH = Path(__file__).resolve().parent / "metadata_catalog.json"
+
+
+def load_metadata_catalog(catalog_path: Path = CATALOG_PATH) -> Dict[str, Dict[str, Any]]:
+    """Đọc bảng tra metadata chuẩn (map mã file OCR sang số hiệu thật, ngày hiệu lực, sắc thuế)."""
+    if not catalog_path.is_file():
+        return {}
+    data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    return {str(k).strip().upper(): v for k, v in data.items() if isinstance(v, dict)}
+
+
+def apply_metadata_catalog(raw_meta: Dict[str, Any]) -> Dict[str, Any]:
+    """Bù siêu dữ liệu chuẩn cho văn bản khi bản OCR để trống hoặc dùng mã file nội bộ."""
+    merged = dict(raw_meta)
+    raw_code = str(merged.get("doc_code") or "").strip()
+    if not raw_code:
+        return merged
+
+    entry = load_metadata_catalog().get(raw_code.upper())
+    if not entry:
+        return merged
+
+    if entry.get("doc_code"):
+        merged["doc_code"] = entry["doc_code"]
+
+    raw_title = str(merged.get("title") or "").strip()
+    if (not raw_title or raw_title.upper() == raw_code.upper()) and entry.get("title"):
+        merged["title"] = entry["title"]
+
+    raw_doc_type = str(merged.get("doc_type") or "").strip().upper()
+    if (not raw_doc_type or raw_doc_type == "UNKNOWN") and entry.get("doc_type"):
+        merged["doc_type"] = entry["doc_type"]
+
+    if not merged.get("effective_date") and entry.get("effective_date"):
+        merged["effective_date"] = entry["effective_date"]
+
+    if not merged.get("expiry_date") and entry.get("expiry_date"):
+        merged["expiry_date"] = entry["expiry_date"]
+
+    if not normalize_tax_types(merged.get("tax_types")) and entry.get("tax_types"):
+        merged["tax_types"] = list(entry["tax_types"])
+
+    return merged
+
+
 def normalize_doc_metadata(
     raw_meta: Dict[str, Any],
     strict: bool = False,
 ) -> Dict[str, Any]:
     """Chuẩn hóa và xác thực siêu dữ liệu văn bản pháp luật trước khi nạp registry."""
+    raw_meta = apply_metadata_catalog(raw_meta)
     doc_code = str(raw_meta.get("doc_code") or "").strip()
     if not doc_code:
         raise ValueError("Thiếu trường bắt buộc 'doc_code' trong metadata.")
@@ -72,7 +118,11 @@ def normalize_doc_metadata(
             "tax_types": tax_types,
             "as_of": raw_meta.get("as_of") or datetime.now(timezone.utc).replace(tzinfo=None),
             "version": str(raw_meta.get("version") or "1.0").strip(),
-            "ocr_quality_status": str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper(),
+            "ocr_quality_status": (
+                "VERIFIED"
+                if str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper() == "VERIFIED_OK"
+                else str(raw_meta.get("ocr_quality_status") or "RAW").strip().upper()
+            ),
             "expert_review_status": str(raw_meta.get("expert_review_status") or "PENDING").strip().upper(),
         }
     )

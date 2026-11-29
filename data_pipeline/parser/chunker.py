@@ -1,6 +1,6 @@
 import re
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 
 def combine_context(*parts: Optional[str]) -> str:
@@ -109,12 +109,47 @@ def _build_metadata_fields(
     }
 
 
+_SECTION_LINE_RE = re.compile(
+    r"^[ \t]*(?i:chương|mục)[ \t]+(?:[IVXLCDM]+|\d+)([ \t]*[.:–-])?[ \t]*([^\n]*)$",
+    re.MULTILINE,
+)
+
+
+def _is_heading_title_text(text: str) -> bool:
+    stripped = text.strip()
+    if not stripped:
+        return True
+    letters = [ch for ch in stripped if ch.isalpha()]
+    if not letters:
+        return True
+    return (sum(1 for ch in letters if ch.isupper()) / len(letters)) >= 0.7
+
+
+def _strip_trailing_section_headings(art_body_raw: str) -> str:
+    """Cắt bỏ tiêu đề Chương/Mục tiếp theo bị dính ở cuối nội dung Điều."""
+    for match in _SECTION_LINE_RE.finditer(art_body_raw):
+        has_delim = match.group(1) is not None
+        same_line_rest = (match.group(2) or "").strip()
+        if same_line_rest:
+            if has_delim:
+                if not same_line_rest[0].isupper():
+                    continue
+            elif not _is_heading_title_text(same_line_rest):
+                continue
+        tail_after_line = art_body_raw[match.end():].strip()
+        if tail_after_line and tail_after_line[0].islower():
+            continue
+        return art_body_raw[: match.start()]
+    return art_body_raw
+
+
 def chunk_legal_document(
     text: str,
     doc_code: str,
     hierarchy_level: int = 5,
     source_page: Optional[int] = None,
     metadata: Optional[Dict[str, Any]] = None,
+    _page_locator: Optional[Callable[[int], int]] = None,
 ) -> List[Dict[str, Any]]:
     chunks: List[Dict[str, Any]] = []
 
@@ -128,6 +163,11 @@ def chunk_legal_document(
         hierarchy_level,
         preamble=preamble_text,
     )
+
+    def _meta_for_offset(offset: int) -> Dict[str, Any]:
+        if _page_locator is None:
+            return dict(base_meta)
+        return {**base_meta, "source_page": _page_locator(offset)}
 
     article_pattern = re.compile(
         r"^[ \t]*Điều[ \t]+(\d+[a-zA-ZđĐ]?)[ \t]*[.:][ \t]*(.*)$",
@@ -156,28 +196,33 @@ def chunk_legal_document(
 
         body_start = art_match.end()
         body_end = articles[i + 1].start() if i + 1 < len(articles) else len(text)
-        art_body = text[body_start:body_end].strip()
+        art_body_raw = _strip_trailing_section_headings(text[body_start:body_end])
+        art_body = art_body_raw.strip()
 
         if not art_body:
             continue
 
-        clause_matches = list(clause_pattern.finditer(art_body))
+        clause_matches = list(clause_pattern.finditer(art_body_raw))
 
         if clause_matches:
-            art_intro = art_body[: clause_matches[0].start()].strip()
+            art_intro = art_body_raw[: clause_matches[0].start()].strip()
 
             for cl_match in clause_matches:
                 cl_num = cl_match.group(1).strip().lower()
-                cl_content = cl_match.group(2).strip()
+                cl_raw = cl_match.group(2)
+                cl_content = cl_raw.strip()
+                cl_abs_start = body_start + cl_match.start()
+                cl_content_abs_start = body_start + cl_match.start(2)
 
-                point_matches = list(point_pattern.finditer(cl_content))
+                point_matches = list(point_pattern.finditer(cl_raw))
 
                 if point_matches:
-                    clause_intro = cl_content[: point_matches[0].start()].strip()
+                    clause_intro = cl_raw[: point_matches[0].start()].strip()
 
                     for pt_match in point_matches:
                         pt_letter = pt_match.group(1).lower()
                         pt_content = pt_match.group(2).strip()
+                        pt_abs_start = cl_content_abs_start + pt_match.start()
 
                         citation = (
                             f"Điểm {pt_letter}, "
@@ -201,7 +246,7 @@ def chunk_legal_document(
                                 "point_letter": pt_letter,
                                 "citation_path": citation,
                                 "content": f"{citation}: {full_text}",
-                                **base_meta,
+                                **_meta_for_offset(pt_abs_start),
                             }
                         )
                 else:
@@ -218,18 +263,19 @@ def chunk_legal_document(
                             "point_letter": "",
                             "citation_path": citation,
                             "content": f"{citation}: {full_text}",
-                            **base_meta,
+                            **_meta_for_offset(cl_abs_start),
                         }
                     )
         else:
-            point_matches = list(point_pattern.finditer(art_body))
+            point_matches = list(point_pattern.finditer(art_body_raw))
 
             if point_matches:
-                art_intro = art_body[: point_matches[0].start()].strip()
+                art_intro = art_body_raw[: point_matches[0].start()].strip()
 
                 for pt_match in point_matches:
                     pt_letter = pt_match.group(1).lower()
                     pt_content = pt_match.group(2).strip()
+                    pt_abs_start = body_start + pt_match.start()
 
                     citation = f"Điểm {pt_letter}, Điều {art_num}, {doc_code}"
                     full_text = combine_context(art_intro, pt_content)
@@ -244,7 +290,7 @@ def chunk_legal_document(
                             "point_letter": pt_letter,
                             "citation_path": citation,
                             "content": f"{citation}: {full_text}",
-                            **base_meta,
+                            **_meta_for_offset(pt_abs_start),
                         }
                     )
             else:
@@ -260,7 +306,7 @@ def chunk_legal_document(
                         "point_letter": "",
                         "citation_path": citation,
                         "content": f"{citation}: {art_body}",
-                        **base_meta,
+                        **_meta_for_offset(art_match.start()),
                     }
                 )
 
@@ -274,65 +320,69 @@ def chunk_ocr_pages(
     metadata: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
-    Chạy trình phân tích cú pháp trên các trang OCR đã được đối chiếu:
-    pages = [{"page": 1, "text": "..."}, {"page": 2, "text": "..."}]
-    Gán chính xác source_page cho từng chunk theo trang xuất hiện thực tế.
+    Parse verified OCR pages grouped into contiguous page runs to avoid
+    cross-gap article bleeding and map exact source_page by match offset.
     """
     if not pages:
         return []
 
-    sorted_pages = sorted(pages, key=lambda p: p["page"])
-    full_parts: List[str] = []
-    page_ranges: List[tuple[int, int, int]] = []
-    cursor = 0
-
-    for item in sorted_pages:
-        page_num = int(item["page"])
-        page_text = (item.get("text") or "").strip()
-        if not page_text:
-            continue
-        if full_parts:
-            full_parts.append("\n")
-            cursor += 1
-        start_idx = cursor
-        full_parts.append(page_text)
-        cursor += len(page_text)
-        page_ranges.append((start_idx, cursor, page_num))
-
-    combined_text = "".join(full_parts)
-    if not combined_text.strip():
+    sorted_pages = sorted(
+        (item for item in pages if (item.get("text") or "").strip()),
+        key=lambda p: int(p["page"]),
+    )
+    if not sorted_pages:
         return []
 
-    def _find_page_for_offset(offset: int) -> int:
-        for start_i, end_i, p_num in page_ranges:
-            if start_i <= offset <= end_i:
-                return p_num
-        return page_ranges[0][2]
+    page_groups: List[List[Dict[str, Any]]] = []
+    for item in sorted_pages:
+        page_num = int(item["page"])
+        if not page_groups or page_num - int(page_groups[-1][-1]["page"]) > 1:
+            page_groups.append([item])
+        else:
+            page_groups[-1].append(item)
 
-    chunks = chunk_legal_document(
-        text=combined_text,
-        doc_code=doc_code,
-        hierarchy_level=hierarchy_level,
-        source_page=page_ranges[0][2],
-        metadata=metadata,
-    )
+    first_group_text = "\n".join((item.get("text") or "").strip() for item in page_groups[0])
+    doc_preamble = (metadata or {}).get("preamble") or extract_preamble(first_group_text)
 
-    search_cursor = 0
-    for ch in chunks:
-        art_marker = f"Điều {ch['article_number']}"
-        art_pos = combined_text.find(art_marker, search_cursor)
-        if art_pos == -1:
-            art_pos = combined_text.find(art_marker)
+    all_chunks: List[Dict[str, Any]] = []
+    for group in page_groups:
+        full_parts: List[str] = []
+        page_ranges: List[tuple[int, int, int]] = []
+        cursor = 0
 
-        target_pos = art_pos
-        if art_pos != -1 and ch["clause_number"] != "0":
-            cl_marker = f"{ch['clause_number']}."
-            cl_pos = combined_text.find(cl_marker, art_pos)
-            if cl_pos != -1:
-                target_pos = cl_pos
+        for item in group:
+            page_num = int(item["page"])
+            page_text = (item.get("text") or "").strip()
+            if full_parts:
+                full_parts.append("\n")
+                cursor += 1
+            start_idx = cursor
+            full_parts.append(page_text)
+            cursor += len(page_text)
+            page_ranges.append((start_idx, cursor, page_num))
 
-        if target_pos != -1:
-            ch["source_page"] = _find_page_for_offset(target_pos)
-            search_cursor = target_pos
+        combined_text = "".join(full_parts)
 
-    return chunks
+        def _find_page_for_offset(offset: int, ranges=page_ranges) -> int:
+            for start_i, end_i, p_num in ranges:
+                if start_i <= offset < end_i:
+                    return p_num
+            for start_i, _, p_num in ranges:
+                if offset < start_i:
+                    return p_num
+            return ranges[-1][2]
+
+        group_chunks = chunk_legal_document(
+            text=combined_text,
+            doc_code=doc_code,
+            hierarchy_level=hierarchy_level,
+            source_page=page_ranges[0][2],
+            metadata=metadata,
+            _page_locator=_find_page_for_offset,
+        )
+        if doc_preamble:
+            for ch in group_chunks:
+                ch["preamble"] = doc_preamble
+        all_chunks.extend(group_chunks)
+
+    return all_chunks
