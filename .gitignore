@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local OCR & registry artifacts (allow committed snapshot & issues JSONs)
+data_pipeline/local_data/*
+!data_pipeline/local_data/snapshots/
+data_pipeline/local_data/snapshots/*
+!data_pipeline/local_data/snapshots/snapshot_*.json
+!data_pipeline/local_data/snapshots/issues_*.json
