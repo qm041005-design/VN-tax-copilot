@@ -36,7 +36,6 @@
     "effective_date": "2022-07-01",
     "expiry_date": null,
     "tax_types": [
-      "HOA_DON",
       "VAT"
     ]
   },
@@ -47,7 +46,6 @@
     "effective_date": "2025-06-01",
     "expiry_date": null,
     "tax_types": [
-      "HOA_DON",
       "VAT"
     ]
   },
@@ -78,8 +76,7 @@
     "effective_date": "2015-01-01",
     "expiry_date": null,
     "tax_types": [
-      "VAT",
-      "HOA_DON"
+      "VAT"
     ]
   },
   "TT78_2014": {

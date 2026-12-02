@@ -1087,3 +1087,55 @@ def test_ingestor_applies_metadata_catalog_for_scrum39_codes():
     assert clean["effective_date"] == "2025-07-01"
     assert clean["tax_types"] == ["VAT"]
     assert clean["ocr_quality_status"] == "VERIFIED"
+
+def test_chunker_cleans_ocr_noise_signatures_page_numbers_and_footers():
+    from data_pipeline.parser.chunker import chunk_legal_document
+
+    text = (
+        "Điều 18. Hoàn thuế\n"
+        "1. Doanh nghiệp được hoàn thuế theo bảng sau:\n"
+        "\ufeff69\n\n"
+        "| Kỳ | Số tiền |\n"
+        "|---|---:|\n"
+        "| Tháng 4 | 190 |\n\n"
+        "Người ký: CỔNG THÔNG TIN ĐIỆN TỬ CHÍNH PHỦ\n"
+        "Email: thongtinchinhphu@chinhphu.vn\n"
+        "Cơ quan: VĂN PHÒNG CHÍNH PHỦ\n"
+        "Thời gian ký: 07.01.2025 16:39:33 +07:00\n\n"
+        "21\n"
+        "2. Điều khoản thi hành cuối cùng.\n\n"
+        "Nơi nhận:\n"
+        "- Văn phòng Chính phủ;\n"
+        "KT. BỘ TRƯỞNG\n"
+        "THỨ TRƯỞNG\n"
+        "(Đã ký và đóng dấu)\n"
+        "Đỗ Hoàng Anh Tuấn\n"
+    )
+    chunks = chunk_legal_document(text=text, doc_code="219/2013/TT-BTC", hierarchy_level=3)
+    assert len(chunks) == 2
+
+    c1 = chunks[0]["content"]
+    assert "| Tháng 4 | 190 |" in c1
+    assert "\ufeff" not in c1
+    assert "\n69\n" not in c1
+    assert "Người ký:" not in c1
+    assert "thongtinchinhphu@chinhphu.vn" not in c1
+    assert not c1.endswith("21")
+
+    c2 = chunks[1]["content"]
+    assert "Điều khoản thi hành cuối cùng." in c2
+    assert "Nơi nhận:" not in c2
+    assert "KT. BỘ TRƯỞNG" not in c2
+    assert "Đỗ Hoàng Anh Tuấn" not in c2
+
+
+def test_metadata_catalog_uses_only_supported_tax_types():
+    from data_pipeline.registry.ingestor import load_metadata_catalog
+
+    allowed = {"VAT", "TNDN", "TNCN"}
+    catalog = load_metadata_catalog()
+    assert len(catalog) >= 10
+    for code, entry in catalog.items():
+        taxes = entry.get("tax_types") or []
+        assert taxes, f"{code} bị thiếu tax_types"
+        assert set(taxes).issubset(allowed), f"{code} chứa mã thuế không hợp lệ: {taxes}"

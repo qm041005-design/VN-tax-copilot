@@ -109,6 +109,60 @@ def _build_metadata_fields(
     }
 
 
+_DIGITAL_SIG_BLOCK_RE = re.compile(
+    r"^[ \t]*(?:Người ký|Ký bởi)[ \t]*:[^\n]*"
+    r"(?:\n[ \t]*(?:Email|Cơ quan|Thời gian ký|Chức vụ|Đơn vị)[ \t]*:[^\n]*)*",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_OCR_STAMP_NOTE_RE = re.compile(
+    r"^[ \t]*\[(?:Ký bởi|Có dấu|Ghi chú dấu|Chữ ký)[^\]]*\][ \t]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_CONG_BAO_HEADER_RE = re.compile(
+    r"^[ \t]*CÔNG BÁO[ \t]*/[ \t]*Số[^\n]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_STRAY_PAGE_NUM_RE = re.compile(
+    r"^[ \t]*(?:[-–—][ \t]*\d{1,4}[ \t]*[-–—]|\d{1,4}|Trang[ \t]+\d{1,4}(?:[ \t]*/[ \t]*\d{1,4})?)[ \t]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
+
+_DOC_FOOTER_RE = re.compile(
+    r"^[ \t]*(?:"
+    r"(?:Nơi nhận|NƠI NHẬN)[ \t]*:"
+    r"|Luật này (?:đã )?được Quốc hội\b"
+    r"|Pháp lệnh này (?:đã )?được Ủy ban Thường vụ Quốc hội\b"
+    r"|Nghị quyết này (?:đã )?được Quốc hội\b"
+    r"|(?:TM\.[ \t]*CHÍNH PHỦ|KT\.[ \t]*(?:THỦ TƯỚNG|BỘ TRƯỞNG|TỔNG CỤC TRƯỞNG)|TL\.[ \t]*BỘ TRƯỞNG|CHỦ TỊCH QUỐC HỘI|THỦ TƯỚNG|BỘ TRƯỞNG)[ \t]*$"
+    r")",
+    re.MULTILINE,
+)
+
+
+def clean_ocr_noise(text: str) -> str:
+    """Loại bỏ rác OCR: ký tự BOM, khối chữ ký số, dấu tiếp nhận, số trang đứng lẻ."""
+    if not text:
+        return ""
+    cleaned = text.replace("\ufeff", "")
+    cleaned = _DIGITAL_SIG_BLOCK_RE.sub("", cleaned)
+    cleaned = _OCR_STAMP_NOTE_RE.sub("", cleaned)
+    cleaned = _CONG_BAO_HEADER_RE.sub("", cleaned)
+    cleaned = _STRAY_PAGE_NUM_RE.sub("", cleaned)
+    cleaned = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", cleaned)
+    return cleaned.strip()
+
+
+def _strip_trailing_doc_footer(art_body_raw: str) -> str:
+    """Cắt bỏ phần thông qua Luật, Nơi nhận và khối ký tên ở cuối văn bản."""
+    match = _DOC_FOOTER_RE.search(art_body_raw)
+    if match:
+        return art_body_raw[: match.start()]
+    return art_body_raw
+
+
 _SECTION_LINE_RE = re.compile(
     r"^[ \t]*(?i:chương|mục)[ \t]+(?:[IVXLCDM]+|\d+)([ \t]*[.:–-])?[ \t]*([^\n]*)$",
     re.MULTILINE,
@@ -196,8 +250,10 @@ def chunk_legal_document(
 
         body_start = art_match.end()
         body_end = articles[i + 1].start() if i + 1 < len(articles) else len(text)
-        art_body_raw = _strip_trailing_section_headings(text[body_start:body_end])
-        art_body = art_body_raw.strip()
+        art_body_raw = _strip_trailing_doc_footer(
+            _strip_trailing_section_headings(text[body_start:body_end])
+        )
+        art_body = clean_ocr_noise(art_body_raw)
 
         if not art_body:
             continue
@@ -205,23 +261,23 @@ def chunk_legal_document(
         clause_matches = list(clause_pattern.finditer(art_body_raw))
 
         if clause_matches:
-            art_intro = art_body_raw[: clause_matches[0].start()].strip()
+            art_intro = clean_ocr_noise(art_body_raw[: clause_matches[0].start()])
 
             for cl_match in clause_matches:
                 cl_num = cl_match.group(1).strip().lower()
                 cl_raw = cl_match.group(2)
-                cl_content = cl_raw.strip()
+                cl_content = clean_ocr_noise(cl_raw)
                 cl_abs_start = body_start + cl_match.start()
                 cl_content_abs_start = body_start + cl_match.start(2)
 
                 point_matches = list(point_pattern.finditer(cl_raw))
 
                 if point_matches:
-                    clause_intro = cl_raw[: point_matches[0].start()].strip()
+                    clause_intro = clean_ocr_noise(cl_raw[: point_matches[0].start()])
 
                     for pt_match in point_matches:
                         pt_letter = pt_match.group(1).lower()
-                        pt_content = pt_match.group(2).strip()
+                        pt_content = clean_ocr_noise(pt_match.group(2))
                         pt_abs_start = cl_content_abs_start + pt_match.start()
 
                         citation = (
@@ -270,11 +326,11 @@ def chunk_legal_document(
             point_matches = list(point_pattern.finditer(art_body_raw))
 
             if point_matches:
-                art_intro = art_body_raw[: point_matches[0].start()].strip()
+                art_intro = clean_ocr_noise(art_body_raw[: point_matches[0].start()])
 
                 for pt_match in point_matches:
                     pt_letter = pt_match.group(1).lower()
-                    pt_content = pt_match.group(2).strip()
+                    pt_content = clean_ocr_noise(pt_match.group(2))
                     pt_abs_start = body_start + pt_match.start()
 
                     citation = f"Điểm {pt_letter}, Điều {art_num}, {doc_code}"
@@ -352,7 +408,7 @@ def chunk_ocr_pages(
 
         for item in group:
             page_num = int(item["page"])
-            page_text = (item.get("text") or "").strip()
+            page_text = clean_ocr_noise(item.get("text") or "")
             if full_parts:
                 full_parts.append("\n")
                 cursor += 1
