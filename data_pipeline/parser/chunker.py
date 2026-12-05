@@ -197,6 +197,44 @@ def _strip_trailing_section_headings(art_body_raw: str) -> str:
     return art_body_raw
 
 
+def _find_unquoted_matches(pattern: Any, text: str) -> List[Any]:
+    quote_pairs = {"“": "”", "«": "»"}
+    stack: List[tuple[str, int]] = []
+    quoted_ranges: List[tuple[int, int]] = []
+
+    for index, character in enumerate(text):
+        if stack and character == stack[-1][0]:
+            _, start = stack.pop()
+            quoted_ranges.append((start, index + 1))
+        elif character in quote_pairs:
+            stack.append((quote_pairs[character], index))
+
+    if not quoted_ranges:
+        return list(pattern.finditer(text))
+
+    quoted_ranges.sort()
+    matches = []
+    range_index = 0
+    for match in pattern.finditer(text):
+        position = match.start()
+        while range_index < len(quoted_ranges) and quoted_ranges[range_index][1] <= position:
+            range_index += 1
+        if range_index == len(quoted_ranges) or position < quoted_ranges[range_index][0]:
+            matches.append(match)
+    return matches
+
+
+def _previous_nonempty_line(text: str, offset: int) -> str:
+    line_end = offset
+    while line_end > 0:
+        line_start = text.rfind("\n", 0, line_end) + 1
+        line = text[line_start:line_end].strip()
+        if line:
+            return line
+        line_end = line_start - 1
+    return ""
+
+
 def chunk_legal_document(
     text: str,
     doc_code: str,
@@ -224,24 +262,26 @@ def chunk_legal_document(
         return {**base_meta, "source_page": _page_locator(offset)}
 
     article_pattern = re.compile(
-        r"^[ \t]*Điều[ \t]+(\d+[a-zA-ZđĐ]?)[ \t]*[.:][ \t]*(.*)$",
+        r"^[ \t]*['’]?Điều[ \t]+(\d+[a-zA-ZđĐ]?)[ \t]*[.:][ \t]*(.*)$",
         re.MULTILINE | re.IGNORECASE,
     )
 
-    articles = list(article_pattern.finditer(text))
+    articles = []
+    for match in article_pattern.finditer(text):
+        if _previous_nonempty_line(text, match.start()) in {"“", "«"}:
+            continue
+        articles.append(match)
     if not articles:
         return chunks
 
     clause_pattern = re.compile(
-        r"^[ \t]*(\d+[a-zA-ZđĐ]?)\.[ \t]+"
-        r"(.*?)(?=^[ \t]*\d+[a-zA-ZđĐ]?\.[ \t]+|\Z)",
-        re.MULTILINE | re.DOTALL,
+        r"^[ \t]*(\d+[a-zA-ZđĐ]?)\.[ \t]+(.*)$",
+        re.MULTILINE,
     )
 
     point_pattern = re.compile(
-        r"^[ \t]*([a-zđ])\)[ \t]*"
-        r"(.*?)(?=^[ \t]*[a-zđ]\)[ \t]*|\Z)",
-        re.MULTILINE | re.DOTALL | re.IGNORECASE,
+        r"^[ \t]*([a-zđ])\)[ \t]*(.*)$",
+        re.MULTILINE | re.IGNORECASE,
     )
 
     for i, art_match in enumerate(articles):
@@ -258,26 +298,36 @@ def chunk_legal_document(
         if not art_body:
             continue
 
-        clause_matches = list(clause_pattern.finditer(art_body_raw))
+        clause_matches = _find_unquoted_matches(clause_pattern, art_body_raw)
 
         if clause_matches:
             art_intro = clean_ocr_noise(art_body_raw[: clause_matches[0].start()])
 
-            for cl_match in clause_matches:
+            for clause_index, cl_match in enumerate(clause_matches):
                 cl_num = cl_match.group(1).strip().lower()
-                cl_raw = cl_match.group(2)
+                cl_end = (
+                    clause_matches[clause_index + 1].start()
+                    if clause_index + 1 < len(clause_matches)
+                    else len(art_body_raw)
+                )
+                cl_raw = art_body_raw[cl_match.start(2) : cl_end]
                 cl_content = clean_ocr_noise(cl_raw)
                 cl_abs_start = body_start + cl_match.start()
                 cl_content_abs_start = body_start + cl_match.start(2)
 
-                point_matches = list(point_pattern.finditer(cl_raw))
+                point_matches = _find_unquoted_matches(point_pattern, cl_raw)
 
                 if point_matches:
                     clause_intro = clean_ocr_noise(cl_raw[: point_matches[0].start()])
 
-                    for pt_match in point_matches:
+                    for point_index, pt_match in enumerate(point_matches):
                         pt_letter = pt_match.group(1).lower()
-                        pt_content = clean_ocr_noise(pt_match.group(2))
+                        point_end = (
+                            point_matches[point_index + 1].start()
+                            if point_index + 1 < len(point_matches)
+                            else len(cl_raw)
+                        )
+                        pt_content = clean_ocr_noise(cl_raw[pt_match.start(2) : point_end])
                         pt_abs_start = cl_content_abs_start + pt_match.start()
 
                         citation = (
@@ -323,14 +373,19 @@ def chunk_legal_document(
                         }
                     )
         else:
-            point_matches = list(point_pattern.finditer(art_body_raw))
+            point_matches = _find_unquoted_matches(point_pattern, art_body_raw)
 
             if point_matches:
                 art_intro = clean_ocr_noise(art_body_raw[: point_matches[0].start()])
 
-                for pt_match in point_matches:
+                for point_index, pt_match in enumerate(point_matches):
                     pt_letter = pt_match.group(1).lower()
-                    pt_content = clean_ocr_noise(pt_match.group(2))
+                    point_end = (
+                        point_matches[point_index + 1].start()
+                        if point_index + 1 < len(point_matches)
+                        else len(art_body_raw)
+                    )
+                    pt_content = clean_ocr_noise(art_body_raw[pt_match.start(2) : point_end])
                     pt_abs_start = body_start + pt_match.start()
 
                     citation = f"Điểm {pt_letter}, Điều {art_num}, {doc_code}"

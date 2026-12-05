@@ -611,8 +611,8 @@ def test_ingest_persists_to_real_database_file(tmp_path):
 
 @pytest.mark.skipif(not HAS_SQLALCHEMY, reason="SQLAlchemy chưa tải được trên môi trường này")
 def test_audit_document_chunks_detects_all_segment_issues():
-    """Kiểm tra phát hiện đầy đủ các lỗi: thiếu URL/tax_types, trùng ID, thiếu trang, nội dung ngắn và thiếu Điều."""
-    from data_pipeline.registry.ingestor import audit_document_chunks
+    """Kiểm tra lỗi dữ liệu và ID riêng cho các đoạn có cùng tọa độ pháp lý."""
+    from data_pipeline.registry.ingestor import audit_document_chunks, build_stable_chunk_ids
 
     doc = LegalDocument(
         doc_code="99/2025/NĐ-CP",
@@ -650,15 +650,27 @@ def test_audit_document_chunks_detects_all_segment_issues():
 
     issues = audit_document_chunks(doc, chunks)
     issue_types = {item["issue_type"] for item in issues}
+    stable_ids = build_stable_chunk_ids(doc.doc_code, chunks)
 
     assert "MISSING_OR_INVALID_SOURCE_URL" in issue_types
     assert "MISSING_TAX_TYPES" in issue_types
-    assert "DUPLICATE_STABLE_ID" in issue_types
+    assert "DUPLICATE_STABLE_ID" not in issue_types
     assert "MISSING_SOURCE_PAGE" in issue_types
     assert "EMPTY_OR_SHORT_CONTENT" in issue_types
     assert "MISSING_ARTICLE_SEQUENCE" in issue_types
+    assert stable_ids == [
+        "99/2025/NĐ-CP::D1::K1::P0::O1",
+        "99/2025/NĐ-CP::D1::K1::P0::O2",
+        "99/2025/NĐ-CP::D3::K1::P0",
+    ]
     missing_issue = next(i for i in issues if i["issue_type"] == "MISSING_ARTICLE_SEQUENCE")
     assert missing_issue["missing_articles"] == [2]
+
+    doc.title = "Nghị định sửa đổi, bổ sung một số điều"
+    amendment_issues = audit_document_chunks(doc, chunks)
+    assert "MISSING_ARTICLE_SEQUENCE" not in {
+        item["issue_type"] for item in amendment_issues
+    }
 
 
 @pytest.mark.skipif(not HAS_SQLALCHEMY, reason="SQLAlchemy chưa tải được trên môi trường này")
@@ -1064,6 +1076,42 @@ def test_chunker_strips_trailing_chapter_and_section_headings():
     assert "tại Chương V của Nghị định này" in content
     assert "QUYỀN, NGHĨA VỤ, TRÁCH NHIỆM" not in content
     assert "Mục 1. QUY ĐỊNH CHUNG" not in content
+
+
+def test_chunker_does_not_parse_structure_inside_quoted_amendment_text():
+    text = (
+        "Điều 1. Sửa đổi, bổ sung một số điều\n"
+        "1. Sửa đổi khoản 1 Điều 4 như sau:\n"
+        "“\n"
+        "Điều 4. Đối tượng áp dụng\n"
+        "1. Người nộp thuế là tổ chức.\n"
+        "a) Cá nhân kinh doanh;\n"
+        "2. Hộ kinh doanh.”\n"
+        "2. Bổ sung khoản 3 Điều 4 như sau:\n"
+        "“3. Cơ quan thuế thực hiện theo quy định.”\n"
+    )
+
+    chunks = chunk_legal_document(text=text, doc_code="70/2025/NĐ-CP")
+
+    assert [(chunk["article_number"], chunk["clause_number"], chunk["point_letter"]) for chunk in chunks] == [
+        ("1", "1", ""),
+        ("1", "2", ""),
+    ]
+    assert "Điều 4. Đối tượng áp dụng" in chunks[0]["content"]
+    assert "a) Cá nhân kinh doanh" in chunks[0]["content"]
+    assert "3. Cơ quan thuế thực hiện theo quy định" in chunks[1]["content"]
+
+
+def test_chunker_recognizes_article_heading_with_ocr_apostrophe_prefix():
+    chunks = chunk_legal_document(
+        "Điều 14. Điều trước\nNội dung điều 14.\n"
+        "'Điều 15. Điều bị OCR thêm dấu nháy\nNội dung điều 15.\n"
+        "Điều 16. Điều tiếp theo\nNội dung điều 16.",
+        doc_code="111/2013/TT-BTC",
+    )
+
+    assert [chunk["article_number"] for chunk in chunks] == ["14", "15", "16"]
+    assert "Nội dung điều 15." in chunks[1]["content"]
 
 
 def test_ingestor_applies_metadata_catalog_for_scrum39_codes():
