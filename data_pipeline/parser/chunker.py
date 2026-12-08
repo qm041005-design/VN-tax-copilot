@@ -126,7 +126,7 @@ _CONG_BAO_HEADER_RE = re.compile(
 )
 
 _STRAY_PAGE_NUM_RE = re.compile(
-    r"^[ \t]*(?:[-–—][ \t]*\d{1,4}[ \t]*[-–—]|\d{1,4}|Trang[ \t]+\d{1,4}(?:[ \t]*/[ \t]*\d{1,4})?)[ \t]*$",
+    r"^[ \t]*(?:(?:[-–—][ \t]*)?\d{1,4}(?:[ \t]*[-–—])?|Trang[ \t]+\d{1,4}(?:[ \t]*/[ \t]*\d{1,4})?)[ \t]*$",
     re.MULTILINE | re.IGNORECASE,
 )
 

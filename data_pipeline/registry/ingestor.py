@@ -395,6 +395,7 @@ def ingest_batch_with_snapshot(
                     "source_url": doc.source_url,
                     "total_pages": doc.total_pages,
                     "tax_types": doc.tax_types or [],
+                    "issue_date": _iso_or_none(doc.issue_date),
                     "effective_date": _iso_or_none(doc.effective_date),
                     "expiry_date": _iso_or_none(doc.expiry_date),
                     "status": doc.status,

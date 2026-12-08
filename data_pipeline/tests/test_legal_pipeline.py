@@ -1187,3 +1187,12 @@ def test_metadata_catalog_uses_only_supported_tax_types():
         taxes = entry.get("tax_types") or []
         assert taxes, f"{code} bị thiếu tax_types"
         assert set(taxes).issubset(allowed), f"{code} chứa mã thuế không hợp lệ: {taxes}"
+
+def test_clean_ocr_noise_strips_one_sided_dash_page_number():
+    from data_pipeline.parser.chunker import clean_ocr_noise
+
+    raw = "Lãi từ hoạt động kinh doanh là 2 tỷ đồng.\n57 -\nTrường hợp này DN A được lựa chọn."
+    cleaned = clean_ocr_noise(raw)
+    assert "57 -" not in cleaned
+    assert "2 tỷ đồng." in cleaned
+    assert "Trường hợp này DN A được lựa chọn." in cleaned
