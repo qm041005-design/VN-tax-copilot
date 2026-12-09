@@ -102,6 +102,9 @@ class ResearchHistory(Base):
     research_as_of: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     material_facts: Mapped[str | None] = mapped_column(Text, nullable=True)  # tình tiết quan trọng
+    # Dữ kiện bổ sung có cấu trúc (hỏi làm rõ): frontend đọc lại để gửi tiếp, không phải tách từ material_facts
+    clarification_scenario: Mapped[str | None] = mapped_column(String(32), nullable=True)  # goods_rate | residency
+    case_facts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     answer: Mapped[str | None] = mapped_column(Text, nullable=True)          # câu trả lời của Copilot
 
     # Danh sách trích dẫn, mỗi phần tử dạng:

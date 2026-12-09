@@ -164,6 +164,8 @@ Trả về `ResearchResponse` (rút gọn):
     "tax_period": "2026-Q1",
     "research_as_of": null,
     "material_facts": null,
+    "clarification_scenario": null,
+    "case_facts": null,
     "answer": null,
     "citations": [
       { "source_id": "1", "title": "Luật Thuế giá trị gia tăng", "legal_identifier": "48/2024/QH15",
@@ -258,7 +260,9 @@ export async function downloadReport(matterId: string, historyId: string) {
 ### 3.9 Lưu tay lịch sử – `POST /matters/{id}/history` → 201 `HistoryItem`
 
 Dùng khi muốn ghi một lượt mà không qua tìm kiếm (frontend hiện **không** cần, `POST /research` đã tự lưu).
-Body: `question` (bắt buộc), `tax_type`, `tax_period`, `research_as_of`, `material_facts`, `answer`, `citations`, `warnings`, `research_result`. Hồ sơ đã lưu trữ → 409.
+Body: `question` (bắt buộc), `tax_type`, `tax_period`, `research_as_of`, `material_facts`, `clarification_scenario`, `case_facts`, `answer`, `citations`, `warnings`, `research_result`. Hồ sơ đã lưu trữ → 409.
+
+`clarification_scenario` (`goods_rate` | `residency`) và `case_facts` được lưu **riêng** trong lịch sử (đã che thông tin cá nhân) để frontend đọc lại và gửi tiếp khi hỏi làm rõ; `material_facts` chỉ giữ văn bản tự do người dùng nhập. Lượt tra cứu lưu trước migration 006 có 2 trường này là `null`.
 
 ### 3.10 Tìm đoạn luật – `GET /sources/search` → 200 `SourceHit[]`
 
@@ -355,6 +359,7 @@ export interface HistoryItem {
   id: string; matter_id: string; actor: string; question: string;
   tax_type: TaxType | null; tax_period: string | null; research_as_of: string | null;
   material_facts: string | null; answer: string | null; citations: Citation[]; warnings: string[];
+  clarification_scenario: "goods_rate" | "residency" | null; case_facts: Record<string, string> | null;
   research_result: ResearchResult | null;
   review_status: string; answer_version: number; created_at: string;
 }

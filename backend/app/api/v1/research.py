@@ -9,7 +9,6 @@ AI: research_callbacks() trả (assess, generate) theo cấu hình server; chưa
 Không tìm thấy nguồn -> từ chối trả lời (abstention), ghi cảnh báo.
 """
 import importlib
-import json
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -79,7 +78,9 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
         question=redact_text(data.question).text, tax_type=data.tax_type,
         tax_period=redact_text(period).text if period else None,
         research_as_of=data.research_as_of.isoformat() if data.research_as_of else None,
-        material_facts=redact_text((data.material_facts or "") + ("\n" + json.dumps(data.case_facts, ensure_ascii=False) if data.case_facts else "")).text or None, answer=result.answer,
+        material_facts=redact_text(data.material_facts or "").text or None,
+        clarification_scenario=data.clarification_scenario,
+        case_facts={k: redact_text(v).text for k, v in data.case_facts.items()} or None, answer=result.answer,
         citations=[h.model_dump(include={"source_id", "title", "legal_identifier", "dieu", "khoan", "diem", "url"})
                    for h in cited],
         warnings=warnings, research_result=contract,

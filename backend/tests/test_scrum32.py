@@ -79,13 +79,24 @@ def test_invalid_fact_keys_rejected(client):
 def test_case_facts_persisted_redacted(client):
     mid = matter(client)
     r = client.post("/api/v1/research", headers=A, json={
-        "matter_id": mid, "question": "Thuế suất hàng hóa?", "case_facts": {
+        "matter_id": mid, "question": "Thuế suất hàng hóa?", "material_facts": "Bán cho khách lẻ",
+        "clarification_scenario": "goods_rate", "case_facts": {
             "goods_description": "Hàng giả lập a@example.test", "transaction_type": "Nội địa"}})
     assert r.status_code == 201
     saved = client.get(f"/api/v1/matters/{mid}/history", headers=A).json()[0]
-    assert "goods_description" in saved["material_facts"]
-    assert "a@example.test" not in saved["material_facts"]
-    assert "[REDACTED_EMAIL]" in saved["material_facts"]
+    # Frontend đọc lại 3 trường riêng để gửi tiếp khi hỏi làm rõ; material_facts không lẫn JSON dữ kiện
+    assert saved["material_facts"] == "Bán cho khách lẻ"
+    assert saved["clarification_scenario"] == "goods_rate"
+    assert saved["case_facts"]["transaction_type"] == "Nội địa"
+    assert "a@example.test" not in saved["case_facts"]["goods_description"]
+    assert "[REDACTED_EMAIL]" in saved["case_facts"]["goods_description"]
+
+
+def test_history_api_rejects_unknown_fact_keys(client):
+    mid = matter(client)
+    r = client.post(f"/api/v1/matters/{mid}/history", headers=A,
+                    json={"question": "q", "case_facts": {"approved": "true"}})
+    assert r.status_code == 422
 
 
 import pytest

@@ -174,7 +174,7 @@ Tắt backend/frontend: `Ctrl+C`. Tắt DB: `docker compose stop`.
 | `No module named 'ai_engine'` hoặc `'app'` | Chưa gõ `$env:PYTHONPATH = ".."`, hoặc không đứng trong thư mục `backend` |
 | `docker compose` báo thiếu `POSTGRES_USER` | Chưa có `.env` ở thư mục gốc → bước 0 |
 | Lỗi kết nối Docker / `dockerDesktopLinuxEngine` | Docker Desktop chưa bật |
-| `column ... does not exist` | DB tạo từ bản cũ → chạy 5 lệnh migration bên dưới |
+| `column ... does not exist` | DB tạo từ bản cũ → chạy 6 lệnh migration bên dưới |
 
 Migration (từ thư mục gốc, chạy lại nhiều lần vẫn an toàn, không mất dữ liệu):
 ```powershell
@@ -183,4 +183,5 @@ Get-Content backend\migrations\002_legal_status_and_registry_columns.sql | docke
 Get-Content backend\migrations\003_research_result.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\004_ocr_and_expert_review_status.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\005_tax_types_and_chunk_expiry.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\006_history_case_facts.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 ```

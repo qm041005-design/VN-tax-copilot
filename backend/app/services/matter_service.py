@@ -126,6 +126,8 @@ def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCre
         tax_period=data.tax_period or matter.tax_period,
         research_as_of=data.research_as_of,
         material_facts=data.material_facts,
+        clarification_scenario=data.clarification_scenario,
+        case_facts=data.case_facts or None,
         answer=data.answer,
         citations=[c.model_dump() for c in data.citations],  # object Citation -> dict để lưu JSON
         warnings=data.warnings,
