@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -23,6 +24,31 @@ def build_stable_chunk_id(
     clause = str(clause_number or "0").strip().lower()
     point = str(point_letter or "0").strip().lower()
     return f"{code}::D{art}::K{clause}::P{point}"
+
+
+def build_stable_chunk_ids(doc_code: str, chunks: List[Any]) -> List[str]:
+    """Giữ tọa độ gốc và gắn thứ tự O<n> khi cùng tọa độ xuất hiện nhiều lần."""
+    base_ids = [
+        build_stable_chunk_id(
+            doc_code,
+            chunk.get("article_number") if isinstance(chunk, dict) else chunk.article_number,
+            chunk.get("clause_number") if isinstance(chunk, dict) else chunk.clause_number,
+            chunk.get("point_letter") if isinstance(chunk, dict) else chunk.point_letter,
+        )
+        for chunk in chunks
+    ]
+    totals = Counter(base_ids)
+    occurrences: Counter[str] = Counter()
+    stable_ids = []
+
+    for base_id in base_ids:
+        if totals[base_id] > 1:
+            occurrences[base_id] += 1
+            stable_ids.append(f"{base_id}::O{occurrences[base_id]}")
+        else:
+            stable_ids.append(base_id)
+
+    return stable_ids
 
 
 CATALOG_PATH = Path(__file__).resolve().parent / "metadata_catalog.json"
@@ -235,10 +261,8 @@ def audit_document_chunks(doc: LegalDocument, chunks: List[LegalChunk]) -> List[
     seen_ids: set[str] = set()
     article_nums: set[int] = set()
 
-    for chunk in chunks:
-        stable_id = build_stable_chunk_id(
-            doc.doc_code, chunk.article_number, chunk.clause_number, chunk.point_letter
-        )
+    stable_ids = build_stable_chunk_ids(doc.doc_code, chunks)
+    for chunk, stable_id in zip(chunks, stable_ids):
 
         if stable_id in seen_ids:
             issues.append(
@@ -277,7 +301,11 @@ def audit_document_chunks(doc: LegalDocument, chunks: List[LegalChunk]) -> List[
             if art_num > 0:
                 article_nums.add(art_num)
 
-    if len(article_nums) >= 2:
+    is_amending_document = any(
+        marker in str(doc.title or "").casefold()
+        for marker in ("sửa đổi", "sửa đổi, bổ sung", "bổ sung")
+    )
+    if len(article_nums) >= 2 and not is_amending_document:
         sorted_nums = sorted(article_nums)
         expected = set(range(sorted_nums[0], sorted_nums[-1] + 1))
         missing_articles = sorted(expected - article_nums)
@@ -336,10 +364,8 @@ def ingest_batch_with_snapshot(
             segment_issues.extend(doc_issues)
 
             serialized_chunks = []
-            for c in chunks:
-                stable_id = build_stable_chunk_id(
-                    doc.doc_code, c.article_number, c.clause_number, c.point_letter
-                )
+            stable_ids = build_stable_chunk_ids(doc.doc_code, chunks)
+            for c, stable_id in zip(chunks, stable_ids):
                 serialized_chunks.append(
                     {
                         "stable_id": stable_id,
@@ -369,6 +395,7 @@ def ingest_batch_with_snapshot(
                     "source_url": doc.source_url,
                     "total_pages": doc.total_pages,
                     "tax_types": doc.tax_types or [],
+                    "issue_date": _iso_or_none(doc.issue_date),
                     "effective_date": _iso_or_none(doc.effective_date),
                     "expiry_date": _iso_or_none(doc.expiry_date),
                     "status": doc.status,

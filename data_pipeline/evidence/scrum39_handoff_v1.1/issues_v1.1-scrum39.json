@@ -1,0 +1,49 @@
+{
+  "jira_issue": "SCRUM-39",
+  "version": "v1.1",
+  "status": "accepted_with_representative_sampling",
+  "document_count": 10,
+  "page_count": 571,
+  "low_confidence_pages": [
+    {
+      "document": "ND123_2020",
+      "page": 120,
+      "quality_status": "verified_ok",
+      "ocr_confidence": 67.94409937888199,
+      "review_csv_result": "ok",
+      "reviewer": "Nguyen Gia Quy",
+      "preliminary_review": "Human review accepted; package-level review remains pending"
+    },
+    {
+      "document": "ND70_2025",
+      "page": 56,
+      "quality_status": "verified_ok",
+      "ocr_confidence": 50.43157894543158,
+      "review_csv_result": "ok",
+      "reviewer": "Nguyen Gia Quy",
+      "preliminary_review": "Human review accepted; table parsing still requires registry-side validation"
+    }
+  ],
+  "known_issues": [
+    "525 pages were not individually reviewed; the package was accepted using the documented 44-page representative sample plus 2 separately accepted low-confidence pages",
+    "ND70_2025 page 56 table structure is validated as a 28-column form; cell-by-cell transcription of example values is not included",
+    "Rights and applicability review remain pending in the source collection manifest; enterprise production ingestion is not authorized by this internal package acceptance",
+    "expiry_date remains null where no verified expiry or replacement date was provided"
+  ],
+  "resolved_checks": [
+    "All 10 source PDF hashes match the collected-source manifest; PDF page counts equal 571 OCR page records with contiguous numbering and no empty OCR text pages",
+    "Strict registry batch v1.2-scrum39 ingested 10/10 documents and recorded 571 total PDF pages, 1,676 chunks, 0 failures, and 0 segment issues",
+    "DUPLICATE_STABLE_ID, MISSING_ARTICLE_SEQUENCE, and UNVERIFIED_OCR counts are all zero",
+    "ND70_2025 page 56 table structure was visually validated; see table_validation_nd70_2025_p56.json",
+    "The 44 representative pages and 2 additional low-confidence pages have accepted review evidence"
+  ],
+  "package_acceptance": "package_acceptance_v1.2-scrum39.json",
+  "human_responsible_person": "Nguyen Gia Quy",
+  "human_reviewer": "Nguyen Gia Quy",
+  "human_approver": "Nguyen Gia Quy",
+  "attribution_basis": "User confirmation on 2026-12-06",
+  "clear_for_registry_ingestion": true,
+  "clear_for_enterprise_ingestion": false,
+  "enterprise_ingestion_status": "pending_rights_and_applicability_review",
+  "metadata_status": "confirmed"
+}

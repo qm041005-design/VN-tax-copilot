@@ -1,4 +1,3 @@
-
 const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ??
   "http://localhost:8000/api/v1";
@@ -7,6 +6,38 @@ const TOKEN = process.env.NEXT_PUBLIC_DEV_API_TOKEN;
 
 export type TaxType = "VAT" | "CIT" | "PIT";
 
+
+export type ClarificationScenario = "goods_rate" | "residency";
+export type CaseFacts = Partial<Record<
+  "goods_description" | "transaction_type" | "transaction_date" |
+  "presence_period" | "accommodation" | "foreign_residency", string
+>>;
+
+export interface ResearchRequest {
+  matter_id: string;
+  question: string;
+  tax_type?: TaxType;
+  tax_period?: string;
+  research_as_of?: string;
+  material_facts?: string;
+  clarification_scenario?: ClarificationScenario;
+  case_facts?: CaseFacts;
+}
+
+export type ResearchStatus = "draft" | "clarify" | "abstain";
+
+export interface ResearchResult {
+  status: ResearchStatus;
+  sections: Record<
+    string,
+    {
+      text: string;
+      citation_ids: string[];
+    }[]
+  >;
+  clarification_questions: string[];
+  warnings: string[];
+}
 export interface Matter {
   id: string;
   tenant_id: string;
@@ -55,10 +86,14 @@ export interface HistoryItem {
   tax_period: string | null;
   research_as_of: string | null;
   material_facts: string | null;
+  // Optional: older history responses may not include structured facts.
+  clarification_scenario?: ClarificationScenario | null;
+  case_facts?: CaseFacts | null;
   answer: string | null;
   citations: Citation[];
   warnings: string[];
   review_status: string;
+  research_result?: ResearchResult | null;
   answer_version: number;
   created_at: string;
 }
@@ -85,44 +120,56 @@ export interface SourceDetail extends SourceHit {
 export interface ResearchResponse {
   history: HistoryItem;
   sources: SourceHit[];
+  research_result?: ResearchResult | null;
 }
 
-async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
-  if (!TOKEN) {
-    throw new Error("Chưa cấu hình token API thử nghiệm.");
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+async function request(path: string, options: RequestInit = {}): Promise<Response> {
+  if (!TOKEN) throw new Error("Chưa cấu hình token API thử nghiệm.");
+  const headers = new Headers(options.headers);
+  headers.set("Authorization", `Bearer ${TOKEN}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers, cache: "no-store" });
+  } catch {
+    throw new Error("Không thể kết nối máy chủ. Kiểm tra backend và thử lại.");
   }
-
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${TOKEN}`,
-      ...options.headers,
-    },
-  });
-
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
-
-    const message =
-      typeof detail === "string"
-        ? detail
-        : Array.isArray(detail)
-          ? detail.map((e) => e.msg).join("; ")
-          : `API thất bại: HTTP ${response.status}`;
-
-    throw new Error(message);
+    const messages: Record<number, string> = {
+      401: "Token API không hợp lệ.", 403: "Bạn không có quyền thực hiện thao tác này.",
+      404: "Không tìm thấy dữ liệu hoặc API chưa được tích hợp.",
+      409: "Chưa đủ điều kiện xuất báo cáo.", 422: "Dữ liệu không hợp lệ hoặc chưa đầy đủ.",
+    };
+    const fallback = messages[response.status] ?? (response.status >= 500 ? "Máy chủ gặp lỗi. Vui lòng thử lại." : "Yêu cầu API thất bại.");
+    const extra = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((e) => e.msg).filter(Boolean).join("; ") : "";
+    throw new Error(`${fallback} (HTTP ${response.status})${extra ? `: ${extra}` : ""}`);
   }
+  return response;
+}
 
-  return response.json() as Promise<T>;
+async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  return (await request(path, options)).json() as Promise<T>;
 }
 
 export const api = {
+  exportWord: async (matterId: string, historyId: string): Promise<Blob> => {
+    const response = await request(
+      `/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/export`,
+      { method: "GET", headers: { Accept: DOCX_TYPE } }
+    );
+    if (response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== DOCX_TYPE) {
+      throw new Error("Backend không trả về đúng định dạng Word (.docx).");
+    }
+    const blob = await response.blob();
+    const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+    if (signature.join(",") !== "80,75,3,4") throw new Error("File Word trả về không hợp lệ.");
+    return blob;
+  },
+
   getMatters: (q = "") =>
     apiRequest<MatterList>(
       `/matters?${new URLSearchParams({
@@ -147,13 +194,7 @@ export const api = {
       `/matters/${encodeURIComponent(id)}/history`
     ),
 
-  research: (data: {
-    matter_id: string;
-    question: string;
-    tax_type?: TaxType;
-    tax_period?: string;
-    research_as_of?: string;
-  }) =>
+  research: (data: ResearchRequest) =>
     apiRequest<ResearchResponse>("/research", {
       method: "POST",
       body: JSON.stringify(data),
