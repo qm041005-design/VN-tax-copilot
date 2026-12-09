@@ -7,6 +7,23 @@ const TOKEN = process.env.NEXT_PUBLIC_DEV_API_TOKEN;
 export type TaxType = "VAT" | "CIT" | "PIT";
 
 
+export type ClarificationScenario = "goods_rate" | "residency";
+export type CaseFacts = Partial<Record<
+  "goods_description" | "transaction_type" | "transaction_date" |
+  "presence_period" | "accommodation" | "foreign_residency", string
+>>;
+
+export interface ResearchRequest {
+  matter_id: string;
+  question: string;
+  tax_type?: TaxType;
+  tax_period?: string;
+  research_as_of?: string;
+  material_facts?: string;
+  clarification_scenario?: ClarificationScenario;
+  case_facts?: CaseFacts;
+}
+
 export type ResearchStatus = "draft" | "clarify" | "abstain";
 
 export interface ResearchResult {
@@ -69,6 +86,9 @@ export interface HistoryItem {
   tax_period: string | null;
   research_as_of: string | null;
   material_facts: string | null;
+  // Optional: older history responses may not include structured facts.
+  clarification_scenario?: ClarificationScenario | null;
+  case_facts?: CaseFacts | null;
   answer: string | null;
   citations: Citation[];
   warnings: string[];
@@ -174,13 +194,7 @@ export const api = {
       `/matters/${encodeURIComponent(id)}/history`
     ),
 
-  research: (data: {
-    matter_id: string;
-    question: string;
-    tax_type?: TaxType;
-    tax_period?: string;
-    research_as_of?: string;
-  }) =>
+  research: (data: ResearchRequest) =>
     apiRequest<ResearchResponse>("/research", {
       method: "POST",
       body: JSON.stringify(data),

@@ -4,6 +4,9 @@ import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "
 import {
   api,
   type Citation,
+  type CaseFacts,
+  type ClarificationScenario,
+  type ResearchRequest,
   type HistoryItem,
   type Matter as ApiMatter,
   type SourceDetail,
@@ -28,6 +31,40 @@ type ResearchHistory = HistoryItem & {
   research_result?: ResearchResult | null;
 };
 
+
+type CaseInput = {
+  material: string;
+  scenario: ClarificationScenario | "";
+  facts: CaseFacts;
+};
+type PendingClarification = {
+  request: ResearchRequest;
+  questions: string[];
+};
+const EMPTY_CASE_INPUT: CaseInput = { material: "", scenario: "", facts: {} };
+const FACT_FIELDS: Record<ClarificationScenario, { key: keyof CaseFacts; label: string; placeholder: string }[]> = {
+  goods_rate: [
+    { key: "goods_description", label: "Mô tả hàng hóa", placeholder: "Ví dụ: Máy tính xách tay" },
+    { key: "transaction_type", label: "Loại giao dịch", placeholder: "Ví dụ: Bán trong nước" },
+    { key: "transaction_date", label: "Ngày giao dịch", placeholder: "YYYY-MM-DD" },
+  ],
+  residency: [
+    { key: "presence_period", label: "Thời gian hiện diện", placeholder: "Ví dụ: 190 ngày trong năm" },
+    { key: "accommodation", label: "Nơi ở / chỗ ở", placeholder: "Ví dụ: Nhà thuê tại Việt Nam" },
+    { key: "foreign_residency", label: "Tình trạng cư trú nước ngoài", placeholder: "Ví dụ: Không có chứng nhận cư trú nước ngoài" },
+  ],
+};
+
+function buildCaseFacts(input: CaseInput): CaseFacts {
+  const facts: CaseFacts = {};
+  if (input.scenario) {
+    for (const { key } of FACT_FIELDS[input.scenario]) {
+      const value = input.facts[key]?.trim();
+      if (value) facts[key] = value;
+    }
+  }
+  return facts;
+}
 
 const sectionTitles: Record<string, string> = {
   issue: "1. Vấn đề pháp lý",
@@ -218,6 +255,9 @@ export default function Home() {
   const [historyLoadingId, setHistoryLoadingId] = useState<string | null>(null);
   const [historyErrors, setHistoryErrors] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [caseInputs, setCaseInputs] = useState<Record<string, CaseInput>>({});
+  const [clarifications, setClarifications] = useState<Record<string, PendingClarification | undefined>>({});
+  const researchLock = useRef(false);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [sendErrors, setSendErrors] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(true);
@@ -314,13 +354,14 @@ export default function Home() {
   const latestResult = latestHistory
     ? (latestHistory as ResearchHistory).research_result ?? researchResults[latestHistory.id]
     : null;
+  const caseInput = caseInputs[selectedId] ?? EMPTY_CASE_INPUT;
+  const pending = clarifications[selectedId];
   const exportReason = !selectedMatter ? "Hãy chọn hồ sơ."
     : historyLoadingId === selectedId ? "Đang tải lịch sử."
     : historyErrors[selectedId] ? "Không thể xác nhận lịch sử tra cứu."
     : sendingId === selectedId ? "Đang xử lý lượt tra cứu."
     : !latestHistory ? "Chưa có lượt tra cứu."
     : !latestResult ? "Chưa có kết quả sáu phần để xuất Word."
-    : latestResult.status !== "draft" ? "Chỉ xuất báo cáo dự thảo; cần bổ sung thông tin hoặc căn cứ trước."
     : !sectionOrder.every((key) => Array.isArray(latestResult.sections?.[key])) ? "Kết quả chưa đủ sáu phần."
     : "";
   const draft = drafts[selectedId || "__unselected__"] ?? "";
@@ -335,6 +376,53 @@ export default function Home() {
     // Nháp khi chưa chọn hồ sơ được tách riêng để không lẫn vào hồ sơ thật.
     const draftKey = selectedId || "__unselected__";
     setDrafts((current) => ({ ...current, [draftKey]: value }));
+  }
+
+  function updateCaseInput(patch: Partial<CaseInput>) {
+    const id = selectedId;
+    if (!id || sendingId === id) return;
+    setCaseInputs((current) => ({
+      ...current,
+      [id]: { ...(current[id] ?? EMPTY_CASE_INPUT), ...patch },
+    }));
+  }
+
+  function updateCaseFact(key: keyof CaseFacts, value: string) {
+    const id = selectedId;
+    if (!id || sendingId === id) return;
+    setCaseInputs((current) => {
+      const input = current[id] ?? EMPTY_CASE_INPUT;
+      return { ...current, [id]: { ...input, facts: { ...input.facts, [key]: value } } };
+    });
+  }
+
+  function resumeClarification() {
+    if (!selectedId || !latestHistory || latestResult?.status !== "clarify" || sendingId !== null) return;
+    const item = latestHistory;
+    const scenario = item.clarification_scenario === "goods_rate" || item.clarification_scenario === "residency"
+      ? item.clarification_scenario : "";
+    const input: CaseInput = { material: item.material_facts ?? "", scenario, facts: item.case_facts ?? {} };
+    const request: ResearchRequest = {
+      matter_id: selectedId, question: item.question,
+      ...(item.tax_type ? { tax_type: item.tax_type } : {}),
+      ...(item.tax_period ? { tax_period: item.tax_period } : {}),
+      ...(item.research_as_of ? { research_as_of: item.research_as_of } : {}),
+      ...(input.material ? { material_facts: input.material } : {}),
+      ...(scenario ? { clarification_scenario: scenario } : {}),
+      case_facts: buildCaseFacts(input),
+    };
+    setCaseInputs((current) => ({ ...current, [selectedId]: input }));
+    setClarifications((current) => ({ ...current, [selectedId]: {
+      request, questions: latestResult.clarification_questions ?? [],
+    } }));
+  }
+
+  function cancelClarification() {
+    if (!selectedId || sendingId === selectedId) return;
+    setClarifications((current) => ({ ...current, [selectedId]: undefined }));
+    setCaseInputs((current) => ({ ...current, [selectedId]: EMPTY_CASE_INPUT }));
+    setDrafts((current) => ({ ...current, [selectedId]: "" }));
+    setSendErrors((current) => ({ ...current, [selectedId]: "" }));
   }
 
   async function createMatter() {
@@ -367,44 +455,57 @@ export default function Home() {
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedId || !draft.trim() || sendingId !== null) return;
+    if (!selectedId || sendingId !== null || researchLock.current) return;
     const matterId = selectedId;
-    const question = draft.trim();
+    const question = (pending?.request.question ?? draft).trim();
+    if (!question) return;
     if (question.length > 2000) {
       setSendErrors((current) => ({ ...current, [matterId]: "Câu hỏi tối đa 2000 ký tự." }));
       return;
     }
-
+    const tax: TaxType | undefined =
+      taxFilter === "VAT" || taxFilter === "CIT" || taxFilter === "PIT"
+        ? taxFilter : selectedMatter?.tax === "VAT" || selectedMatter?.tax === "CIT" || selectedMatter?.tax === "PIT"
+          ? selectedMatter.tax : undefined;
+    // Preserve the original question, matter, tax, period and research date on retries.
+    const original = pending?.request ?? {
+      matter_id: matterId, question, ...(tax ? { tax_type: tax } : {}), tax_period: year,
+    };
+    const request: ResearchRequest = {
+      ...original,
+      material_facts: caseInput.material.trim() || undefined,
+      clarification_scenario: caseInput.scenario || undefined,
+      case_facts: buildCaseFacts(caseInput),
+    };
+    researchLock.current = true;
     try {
       setSendingId(matterId);
       setSendErrors((current) => ({ ...current, [matterId]: "" }));
-      const tax: TaxType | undefined =
-        taxFilter === "VAT" || taxFilter === "CIT" || taxFilter === "PIT"
-          ? taxFilter : selectedMatter?.tax === "VAT" || selectedMatter?.tax === "CIT" || selectedMatter?.tax === "PIT"
-            ? selectedMatter.tax : undefined;
-      const result: ResearchApiResponse = await api.research({
-        matter_id: matterId,
-        question,
-        ...(tax ? { tax_type: tax } : {}),
-        tax_period: year,
-      });
-      setResearchResults((current) => ({ ...current, [result.history.id]: result.research_result ?? null }));
+      const result: ResearchApiResponse = await api.research(request);
+      const structured = result.research_result ?? result.history.research_result ?? null;
+      const item: HistoryItem = { ...result.history, research_result: structured };
+      setResearchResults((current) => ({ ...current, [item.id]: structured }));
       setHistories((current) => {
-        const merged = new Map((current[matterId] ?? []).map((item) => [item.id, item]));
-        merged.set(result.history.id, result.history);
+        const merged = new Map((current[matterId] ?? []).map((entry) => [entry.id, entry]));
+        merged.set(item.id, item);
         return { ...current, [matterId]: Array.from(merged.values()).sort(byCreatedAt) };
       });
+      setClarifications((current) => ({ ...current, [matterId]: structured?.status === "clarify"
+        ? { request, questions: structured.clarification_questions ?? [] } : undefined }));
       setDrafts((current) => ({ ...current, [matterId]: "" }));
       if (selectedIdRef.current === matterId) {
         setSourceHits(result.sources);
         setSourceSearchDone(true);
         setSourceSearchError("");
-        setSelectedCitation(result.sources[0] ?? result.history.citations[0] ?? null);
+        setSelectedCitation(result.sources[0] ?? item.citations[0] ?? null);
+        setNotice(structured?.status === "clarify"
+          ? "Cần bổ sung dữ kiện rồi gửi lại câu hỏi gốc."
+          : "Đã lưu lượt tra cứu vào hồ sơ. Vui lòng kiểm tra kết quả và căn cứ pháp lý.");
       }
-      setNotice("Đã lưu lượt tra cứu vào hồ sơ. Vui lòng kiểm tra trạng thái AI và thẩm định riêng.");
     } catch (error) {
       setSendErrors((current) => ({ ...current, [matterId]: getError(error) }));
     } finally {
+      researchLock.current = false;
       setSendingId(null);
     }
   }
@@ -744,6 +845,7 @@ export default function Home() {
           <div className="chat-bottom">
             <div className="suggestion-row">
               <button
+                disabled={!!pending || sendingId === selectedId}
                 onClick={() =>
                   setDraft("Điều kiện khấu trừ thuế GTGT đầu vào là gì?")
                 }
@@ -751,6 +853,7 @@ export default function Home() {
                 Điều kiện khấu trừ thuế GTGT?
               </button>
               <button
+                disabled={!!pending || sendingId === selectedId}
                 onClick={() =>
                   setDraft("Các quy định thuế mới áp dụng năm 2026?")
                 }
@@ -759,10 +862,54 @@ export default function Home() {
               </button>
             </div>
 
+            {!pending && latestResult?.status === "clarify" && (
+              <button type="button" className="outline-button" onClick={resumeClarification}
+                disabled={sendingId !== null || historyLoadingId === selectedId}>
+                Tiếp tục bổ sung lượt tra cứu gần nhất
+              </button>
+            )}
             <form className="chat-input-area" onSubmit={sendMessage}>
+              <details className="case-facts-panel" open={!!pending || undefined}>
+                <summary>{pending ? "Bổ sung dữ kiện theo yêu cầu" : "Nhập tình tiết và dữ kiện vụ việc"}</summary>
+                {pending && (
+                  <div className="clarify-context" role="status">
+                    <strong>Cần bổ sung thông tin</strong>
+                    <p>Câu hỏi gốc: {pending.request.question}</p>
+                    <p>Sắc thuế: {pending.request.tax_type ?? "Tự động"} · Năm: {pending.request.tax_period ?? "Không xác định"}</p>
+                    <ol>{pending.questions.map((question, index) => <li key={index}>{question}</li>)}</ol>
+                    <p>Giữ lại tình tiết đã nhập, thêm thông tin còn thiếu rồi gửi lại. Nếu câu hỏi thuộc thuế suất hàng hóa hoặc cư trú, chọn đúng nhóm dữ kiện bên dưới.</p>
+                    <button type="button" className="outline-button" onClick={cancelClarification}
+                      disabled={sendingId === selectedId}>Soạn câu hỏi mới</button>
+                  </div>
+                )}
+                <label htmlFor="material-facts">Tình tiết vụ việc (material_facts)</label>
+                <textarea id="material-facts" rows={3} value={caseInput.material}
+                  disabled={!selectedId || sendingId === selectedId}
+                  onChange={(event) => updateCaseInput({ material: event.target.value })}
+                  placeholder="Mô tả tình huống thực tế; bổ sung thông tin còn thiếu tại đây." />
+                <label htmlFor="clarification-scenario">Nhóm dữ kiện</label>
+                <select id="clarification-scenario" value={caseInput.scenario}
+                  disabled={!selectedId || sendingId === selectedId}
+                  onChange={(event) => updateCaseInput({ scenario: event.target.value as CaseInput["scenario"] })}>
+                  <option value="">Tự động / tình huống khác</option>
+                  <option value="goods_rate">Thuế suất hàng hóa</option>
+                  <option value="residency">Tình trạng cư trú</option>
+                </select>
+                {caseInput.scenario && FACT_FIELDS[caseInput.scenario].map(({ key, label, placeholder }) => (
+                  <div className="case-field" key={key}>
+                    <label htmlFor={`case-${key}`}>{label}</label>
+                    <input id={`case-${key}`} value={caseInput.facts[key] ?? ""}
+                      maxLength={2000} placeholder={placeholder}
+                      disabled={!selectedId || sendingId === selectedId}
+                      onChange={(event) => updateCaseFact(key, event.target.value)} />
+                  </div>
+                ))}
+              </details>
               <textarea
                 aria-label="Nhập câu hỏi về thuế"
-                value={draft}
+                value={pending?.request.question ?? draft}
+                readOnly={!!pending || sendingId === selectedId}
+                maxLength={2000}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
@@ -775,7 +922,7 @@ export default function Home() {
               />
               <div className="input-toolbar">
                 <span>AI có thể đưa ra thông tin chưa chính xác. Hãy kiểm tra căn cứ pháp lý.</span>
-                <button type="submit" disabled={!draft.trim() || !selectedId || sendingId !== null || draft.trim().length > 2000}>
+                <button type="submit" disabled={!(pending?.request.question ?? draft).trim() || !selectedId || sendingId !== null || (pending?.request.question ?? draft).trim().length > 2000}>
                   {sendingId === selectedId ? "Đang tra cứu..." : "Gửi câu hỏi"} <span>↑</span>
                 </button>
               </div>
@@ -933,7 +1080,7 @@ export default function Home() {
           </button>
           <button className="export-button" onClick={exportReport}
             disabled={exporting || !!exportReason}
-            title={exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
+           title={exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
             {exporting ? "Đang tải Word..." : "↓ Tải báo cáo Word"}
           </button>
         </div>
