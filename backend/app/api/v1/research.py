@@ -9,7 +9,11 @@ AI: research_callbacks() trả (assess, generate) theo cấu hình server; chưa
 Không tìm thấy nguồn -> từ chối trả lời (abstention), ghi cảnh báo.
 """
 import importlib
+import hashlib
 
+from ai_engine.providers.gemini import audit_scope
+from ai_engine.guardrails.llm_assessor import PROMPT as ASSESSOR_PROMPT
+from ai_engine.synthesis.prompt_templates import PROMPT_VERSION
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -62,9 +66,10 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
         raise HTTPException(422, str(exc)) from exc
     hits = [source_service.to_hit(c) for c, _ in rows]
     assess, generate = callbacks
-    result = research_from_rows(data.question, rows, tax_period=period, material_facts=data.material_facts,
-                                assess=assess, generate=generate, scenario=data.clarification_scenario, case_facts=data.case_facts,
-                                as_of=data.research_as_of)
+    with audit_scope() as provider_events:
+        result = research_from_rows(data.question, rows, tax_period=period, material_facts=data.material_facts,
+                                    assess=assess, generate=generate, scenario=data.clarification_scenario, case_facts=data.case_facts,
+                                    as_of=data.research_as_of)
     warnings = ([] if hits else [NO_SOURCE]) + [f"{result.status}: {result.reason}"]
     warnings += [w for w in (result.message, *result.questions) if w]
     warnings.append("Nguồn tìm thấy chưa xác minh đầy đủ hiệu lực, chuyển tiếp và khả năng áp dụng.")
@@ -85,6 +90,9 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
                    for h in cited],
         warnings=warnings, research_result=contract,
     ), guardrail_audit={"policy_version": "SCRUM-32-v1", "status": result.status, "reason": result.reason,
-                       "assessment_records": list(result.assessment_records)})
+                       "assessment_records": list(result.assessment_records),
+                       "generator_prompt_version": PROMPT_VERSION,
+                       "assessor_prompt_sha256": hashlib.sha256(ASSESSOR_PROMPT.encode()).hexdigest(),
+                       "provider_events": provider_events})
     return ResearchResponse(history=HistoryOut.model_validate(history), sources=hits,
                             research_result=contract)

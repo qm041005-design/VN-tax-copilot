@@ -237,3 +237,7 @@ data_pipeline/local_data/snapshots/*
 !data_pipeline/local_data/snapshots/issues_*.json
 !data_pipeline/local_data/snapshots/coverage_*.md
 !data_pipeline/local_data/snapshots/test_cases_*.md
+
+# SCRUM-47 private manifests and validation runs
+.local-scrum47/
+.venv312/
