@@ -21,8 +21,10 @@ Bảng route:
     POST   /matters/{id}/history    lưu 1 lượt tra cứu      -> 201
     GET    /matters/{id}/history    xem lịch sử tra cứu (header X-Total-Count = tổng số)
     GET    /matters/{id}/history/{history_id}/export   tải báo cáo Word (.docx) của 1 lượt tra cứu
+    POST   /matters/{id}/history/{history_id}/review   chuyên gia phê duyệt / từ chối bản nháp
 """
 import uuid
+from datetime import timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
@@ -31,7 +33,7 @@ from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user
 from app.models import MatterStatus
 from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
-                                MatterUpdate)
+                                MatterUpdate, ReviewCreate)
 from app.services import matter_service as svc
 from app.services import source_service
 from app.services.export_service import export_research_docx
@@ -113,6 +115,28 @@ def list_history(matter_id: uuid.UUID, response: Response, limit: int = Query(de
     return [HistoryOut.model_validate(i) for i in items]
 
 
+@router.post("/{matter_id}/history/{history_id}/review", response_model=HistoryOut,
+             summary="Chuyên gia phê duyệt / từ chối bản nháp")
+def review_history(matter_id: uuid.UUID, history_id: uuid.UUID, data: ReviewCreate, db: Session = Depends(get_db),
+                   user: CurrentUser = Depends(get_current_user)):
+    """Khác tenant / sai hồ sơ -> 404; hồ sơ lưu trữ, không phải bản nháp hoặc đã thẩm định -> 409."""
+    matter = _get_writable_or_error(db, user, matter_id)
+    item = svc.get_history(db, user, matter, history_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
+    try:
+        return svc.review_history(db, user, item, data)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+VN_TIME = timezone(timedelta(hours=7))  # Việt Nam không có giờ mùa hè
+
+
+def _vn_time(value) -> str:
+    return value.astimezone(VN_TIME).strftime("%d/%m/%Y %H:%M") + " (giờ Việt Nam)"
+
+
 DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
@@ -139,7 +163,14 @@ def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session
     details = [source_service.to_detail(c).model_dump(mode="json") for c in chunks]
     try:
         result, sources = prepare_backend_export(response, details, matter_id=str(matter.id))
-        content = export_research_docx(result, sources, matter_id=str(matter.id))
+        info = [(label, value) for label, value in [
+            ("Hồ sơ", f"{matter.title} - {matter.client_name}"), ("Câu hỏi", item.question),
+            ("Sắc thuế", item.tax_type or "Không giới hạn"), ("Kỳ tính thuế", item.tax_period or "Không ghi"),
+            ("Tình tiết", item.material_facts), ("Người tra cứu", item.actor),
+            ("Thời điểm tra cứu", _vn_time(item.created_at))] if value]
+        review = {"status": item.review_status, "by": item.reviewed_by or "",
+                  "at": _vn_time(item.reviewed_at) if item.reviewed_at else "", "note": item.review_note}
+        content = export_research_docx(result, sources, info=info, review=review)
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Không xuất được báo cáo: {exc}") from exc
     svc.log_export(db, user, item)

@@ -18,7 +18,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 
 class TaxType(str, Enum):
@@ -165,5 +165,22 @@ class HistoryOut(BaseModel):
     warnings: list[str]
     research_result: dict | None = None
     review_status: str
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    review_note: str | None = None
     answer_version: int
     created_at: datetime
+
+
+class ReviewCreate(BaseModel):
+    """Body của POST /matters/{id}/history/{hid}/review: chuyên gia phê duyệt hoặc từ chối bản nháp."""
+    decision: Literal["approved", "rejected"]
+    note: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def reject_needs_reason(self):
+        if self.note is not None:
+            self.note = self.note.strip() or None
+        if self.decision == "rejected" and not self.note:
+            raise ValueError("Từ chối phải ghi lý do (note)")
+        return self

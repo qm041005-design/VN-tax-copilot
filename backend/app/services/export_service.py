@@ -19,8 +19,17 @@ def _text(value):
     return value
 
 
-def export_research_docx(result, sources, *, title='Báo cáo nghiên cứu thuế', matter_id=''):
+REVIEW_BANNERS = {
+    'approved': ('ĐÃ ĐƯỢC CHUYÊN GIA PHÊ DUYỆT', 'Đã được chuyên gia thẩm định', 'Nhận xét'),
+    'rejected': ('CHUYÊN GIA ĐÃ TỪ CHỐI - KHÔNG DÙNG LÀM CĂN CỨ', 'Chuyên gia đã từ chối bản nháp này', 'Lý do từ chối'),
+}
+
+
+def export_research_docx(result, sources, *, title='Báo cáo nghiên cứu thuế', matter_id='', info=(), review=None):
     """Return a draft DOCX. sources maps passage_id to trusted citation metadata.
+
+    info: (nhãn, giá trị) in đầu báo cáo (câu hỏi, hồ sơ, kỳ thuế...). review: trạng thái thẩm định
+    lấy từ DB của backend {'status', 'by', 'at', 'note'}; chỉ approved/rejected đổi nhãn "dự thảo".
 
     Required source fields: document_number, article, source_url. Optional:
     clause, point, version_note, source_page. Authorization and legal support verification
@@ -85,13 +94,20 @@ def export_research_docx(result, sources, *, title='Báo cáo nghiên cứu thu�
     normal.font.name, normal.font.size = 'Arial', Pt(11)
     normal.paragraph_format.space_after = Pt(6)
     section.header.paragraphs[0].text = 'THTax | Vietnam Tax Research Copilot'
-    section.footer.paragraphs[0].text = 'Dự thảo nghiên cứu - Chờ chuyên gia thẩm định'
+    banner = REVIEW_BANNERS.get((review or {}).get('status'))
+    section.footer.paragraphs[0].text = banner[1] if banner else 'Dự thảo nghiên cứu - Chờ chuyên gia thẩm định'
     doc.add_heading(_text(title), 0)
-    doc.add_paragraph('DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT')
+    doc.add_paragraph(banner[0] if banner else 'DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT')
+    if banner:
+        doc.add_paragraph(f"Người thẩm định: {_text(review['by'])} - lúc {_text(review['at'])}")
+        if review.get('note'):
+            doc.add_paragraph(f"{banner[2]}: {_text(review['note'])}")
     statuses = {'draft': 'Bản nghiên cứu', 'clarify': 'Cần bổ sung thông tin', 'abstain': 'Chưa đủ căn cứ kết luận'}
     doc.add_paragraph(statuses[result['status']])
     if matter_id:
         doc.add_paragraph('Hồ sơ: ' + _text(matter_id))
+    for label, value in info:
+        doc.add_paragraph(f'{_text(label)}: {_text(value)}')
     numbers = {ref: i + 1 for i, ref in enumerate(used)}
     for key, label in SECTION_LABELS.items():
         doc.add_heading(label, 1)

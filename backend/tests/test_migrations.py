@@ -58,7 +58,7 @@ def old_db():
     Base.metadata.create_all(engine, tables=[Base.metadata.tables[t] for t in
                                              ("matters", "research_history", "audit_logs")])
     _run_sql("ALTER TABLE research_history DROP COLUMN research_result, DROP COLUMN clarification_scenario, "
-             "DROP COLUMN case_facts;")
+             "DROP COLUMN case_facts, DROP COLUMN reviewed_by, DROP COLUMN reviewed_at, DROP COLUMN review_note;")
     yield
     _drop_every_table()
 
@@ -66,7 +66,7 @@ def old_db():
 def test_migration_nang_cap_db_cu_khong_mat_du_lieu(old_db):
     assert [m.name for m in MIGRATIONS] == ["001_clause_number_text.sql", "002_legal_status_and_registry_columns.sql",
                                             "003_research_result.sql", "004_ocr_and_expert_review_status.sql",
-                                            "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql"]
+                                            "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql", "007_history_review.sql"]
     for _ in range(2):  # chạy lại lần 2 không được lỗi
         for m in MIGRATIONS:
             _run_sql(m.read_text(encoding="utf-8"))

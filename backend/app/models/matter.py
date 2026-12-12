@@ -35,7 +35,7 @@ class ReviewStatus(str, enum.Enum):
     """
     Vòng đời thẩm định của một câu trả lời (Figure 3 trong RFP):
         draft -> under_review -> approved | rejected   (và superseded khi có bản mới thay thế)
-    Sprint này chỉ dùng 'draft'; các trạng thái còn lại để dành cho màn hình duyệt bài sau.
+    API thẩm định (POST .../review) chuyển draft -> approved | rejected; under_review/superseded để dành sau.
     """
     DRAFT = "draft"
     UNDER_REVIEW = "under_review"
@@ -116,6 +116,9 @@ class ResearchHistory(Base):
     research_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     review_status: Mapped[str] = mapped_column(String(16), default=ReviewStatus.DRAFT.value)
+    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)   # user_id chuyên gia thẩm định
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)         # nhận xét / lý do từ chối
     answer_version: Mapped[int] = mapped_column(default=1)  # tăng khi có bản sửa (dành cho sprint sau)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

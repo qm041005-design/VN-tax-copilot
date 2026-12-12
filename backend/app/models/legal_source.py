@@ -19,6 +19,7 @@ from app.core.database import Base
 # Trạng thái hiệu lực (giá trị cột `status` ở cả 2 bảng)
 LEGAL_STATUSES = ("CHUA_XAC_DINH", "CON_HIEU_LUC", "HET_HIEU_LUC", "SUA_DOI_BO_SUNG", "CHUA_CO_HIEU_LUC", "BI_THAY_THE")
 STATUS_UNKNOWN = "CHUA_XAC_DINH"
+STATUS_ACTIVE = "CON_HIEU_LUC"  # chỉ trạng thái này được guardrails đưa vào đánh giá
 # 3 nhóm trạng thái tách bạch (nhóm 5, SCRUM-30): pháp lý = `status`; chất lượng OCR; chuyên gia duyệt
 OCR_QUALITY_STATUSES = ("RAW", "VERIFIED", "NEEDS_REVIEW")
 EXPERT_REVIEW_STATUSES = ("PENDING", "APPROVED", "REJECTED")

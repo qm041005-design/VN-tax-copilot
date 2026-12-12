@@ -19,7 +19,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.schemas.matter import HistoryCreate, HistoryOut
 from app.schemas.source import ResearchRequest, ResearchResponse
 from app.services import matter_service, source_service
-from app.services.guarded_research_service import research_from_rows
+from app.services.guarded_research_service import research_from_rows, unresolved_sources
 from ai_engine.guardrails import redact_text, to_contract
 from ai_engine.synthesis.backend_adapter import make_guarded_generator
 from app.core.config import settings
@@ -70,6 +70,10 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
     warnings.append("Nguồn tìm thấy chưa xác minh đầy đủ hiệu lực, chuyển tiếp và khả năng áp dụng.")
     if data.tax_type:
         warnings.append("Bộ lọc sắc thuế chỉ tìm văn bản đã được gán nhãn; nguồn chưa phân loại bị loại.")
+    unresolved = unresolved_sources(rows, tax_period=period, as_of=data.research_as_of) if result.status != "draft" else []
+    if unresolved:
+        warnings.append(f"Chưa xác định được hiệu lực trong kỳ {period or 'tra cứu'} nên chưa đánh giá: "
+                        + "; ".join(unresolved) + ". Thử chọn kỳ theo tháng/quý hoặc chuyển chuyên gia.")
     # Preserve candidate references in history for existing UI when no answer exists.
     # Once there is an answer, only keep its validated citation IDs.
     cited = [h for h in hits if h.source_id in result.citation_ids] if result.status == "draft" else hits

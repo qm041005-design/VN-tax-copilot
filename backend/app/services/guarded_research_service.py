@@ -6,7 +6,7 @@ Callbacks are injected by server code, never request-body fields.
 from datetime import date
 
 from ai_engine.guardrails import ResearchContext, run_guarded_research
-from app.models.legal_source import STATUS_UNKNOWN
+from app.models.legal_source import STATUS_ACTIVE, STATUS_UNKNOWN
 from .legal_metadata import clause_label, date_status, period_bounds
 
 
@@ -24,9 +24,20 @@ def _status(chunk, start, end):
     return first if first == last else STATUS_UNKNOWN
 
 
+def _bounds(tax_period, as_of):
+    return period_bounds(tax_period) or (as_of or date.today(),) * 2
+
+
+def unresolved_sources(rows, *, tax_period=None, as_of=None):
+    """Đoạn chưa chắc còn hiệu lực trong kỳ tra cứu: guardrails không đánh giá chúng (và chặn cả câu)."""
+    start, end = _bounds(tax_period, as_of)
+    return [chunk.citation_path or chunk.document.doc_code for chunk, _ in rows
+            if _status(chunk, start, end) != STATUS_ACTIVE]
+
+
 def research_from_rows(question, rows, *, tax_period=None, material_facts=None,
                        assess=None, generate=None, scenario=None, case_facts=None, as_of=None):
-    start, end = period_bounds(tax_period) or (as_of or date.today(),) * 2
+    start, end = _bounds(tax_period, as_of)
     passages = [
         {"passage_id": str(chunk.id), "legal_identifier": chunk.document.doc_code,
          "text": chunk.content,
