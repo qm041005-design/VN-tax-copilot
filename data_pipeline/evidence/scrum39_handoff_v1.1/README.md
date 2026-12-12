@@ -17,7 +17,8 @@ for internal OCR handoff using this documented representative-sample approach.
 The human responsible person, reviewer, and approver are all Nguyen Gia Quy,
 as confirmed on 2026-12-06; automated validation remains separately identified.
 All 571 PDF pages have contiguous, nonempty OCR records and matching source-PDF
-page counts. The 525 non-sample pages were not individually reviewed.
+page counts. At v1.2 acceptance on 2026-12-06, 525 pages were not individually
+reviewed. A later SCRUM-48 follow-up review is recorded below.
 
 ## Registry batch validation
 
@@ -64,3 +65,24 @@ the layout, not a cell-by-cell transcription of its example values.
 - Rights and applicability checks remain pending in the source collection
   manifest. This acceptance does not authorize enterprise production
   ingestion.
+
+## SCRUM-48 follow-up review
+
+After v1.2 package acceptance, Nguyen Gia Quy individually reviewed the
+selected source pages listed in `scrum48_page_review_v1.csv`: LUAT48_2024 PDF
+pages 8, 11, and 13-15, and LUAT109_2025 PDF pages 14-15. Reviewer identity
+was confirmed by the user; the evidence records the confirmation time because
+the exact review time was not supplied. Six unique pages were added to the
+previous sample, and LUAT109_2025 page 15 was reviewed again after its OCR was
+corrected. The current handoff therefore has 52 unique individually reviewed
+pages and 519 not individually reviewed; package-level acceptance was not
+used as page-level evidence.
+
+The LUAT109_2025 page 15 OCR text, text hash, and page-level review record were
+updated together. A strict refresh generated
+`registry_output/snapshot_v1.3-scrum48.json` and
+`registry_output/issues_v1.3-scrum48.json` from all 10 documents. It ingested
+571 pages into 1,676 chunks with no failed documents or segment issues.
+The existing v1.2 package acceptance remains a historical record; v1.3 has
+not been separately reaccepted, and rights/applicability review remains
+pending.

@@ -51,6 +51,45 @@
     "pages_individually_reviewed": 46,
     "pages_not_individually_reviewed": 525
   },
+  "post_acceptance_followup": {
+    "jira_issue": "SCRUM-48",
+    "review_record": "scrum48_page_review_v1.csv",
+    "reviewer": "Nguyen Gia Quy",
+    "reviewer_identity_confirmed_by_user": true,
+    "review_recorded_at": "2026-12-12T09:19:10+07:00",
+    "pages_reviewed": [
+      {"document": "LUAT48_2024", "page": 8},
+      {"document": "LUAT48_2024", "page": 11},
+      {"document": "LUAT48_2024", "page": 13},
+      {"document": "LUAT48_2024", "page": 14},
+      {"document": "LUAT48_2024", "page": 15},
+      {"document": "LUAT109_2025", "page": 14},
+      {"document": "LUAT109_2025", "page": 15}
+    ],
+    "new_unique_pages_reviewed_since_v1_2_acceptance": 6,
+    "ocr_corrected_and_re_reviewed_pages": [
+      {
+        "document": "LUAT109_2025",
+        "page": 15,
+        "previous_text_sha256": "9bbcdde7c88bc8ac6d68cdf708f4f10c425d55fc8371dd52f38113bc8db58d90",
+        "current_text_sha256": "b75a961d657abe26680ea690c70a00af1cbd3734e30e3646adae846d1d4b6a04"
+      }
+    ],
+    "current_pages_individually_reviewed": 52,
+    "current_pages_not_individually_reviewed": 519,
+    "registry_refresh": {
+      "snapshot_version": "v1.3-scrum48",
+      "snapshot": "registry_output/snapshot_v1.3-scrum48.json",
+      "issues": "registry_output/issues_v1.3-scrum48.json",
+      "total_files": 10,
+      "ingested_documents": 10,
+      "failed_documents": 0,
+      "total_pages": 571,
+      "total_chunks": 1676,
+      "total_segment_issues": 0,
+      "package_reacceptance": "not performed; v1.2 acceptance remains historical"
+    }
+  },
   "low_confidence_pages": [
     {
       "document": "ND123_2020",

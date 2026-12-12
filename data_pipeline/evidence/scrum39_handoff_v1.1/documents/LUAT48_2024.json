@@ -81,8 +81,16 @@
       "page": 8,
       "text": "84         CÔNG BÁO/Số 1527 + 1528/Ngày 29-12-2024\n\n   m) Đối với các hoạt động sản xuất, kinh doanh gồm: hoạt động sản xuất điện\ncủa Tập đoàn Điện lực Việt Nam; vận tải, bốc xếp; dịch vụ du lịch theo hình thức\nlữ hành; dịch vụ cầm đồ; sách chịu thuế giá trị gia tăng bán theo đúng giá phát\nhành (giá bìa); hoạt động in; dịch vụ đại lý giám định, đại lý xét bồi thường, đại lý\nđòi người thứ ba bồi hoàn, đại lý xử lý hàng bồi thường 100% hưởng tiền công\nhoặc tiền hoa hồng thì giá tính thuế là giá bán chưa có thuế giá trị gia tăng. Chính\nphủ quy định giá tính thuế đối với các hoạt động sản xuất, kinh doanh quy định tại\nđiểm này.\n    2. Giá tính thuế đối với hàng hóa, dịch vụ quy định tại khoản 1 Điều này bao\ngồm cả khoản phụ thu và phí thu thêm mà cơ sở kinh doanh được hưởng.\n    3. Chính phủ quy định chi tiết Điều này.\n   Điều 8. Thời điểm xác định thuế giá trị gia tăng\n    1. Thời điểm xác định thuế giá trị gia tăng được quy định như sau:\n    a) Đối với hàng hóa là thời điểm chuyển giao quyền sở hữu hoặc quyền sử\ndụng hàng hóa cho người mua hoặc thời điểm lập hóa đơn, không phân biệt đã thu\nđược tiền hay chưa thu được tiền;\n    b) Đối với dịch vụ là thời điểm hoàn thành việc cung cấp dịch vụ hoặc thời\nđiểm lập hóa đơn cung cấp dịch vụ, không phân biệt đã thu được tiền hay chưa thu\nđược tiền.\n    2. Thời điểm xác định thuế giá trị gia tăng đối với hàng hóa, dịch vụ sau đây\ndo Chính phủ quy định:\n    a) Hàng hóa xuất khẩu, hàng hóa nhập khẩu;\n    b) Dịch vụ viễn thông;\n    c) Dịch vụ kinh doanh bảo hiểm;\n    d) Hoạt động cung cấp điện, hoạt động sản xuất điện, nước sạch;\n    đ) Hoạt động kinh doanh bất động sản;\n    e) Hoạt động xây dựng, lắp đặt và hoạt động dầu khí.\n   Điều 9. Thuế suất\n    1. Mức thuế suất 0% áp dụng đối với hàng hóa, dịch vụ sau đây:\n    a) Hàng hóa xuất khẩu bao gồm: hàng hóa từ Việt Nam bán cho tổ chức, cá\nnhân ở nước ngoài và được tiêu dùng ở ngoài Việt Nam; hàng hóa từ nội địa\nViệt Nam bán cho tổ chức trong khu phi thuế quan và được tiêu dùng trong khu\nphi thuế quan phục vụ trực tiếp cho hoạt động sản xuất xuất khẩu; hàng hóa đã\nbán tại khu vực cách ly cho cá nhân (người nước ngoài hoặc người Việt Nam)\nđã làm thủ tục xuất cảnh; hàng hóa đã bán tại cửa hàng miễn thuế;",
       "extraction_method": "native_pdf",
-      "quality_status": "pending_human_review",
-      "ocr_confidence": null
+      "quality_status": "verified_ok",
+      "ocr_confidence": null,
+      "manual_review": {
+        "status": "done",
+        "result": "ok",
+        "reviewed_by": "Nguyen Gia Quy",
+        "reviewed_at": "2026-12-12T09:19:10+07:00",
+        "error_types": [],
+        "notes": "SCRUM-48 citation page checked; reviewer identity confirmed by user. OCR/PDF hashes recorded in scrum48_page_review_v1.csv. D9(1)(a): four export-goods groups match the source image and OCR; no OCR change. Reviewer Nguyen Gia Quy confirmed by user; this record was captured at 2026-12-12T09:19:10+07:00; exact review time was not separately provided."
+      }
     },
     {
       "page": 9,
@@ -102,8 +110,16 @@
       "page": 11,
       "text": "CÔNG BÁO/Số 1527 + 1528/Ngày 29-12-2024            87\n\n   Điều 10. Phương pháp tính thuế\n   Phương pháp tính thuế giá trị gia tăng gồm phương pháp khấu trừ thuế và\nphương pháp tính trực tiếp.\n   Điều 11. Phương pháp khấu trừ thuế\n    1. Phương pháp khấu trừ thuế được quy định như sau:\n    a) Số thuế giá trị gia tăng phải nộp theo phương pháp khấu trừ thuế bằng số\nthuế giá trị gia tăng đầu ra trừ số thuế giá trị gia tăng đầu vào được khấu trừ;\n    b) Số thuế giá trị gia tăng đầu ra bằng tổng số thuế giá trị gia tăng của hàng\nhóa, dịch vụ bán ra ghi trên hóa đơn giá trị gia tăng.\n   Thuế giá trị gia tăng của hàng hóa, dịch vụ bán ra ghi trên hóa đơn giá trị gia\ntăng bằng giá tính thuế của hàng hóa, dịch vụ chịu thuế bán ra nhân với thuế suất\nthuế giá trị gia tăng của hàng hóa, dịch vụ đó.\n   Trường hợp sử dụng hóa đơn ghi giá thanh toán là giá đã có thuế giá trị gia tăng\nthì thuế giá trị gia tăng đầu ra được xác định bằng giá thanh toán trừ giá tính thuế giá\ntrị gia tăng xác định theo quy định tại điểm k khoản 1 Điều 7 của Luật này;\n    c) Số thuế giá trị gia tăng đầu vào được khấu trừ bằng tổng số thuế giá trị gia\ntăng ghi trên hóa đơn giá trị gia tăng mua hàng hóa, dịch vụ, chứng từ nộp thuế giá\ntrị gia tăng của hàng hóa nhập khẩu hoặc chứng từ nộp thuế đối với trường hợp\nmua dịch vụ quy định tại khoản 3, khoản 4 Điều 4 của Luật này và đáp ứng điều\nkiện quy định tại Điều 14 của Luật này.\n    2. Phương pháp khấu trừ thuế áp dụng đối với cơ sở kinh doanh thực hiện đầy\nđủ chế độ kế toán, hóa đơn, chứng từ theo quy định của pháp luật về kế toán, hóa\nđơn, chứng từ bao gồm:\n    a) Cơ sở kinh doanh có doanh thu hằng năm từ bán hàng hóa, cung cấp dịch vụ\ntừ 01 tỷ đồng trở lên, trừ hộ, cá nhân sản xuất, kinh doanh;\n    b) Cơ sở kinh doanh tự nguyện áp dụng phương pháp khấu trừ thuế, trừ hộ, cá\nnhân sản xuất, kinh doanh;\n    c) Tổ chức, cá nhân nước ngoài cung cấp hàng hóa, dịch vụ để tiến hành hoạt\nđộng tìm kiếm thăm dò, phát triển mỏ dầu khí và khai thác dầu khí nộp thuế theo\nphương pháp khấu trừ thuế do bên Việt Nam kê khai, khấu trừ, nộp thay.\n    3. Chính phủ quy định chi tiết Điều này.\n   Điều 12. Phương pháp tính trực tiếp\n    1. Số thuế giá trị gia tăng phải nộp theo phương pháp tính trực tiếp trên giá trị\ngia tăng bằng giá trị gia tăng nhân với thuế suất thuế giá trị gia tăng áp dụng đối\nvới hoạt động mua, bán, chế tác vàng, bạc, đá quý.",
       "extraction_method": "native_pdf",
-      "quality_status": "pending_human_review",
-      "ocr_confidence": null
+      "quality_status": "verified_ok",
+      "ocr_confidence": null,
+      "manual_review": {
+        "status": "done",
+        "result": "ok",
+        "reviewed_by": "Nguyen Gia Quy",
+        "reviewed_at": "2026-12-12T09:19:10+07:00",
+        "error_types": [],
+        "notes": "SCRUM-48 citation page checked; reviewer identity confirmed by user. OCR/PDF hashes recorded in scrum48_page_review_v1.csv. D11(2)(a): annual revenue threshold is 01 billion VND or more; matches the source image and OCR; no OCR change. Reviewer Nguyen Gia Quy confirmed by user; this record was captured at 2026-12-12T09:19:10+07:00; exact review time was not separately provided."
+      }
     },
     {
       "page": 12,
@@ -116,22 +132,46 @@
       "page": 13,
       "text": "CÔNG BÁO/Số 1527 + 1528/Ngày 29-12-2024            89\n\n                        Chương III\n              KHẤU TRỪ, HOÀN THUẾ\n\n\n   Điều 13. Các hành vi bị nghiêm cấm trong khấu trừ, hoàn thuế\n    1. Mua, cho, bán, tổ chức quảng cáo, môi giới mua, bán hóa đơn.\n    2. Tạo lập giao dịch mua, bán hàng hóa, cung cấp dịch vụ không có thật hoặc\ngiao dịch không đúng quy định của pháp luật.\n    3. Lập hóa đơn bán hàng hóa, cung cấp dịch vụ trong thời gian tạm ngừng hoạt\nđộng kinh doanh, trừ trường hợp lập hóa đơn giao cho khách hàng để thực hiện các\nhợp đồng đã ký trước ngày thông báo tạm ngừng kinh doanh.\n    4. Sử dụng hóa đơn, chứng từ không hợp pháp, sử dụng không hợp pháp hóa\nđơn, chứng từ theo quy định của Chính phủ.\n    5. Không chuyển dữ liệu hóa đơn điện tử về cơ quan thuế theo quy định.\n    6. Làm sai lệch, sử dụng sai mục đích, truy cập trái phép, phá hủy hệ thống\nthông tin về hóa đơn, chứng từ.\n    7. Đưa, nhận, môi giới hối lộ hoặc thực hiện các hành vi khác liên quan đến\nhóa đơn, chứng từ để được khấu trừ thuế, hoàn thuế, chiếm đoạt tiền thuế, trốn\nthuế giá trị gia tăng.\n    8. Thông đồng, bao che; móc nối giữa công chức quản lý thuế, cơ quan quản lý\nthuế và cơ sở kinh doanh, người nhập khẩu, giữa các cơ sở kinh doanh, người nhập\nkhẩu trong việc sử dụng hóa đơn, chứng từ không hợp pháp, sử dụng không hợp\npháp hóa đơn, chứng từ để được khấu trừ thuế, hoàn thuế, chiếm đoạt tiền thuế,\ntrốn thuế giá trị gia tăng.\n   Điều 14. Khấu trừ thuế giá trị gia tăng đầu vào\n    1. Cơ sở kinh doanh nộp thuế giá trị gia tăng theo phương pháp khấu trừ thuế\nđược khấu trừ thuế giá trị gia tăng đầu vào như sau:\n    a) Thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ sử dụng cho sản xuất,\nkinh doanh hàng hóa, dịch vụ chịu thuế giá trị gia tăng được khấu trừ toàn bộ, kể\ncả thuế giá trị gia tăng đầu vào không được bồi thường của hàng hóa, dịch vụ chịu\nthuế giá trị gia tăng bị tổn thất, hàng hóa bị hao hụt tự nhiên do tính chất lý hóa\ntrong quá trình vận chuyển;\n    b) Thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ sử dụng đồng thời cho\nsản xuất, kinh doanh hàng hóa, dịch vụ chịu thuế và không chịu thuế thì chỉ được\nkhấu trừ số thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ sử dụng cho sản\nxuất, kinh doanh hàng hóa, dịch vụ chịu thuế giá trị gia tăng. Cơ sở kinh doanh",
       "extraction_method": "native_pdf",
-      "quality_status": "pending_human_review",
-      "ocr_confidence": null
+      "quality_status": "verified_ok",
+      "ocr_confidence": null,
+      "manual_review": {
+        "status": "done",
+        "result": "ok",
+        "reviewed_by": "Nguyen Gia Quy",
+        "reviewed_at": "2026-12-12T09:19:10+07:00",
+        "error_types": [],
+        "notes": "SCRUM-48 citation page checked; reviewer identity confirmed by user. OCR/PDF hashes recorded in scrum48_page_review_v1.csv. D14(1)(a)-(b): full-credit principle and mixed taxable/non-taxable allocation match; point b continues on PDF page 14. Reviewer Nguyen Gia Quy confirmed by user; this record was captured at 2026-12-12T09:19:10+07:00; exact review time was not separately provided."
+      }
     },
     {
       "page": 14,
       "text": "90         CÔNG BÁO/Số 1527 + 1528/Ngày 29-12-2024\n\nphải hạch toán riêng thuế giá trị gia tăng đầu vào được khấu trừ và không được\nkhấu trừ; trường hợp không hạch toán riêng được thì số thuế giá trị gia tăng đầu\nvào được khấu trừ tính theo tỷ lệ % giữa doanh thu của hàng hóa, dịch vụ chịu thuế\ngiá trị gia tăng so với tổng doanh thu hàng hóa, dịch vụ bán ra;\n    c) Thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ bán cho tổ chức, cá nhân\nsử dụng vốn viện trợ nhân đạo, viện trợ không hoàn lại được khấu trừ toàn bộ;\n    d) Thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ sử dụng cho hoạt động\ntìm kiếm thăm dò, phát triển mỏ dầu khí được khấu trừ toàn bộ;\n    đ) Thuế giá trị gia tăng đầu vào phát sinh trong tháng, quý nào được kê khai,\nkhấu trừ khi xác định số thuế phải nộp của tháng, quý đó. Số thuế giá trị gia tăng\nđầu vào chưa được khấu trừ hết trong tháng, quý thì được khấu trừ vào tháng, quý\ntiếp theo.\n   Trường hợp cơ sở kinh doanh phát hiện số thuế giá trị gia tăng đầu vào khi kê\nkhai, khấu trừ bị sai, sót thì được khai thuế trước khi cơ quan thuế, cơ quan có\nthẩm quyền công bố quyết định kiểm tra thuế, thanh tra thuế như sau:\n   Người nộp thuế thực hiện khai bổ sung vào tháng, quý phát sinh số thuế giá trị\ngia tăng đầu vào bị sai, sót nếu việc khai thuế vào tháng, quý phát sinh số thuế giá\ntrị gia tăng đầu vào bị sai, sót làm tăng số thuế phải nộp hoặc giảm số thuế được\nhoàn; người nộp thuế phải nộp đủ số tiền thuế phải nộp tăng thêm hoặc bị thu hồi\nsố tiền thuế đã được hoàn tương ứng và nộp tiền chậm nộp vào ngân sách nhà\nnước (nếu có).\n   Người nộp thuế thực hiện khai vào tháng, quý phát hiện sai, sót nếu việc khai\nthuế vào tháng, quý phát sinh số thuế giá trị gia tăng đầu vào bị sai, sót làm giảm\nsố tiền thuế phải nộp hoặc chỉ làm tăng hoặc giảm số thuế giá trị gia tăng còn được\nkhấu trừ chuyển sang tháng, quý sau;\n    e) Đối với số thuế giá trị gia tăng đầu vào không được khấu trừ, cơ sở kinh\ndoanh được tính vào chi phí để tính thuế thu nhập doanh nghiệp hoặc tính vào\nnguyên giá của tài sản cố định theo quy định của pháp luật về thuế thu nhập doanh\nnghiệp, trừ số thuế giá trị gia tăng của hàng hóa, dịch vụ mua vào không có chứng\ntừ thanh toán không dùng tiền mặt theo quy định của Chính phủ;\n    g) Chính phủ quy định chi tiết việc khấu trừ thuế giá trị gia tăng đầu vào đối\nvới: hàng hóa, dịch vụ hình thành tài sản cố định phục vụ cho người lao động;\ntrường hợp góp vốn bằng tài sản; hàng hóa, dịch vụ mua vào dưới hình thức ủy\nquyền cho tổ chức, cá nhân khác mà hóa đơn mang tên tổ chức, cá nhân được ủy\nquyền; tài sản cố định là ô tô chở người từ 09 chỗ ngồi trở xuống; cơ sở sản xuất,\nkinh doanh tổ chức sản xuất khép kín, hạch toán tập trung.",
       "extraction_method": "native_pdf",
-      "quality_status": "pending_human_review",
-      "ocr_confidence": null
+      "quality_status": "verified_ok",
+      "ocr_confidence": null,
+      "manual_review": {
+        "status": "done",
+        "result": "ok",
+        "reviewed_by": "Nguyen Gia Quy",
+        "reviewed_at": "2026-12-12T09:19:10+07:00",
+        "error_types": [],
+        "notes": "SCRUM-48 citation page checked; reviewer identity confirmed by user. OCR/PDF hashes recorded in scrum48_page_review_v1.csv. D14(1)(b) continuation and points đ, e, g match. Printed Gazette header is page furniture, not legal text; source OCR retains the printed header. Reviewer Nguyen Gia Quy confirmed by user; this record was captured at 2026-12-12T09:19:10+07:00; exact review time was not separately provided."
+      }
     },
     {
       "page": 15,
       "text": "CÔNG BÁO/Số 1527 + 1528/Ngày 29-12-2024            91\n\n    2. Điều kiện khấu trừ thuế giá trị gia tăng đầu vào được quy định như sau:\n    a) Có hóa đơn giá trị gia tăng mua hàng hóa, dịch vụ hoặc chứng từ nộp thuế\ngiá trị gia tăng ở khâu nhập khẩu hoặc chứng từ nộp thuế giá trị gia tăng thay cho\nphía nước ngoài quy định tại khoản 3 và khoản 4 Điều 4 của Luật này. Bộ trưởng\nBộ Tài chính quy định chứng từ nộp thuế giá trị gia tăng thay cho phía nước ngoài;\n    b) Có chứng từ thanh toán không dùng tiền mặt đối với hàng hóa, dịch vụ mua\nvào, trừ một số trường hợp đặc thù theo quy định của Chính phủ;\n    c) Đối với hàng hóa, dịch vụ xuất khẩu, ngoài các điều kiện quy định tại điểm a\nvà điểm b khoản này còn phải có: hợp đồng ký kết với bên nước ngoài về việc bán,\ngia công hàng hóa, cung cấp dịch vụ; hóa đơn bán hàng hóa, cung cấp dịch vụ;\nchứng từ thanh toán không dùng tiền mặt; tờ khai hải quan đối với hàng hóa xuất\nkhẩu; phiếu đóng gói, vận đơn, chứng từ bảo hiểm hàng hóa (nếu có). Chính phủ\nquy định về điều kiện khấu trừ đối với trường hợp xuất khẩu hàng hóa qua sàn\nthương mại điện tử ở nước ngoài và một số trường hợp đặc thù khác.\n    3. Cơ sở kinh doanh không đáp ứng quy định về khấu trừ thuế tại khoản 1 và\nkhoản 2 Điều này và các hóa đơn, chứng từ được lập từ các hành vi bị nghiêm cấm\ntại Luật này thì không được khấu trừ thuế giá trị gia tăng.\n    4. Chính phủ quy định chi tiết Điều này.\n   Điều 15. Hoàn thuế giá trị gia tăng\n    1. Việc hoàn thuế đối với xuất khẩu được quy định như sau:\n    a) Cơ sở kinh doanh trong tháng, quý có hàng hóa, dịch vụ xuất khẩu nếu có số\nthuế giá trị gia tăng đầu vào chưa được khấu trừ hết từ 300 triệu đồng trở lên thì\nđược hoàn thuế giá trị gia tăng theo tháng, quý, trừ trường hợp hàng hóa nhập khẩu\nsau đó xuất khẩu sang nước khác;\n    b) Cơ sở kinh doanh trong tháng, quý vừa có hàng hóa, dịch vụ xuất khẩu, vừa\ncó hàng hóa, dịch vụ tiêu thụ nội địa thì cơ sở kinh doanh phải hạch toán riêng số\nthuế giá trị gia tăng đầu vào sử dụng cho sản xuất, kinh doanh hàng hóa, dịch vụ\nxuất khẩu; trường hợp không hạch toán riêng được thì số thuế giá trị gia tăng đầu\nvào của hàng hóa, dịch vụ xuất khẩu được xác định theo tỷ lệ giữa doanh thu của\nhàng hóa, dịch vụ xuất khẩu trên tổng doanh thu hàng hóa, dịch vụ chịu thuế của\nkỳ hoàn thuế. Kỳ hoàn thuế được xác định từ kỳ tính thuế giá trị gia tăng có số\nthuế giá trị gia tăng đầu vào chưa khấu trừ hết liên tục chưa được hoàn thuế đến kỳ\ntính thuế có đề nghị hoàn thuế.\n   Số thuế giá trị gia tăng đầu vào của hàng hóa, dịch vụ xuất khẩu (bao gồm số\nthuế giá trị gia tăng đầu vào hạch toán riêng được và số thuế giá trị gia tăng đầu\nvào được xác định theo tỷ lệ nêu trên) nếu sau khi bù trừ với số thuế giá trị gia tăng\nphải nộp của hàng hóa, dịch vụ tiêu thụ nội địa còn lại từ 300 triệu đồng trở lên thì",
       "extraction_method": "native_pdf",
-      "quality_status": "pending_human_review",
-      "ocr_confidence": null
+      "quality_status": "verified_ok",
+      "ocr_confidence": null,
+      "manual_review": {
+        "status": "done",
+        "result": "ok",
+        "reviewed_by": "Nguyen Gia Quy",
+        "reviewed_at": "2026-12-12T09:19:10+07:00",
+        "error_types": [],
+        "notes": "SCRUM-48 citation page checked; reviewer identity confirmed by user. OCR/PDF hashes recorded in scrum48_page_review_v1.csv. D14(2)(a)-(b), (3)-(4): invoice/import-tax evidence, non-cash payment subject to Government-prescribed exceptions, and no-credit conditions match. The 300-million-VND threshold below belongs to D15 refund rules, not D14 deduction. Reviewer Nguyen Gia Quy confirmed by user; this record was captured at 2026-12-12T09:19:10+07:00; exact review time was not separately provided."
+      }
     },
     {
       "page": 16,
