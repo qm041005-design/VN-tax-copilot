@@ -1,0 +1,77 @@
+{
+  "jira_issue": "SCRUM-39",
+  "version": "v1.1",
+  "scope": "full OCR for 10 official legal documents",
+  "document_count": 10,
+  "page_count": 571,
+  "pdf_hashes_verified": 10,
+  "page_coverage_validation": {
+    "pdf_pages": 571,
+    "ocr_pages": 571,
+    "pdf_ocr_page_counts_match": true,
+    "page_numbers_contiguous": true,
+    "empty_ocr_pages": 0
+  },
+  "registry_batch": {
+    "snapshot_version": "v1.2-scrum39",
+    "total_files": 10,
+    "ingested_documents": 10,
+    "failed_documents": 0,
+    "total_pages": 571,
+    "total_chunks": 1676,
+    "total_segment_issues": 0,
+    "issue_counts": {
+      "DUPLICATE_STABLE_ID": 0,
+      "MISSING_ARTICLE_SEQUENCE": 0,
+      "UNVERIFIED_OCR": 0
+    },
+    "repeated_coordinate_groups": 28,
+    "disambiguated_occurrence_chunks": 73,
+    "resolution_report": "registry_output/stable_id_resolution_v1.1-scrum39.json"
+  },
+  "package_acceptance": {
+    "status": "accepted_with_representative_sampling",
+    "accepted_on": "2026-12-06",
+    "acceptance_record": "package_acceptance_v1.2-scrum39.json",
+    "table_validation": "table_validation_nd70_2025_p56.json",
+    "human_responsible_person": "Nguyen Gia Quy",
+    "human_reviewer": "Nguyen Gia Quy",
+    "human_approver": "Nguyen Gia Quy",
+    "enterprise_ingestion_status": "pending_rights_and_applicability_review"
+  },
+  "ocr_sample_review": {
+    "pages_reviewed": 44,
+    "result": "ok",
+    "reviewer": "Nguyen Gia Quy",
+    "reviewed_at": "2026-12-05T16:56:56+00:00",
+    "pages_requiring_v1_1_rereview": 0,
+    "previous_ocr_version_similarity_below_0_90": 26,
+    "review_record": "review_v1.1_44_pages.csv",
+    "additional_low_confidence_pages_reviewed": 2,
+    "pages_individually_reviewed": 46,
+    "pages_not_individually_reviewed": 525
+  },
+  "low_confidence_pages": [
+    {
+      "document": "ND123_2020",
+      "page": 120,
+      "quality_status": "verified_ok",
+      "ocr_confidence": 67.94409937888199,
+      "reviewer": "Nguyen Gia Quy",
+      "review_result": "ok",
+      "preliminary_review": "Human review recorded in review.csv"
+    },
+    {
+      "document": "ND70_2025",
+      "page": 56,
+      "quality_status": "verified_ok",
+      "ocr_confidence": 50.43157894543158,
+      "reviewer": "Nguyen Gia Quy",
+      "review_result": "ok",
+      "preliminary_review": "Human review recorded in review.csv and reconfirmed by the user"
+    }
+  ],
+  "effective_date_status": "Issue and effective dates for all 10 documents verified in metadata_review.csv",
+  "expiry_date_status": "No verified expiry/replacement date recorded for the 10 documents",
+  "team_validation": "Package v1.2 accepted for internal OCR handoff using the documented 44-page representative sample plus 2 separately accepted low-confidence pages. All 10 source PDF hashes match; all 571 PDF pages have contiguous, nonempty OCR page records. ND70_2025 page 56 is an appendix form whose 28-column structure was visually validated; table cell values were not transcribed. A fresh strict batch ingested all 10 documents, recorded 571 total PDF pages and 1,676 legal chunks, with 0 failures and 0 segment issues. Rights and applicability checks remain pending before enterprise production ingestion."
+}

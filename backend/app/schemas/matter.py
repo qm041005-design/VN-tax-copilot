@@ -16,7 +16,7 @@ Frontend (bạn số 9) có thể dựa vào các schema này để định ngh�
 import uuid
 from datetime import datetime
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
@@ -26,6 +26,18 @@ class TaxType(str, Enum):
     VAT = "VAT"  # Thuế GTGT
     CIT = "CIT"  # Thuế TNDN
     PIT = "PIT"  # Thuế TNCN
+
+
+# Dữ kiện bổ sung khi hỏi làm rõ (khớp ai_engine/guardrails/clarification.py và frontend CaseFacts)
+ClarificationScenario = Literal["goods_rate", "residency"]
+CASE_FACT_KEYS = {"goods_description", "transaction_type", "transaction_date",
+                  "presence_period", "accommodation", "foreign_residency"}
+
+
+def check_case_facts(values):
+    if values and (set(values) - CASE_FACT_KEYS or any(len(v) > 2000 for v in values.values())):
+        raise ValueError("case_facts contains unknown or oversized fields")
+    return values
 
 
 # Chuỗi bắt buộc có nội dung: pydantic BỎ khoảng trắng đầu/cuối TRƯỚC, rồi mới kiểm tra độ dài.
@@ -116,9 +128,14 @@ class HistoryCreate(BaseModel):
     tax_period: str | None = Field(default=None, max_length=32)   # bỏ trống -> tự lấy kỳ thuế của hồ sơ
     research_as_of: str | None = Field(default=None, max_length=32)  # cột DB String(32): quá dài -> 422 thay vì 500
     material_facts: str | None = None
+    clarification_scenario: ClarificationScenario | None = None
+    case_facts: dict[str, str] | None = None
     answer: str | None = None
     citations: list[Citation] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    research_result: dict | None = None  # chỉ API /research điền (kết quả 6 phần của guardrails)
+
+    _facts = field_validator("case_facts")(lambda cls, v: check_case_facts(v))
 
     @field_validator("question")
     @classmethod
@@ -141,9 +158,12 @@ class HistoryOut(BaseModel):
     tax_period: str | None
     research_as_of: str | None
     material_facts: str | None
+    clarification_scenario: str | None = None
+    case_facts: dict[str, str] | None = None
     answer: str | None
     citations: list[dict]
     warnings: list[str]
+    research_result: dict | None = None
     review_status: str
     answer_version: int
     created_at: datetime

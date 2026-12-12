@@ -1,0 +1,76 @@
+{
+  "jira_issue": "SCRUM-39",
+  "document": "ND70_2025",
+  "source_pdf": "data_pipeline/local_data/ND70_2025.pdf",
+  "source_pdf_sha256": "98abd34e952d976fbe6fcc99af12dc84df768bf54c131aa902c67f899c931c3a",
+  "pdf_page": 56,
+  "printed_page": 11,
+  "source_image": "data_pipeline/evidence/scrum39_handoff_v1.1/review_low_confidence/ND70_2025/p56.png",
+  "source_image_sha256": "bf597df8c86be1eaec6c91b2fb027b25fb878a1e826489d757fe12cb7dff5084",
+  "validated_on": "2026-12-06",
+  "human_confirmer": "Nguyen Gia Quy",
+  "attribution_basis": "User confirmation on 2026-12-06",
+  "form_code": "Mẫu 01/BK-ĐCTT",
+  "title": "Bảng kê các hóa đơn điện tử đã lập sai",
+  "result": "pass",
+  "validation_method": "Visual inspection of the page image, cross-checked against alternate OCR layout outputs and the existing accepted low-confidence review.",
+  "structure": {
+    "header_rows": 3,
+    "row_number_column": "STT",
+    "groups": [
+      {
+        "name": "Thông tin trước điều chỉnh/thay thế",
+        "column_count": 12,
+        "columns": [
+          "Ký hiệu mẫu số hóa đơn",
+          "Ký hiệu hóa đơn",
+          "Số hóa đơn",
+          "Tên hàng hóa dịch vụ",
+          "Số lượng",
+          "Đơn giá",
+          "Thành tiền",
+          "Thuế suất",
+          "Thuế GTGT",
+          "Tổng tiền",
+          "Khác",
+          "Ghi chú"
+        ]
+      },
+      {
+        "name": "Thông tin sau điều chỉnh/thay thế",
+        "column_count": 11,
+        "columns": [
+          "Ký hiệu mẫu số hóa đơn",
+          "Ký hiệu hóa đơn",
+          "Số hóa đơn",
+          "Tên hàng hóa dịch vụ",
+          "Số lượng",
+          "Đơn giá",
+          "Thành tiền",
+          "Thuế suất",
+          "Thuế GTGT",
+          "Tổng tiền",
+          "Khác"
+        ]
+      },
+      {
+        "name": "Chênh lệch",
+        "column_count": 4,
+        "columns": [
+          "Tổng tiền trước thuế",
+          "Thuế GTGT",
+          "Tổng tiền thanh toán",
+          "Khác"
+        ]
+      }
+    ],
+    "total_columns_including_stt": 28,
+    "visible_example_rows": 3
+  },
+  "cell_values_transcribed": false,
+  "notes": [
+    "The 28-column grouped table layout and three visible example rows are confirmed against the source image.",
+    "The OCR text is sparse for this image-heavy form; this validation confirms structure only and does not certify cell-by-cell transcription of the example values.",
+    "The form is an appendix template rather than a legal article; it remains preserved in the 571-page OCR handoff and is not emitted as a legal-article chunk."
+  ]
+}
