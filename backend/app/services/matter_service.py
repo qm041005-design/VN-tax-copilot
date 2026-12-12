@@ -10,12 +10,14 @@ Nhờ vậy người của tổ chức A không bao giờ thấy dữ liệu c�
 """
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.security import CurrentUser
-from app.models import AuditLog, Matter, MatterStatus, ResearchHistory
-from app.schemas.matter import HistoryCreate, MatterCreate, MatterUpdate
+from app.models import AuditLog, Matter, MatterStatus, ResearchHistory, ReviewStatus
+from app.schemas.matter import HistoryCreate, MatterCreate, MatterUpdate, ReviewCreate
+from app.models.base_mixins import utcnow
+from ai_engine.guardrails import redact_text
 
 # Giá trị đặc biệt của tham số `status` ở danh sách: không lọc theo trạng thái (gồm cả đã archive)
 STATUS_ALL = "all"
@@ -111,7 +113,7 @@ def archive_matter(db: Session, user: CurrentUser, matter: Matter) -> Matter:
     return matter
 
 
-def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCreate) -> ResearchHistory:
+def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCreate, *, guardrail_audit: dict | None = None) -> ResearchHistory:
     """
     Lưu 1 lượt tra cứu (câu hỏi + trả lời + trích dẫn) vào hồ sơ.
     Nếu client không gửi tax_period thì lấy kỳ thuế mặc định của hồ sơ.
@@ -126,13 +128,18 @@ def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCre
         tax_period=data.tax_period or matter.tax_period,
         research_as_of=data.research_as_of,
         material_facts=data.material_facts,
+        clarification_scenario=data.clarification_scenario,
+        case_facts=data.case_facts or None,
         answer=data.answer,
         citations=[c.model_dump() for c in data.citations],  # object Citation -> dict để lưu JSON
         warnings=data.warnings,
+        research_result=data.research_result,
     )
     db.add(item)
     db.flush()
     _audit(db, user, "history.create", "research_history", item.id, {"matter_id": str(matter.id)})
+    if guardrail_audit is not None:
+        _audit(db, user, "research.guardrail", "research_history", item.id, guardrail_audit)
     db.commit()
     db.refresh(item)
     return item
@@ -146,3 +153,37 @@ def list_history(db: Session, user: CurrentUser, matter: Matter, limit: int, off
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     items = db.scalars(stmt.order_by(ResearchHistory.created_at.desc()).limit(limit).offset(offset)).all()
     return list(items), total
+
+
+def get_history(db: Session, user: CurrentUser, matter: Matter, history_id: uuid.UUID) -> ResearchHistory | None:
+    """1 lượt tra cứu của hồ sơ, CÓ lọc tenant. Không thuộc hồ sơ / khác tenant -> None (endpoint trả 404)."""
+    return db.scalar(select(ResearchHistory).where(
+        ResearchHistory.id == history_id, ResearchHistory.matter_id == matter.id,
+        ResearchHistory.tenant_id == user.tenant_id))
+
+
+def log_export(db: Session, user: CurrentUser, item: ResearchHistory) -> None:
+    """Ghi audit việc xuất báo cáo Word (RFP: log cả hành động xuất tài liệu)."""
+    _audit(db, user, "history.export_docx", "research_history", item.id, {"matter_id": str(item.matter_id)})
+    db.commit()
+
+
+def review_history(db: Session, user: CurrentUser, item: ResearchHistory, data: ReviewCreate) -> ResearchHistory:
+    """Chuyên gia phê duyệt / từ chối 1 bản nháp (RFP RES 08). Chỉ một lần; sai điều kiện -> ValueError (409).
+    shortcut: chưa có vai trò reviewer (SEC 01) nên ai trong tổ chức cũng duyệt được, kể cả người tra cứu."""
+    if (item.research_result or {}).get("status") != "draft":
+        raise ValueError("Chỉ thẩm định được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời không có gì để duyệt)")
+    note = redact_text(data.note).text if data.note else None
+    # UPDATE có điều kiện: hai người bấm cùng lúc thì chỉ một người thành công
+    done = db.execute(update(ResearchHistory).where(
+        ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
+        ResearchHistory.review_status.in_([ReviewStatus.DRAFT.value, ReviewStatus.UNDER_REVIEW.value]),
+    ).values(review_status=data.decision, reviewed_by=user.user_id, reviewed_at=utcnow(), review_note=note)).rowcount
+    if not done:
+        db.rollback()
+        raise ValueError("Lượt tra cứu đã được thẩm định trước đó")
+    _audit(db, user, "history.review", "research_history", item.id,
+           {"matter_id": str(item.matter_id), "decision": data.decision})
+    db.commit()
+    db.refresh(item)
+    return item

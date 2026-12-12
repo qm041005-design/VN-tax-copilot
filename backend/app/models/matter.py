@@ -35,7 +35,7 @@ class ReviewStatus(str, enum.Enum):
     """
     Vòng đời thẩm định của một câu trả lời (Figure 3 trong RFP):
         draft -> under_review -> approved | rejected   (và superseded khi có bản mới thay thế)
-    Sprint này chỉ dùng 'draft'; các trạng thái còn lại để dành cho màn hình duyệt bài sau.
+    API thẩm định (POST .../review) chuyển draft -> approved | rejected; under_review/superseded để dành sau.
     """
     DRAFT = "draft"
     UNDER_REVIEW = "under_review"
@@ -102,14 +102,23 @@ class ResearchHistory(Base):
     research_as_of: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     material_facts: Mapped[str | None] = mapped_column(Text, nullable=True)  # tình tiết quan trọng
+    # Dữ kiện bổ sung có cấu trúc (hỏi làm rõ): frontend đọc lại để gửi tiếp, không phải tách từ material_facts
+    clarification_scenario: Mapped[str | None] = mapped_column(String(32), nullable=True)  # goods_rate | residency
+    case_facts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     answer: Mapped[str | None] = mapped_column(Text, nullable=True)          # câu trả lời của Copilot
 
     # Danh sách trích dẫn, mỗi phần tử dạng:
     #   {"source_id": "...", "legal_identifier": "48/2024/QH15", "dieu": "9", "khoan": "1", "diem": "a", "url": "..."}
     citations: Mapped[list] = mapped_column(JSON, default=list)
     warnings: Mapped[list] = mapped_column(JSON, default=list)  # cảnh báo (vd "công văn chỉ áp dụng cá biệt")
+    # Kết quả 6 phần của guardrails (status, sections, clarification_questions, warnings) – dùng khi mở lại hồ sơ
+    # và để xuất Word. NULL với lượt tra cứu lưu trước khi có tính năng này.
+    research_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     review_status: Mapped[str] = mapped_column(String(16), default=ReviewStatus.DRAFT.value)
+    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)   # user_id chuyên gia thẩm định
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)         # nhận xét / lý do từ chối
     answer_version: Mapped[int] = mapped_column(default=1)  # tăng khi có bản sửa (dành cho sprint sau)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
