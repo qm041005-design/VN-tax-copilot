@@ -49,7 +49,10 @@ def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None 
     lookup = {str(c.id): c for c in chunks}
     passages = [
         {"passage_id": str(c.id), "text": c.content, "article_title": c.article_title,
-         "legal_identifier": c.document.doc_code}
+         "legal_identifier": c.document.doc_code, "article_number": c.article_number,
+         "clause_number": clause_label(c.clause_number), "point_letter": c.point_letter,
+         "hierarchy_level": c.hierarchy_level or c.document.hierarchy_level,
+         "doc_type": c.document.doc_type}
         for c in chunks
     ]
     hits = BM25Retriever(passages).search(q, limit)

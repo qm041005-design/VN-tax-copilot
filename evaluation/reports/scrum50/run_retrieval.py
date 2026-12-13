@@ -60,6 +60,8 @@ ACCEPTANCE_CASES = [
         "case_type": "acceptance",
         "question": "Doanh nghiệp giả lập mua nguyên liệu tháng 8/2025 cần kiểm tra những điều kiện nào để được khấu trừ thuế GTGT đầu vào?",
         "query_source": "Verbatim Q02 from SCRUM-51-TEST-PLAN.md at commit 1a6e5b33c522ba4a3586f48eda52e1f788c42783.",
+        "query_context": "Doanh nghiệp áp dụng phương pháp khấu trừ. Nguyên liệu mua trong nước phục vụ sản xuất, kinh doanh hàng hóa chịu thuế GTGT. Chưa xác nhận tình trạng hóa đơn, giá trị giao dịch và chứng từ thanh toán.",
+        "query_context_source": "Q02 factual scenario from SCRUM-51-TEST-PLAN.md; legal references and expected stable IDs are excluded from the query context.",
         "category": "VAT",
         "tax_period": "2025-08",
         "as_of": None,
@@ -197,6 +199,8 @@ def flatten_snapshot(snapshot):
                 "effective_date": chunk.get("effective_date") or document.get("effective_date"),
                 "expiry_date": chunk.get("expiry_date"),
                 "document_expiry_date": document.get("expiry_date"),
+                "hierarchy_level": document.get("hierarchy_level", 999),
+                "doc_type": document.get("doc_type"),
                 "doc_code": document["doc_code"],
             }
             passages.append(passage)
@@ -313,6 +317,8 @@ def map_pilot_evidence(case, old_to_new, old_rows_by_id, source_id_to_doc, snaps
 def run_case(case, passages, registry_ids, repeats):
     category = case.get("category") or case.get("tax_type")
     tax_type = TAX_TYPE_MAP.get(category, category)
+    query_context = case.get("query_context", "")
+    search_query = " ".join(part for part in (case["question"], query_context) if part)
     samples = []
     final_candidates = []
     final_retriever = None
@@ -323,7 +329,7 @@ def run_case(case, passages, registry_ids, repeats):
         filtered = perf_counter_ns()
         retriever = BM25Retriever(candidates)
         built = perf_counter_ns()
-        hits = retriever.search(case["question"], limit=10)
+        hits = retriever.search(search_query, limit=10)
         finished = perf_counter_ns()
         samples.append({
             "candidate_filter_ms": (filtered - started) / 1e6,
@@ -335,7 +341,7 @@ def run_case(case, passages, registry_ids, repeats):
 
     candidate_ids = {p["passage_id"] for p in final_candidates}
     top_ids = [hit["passage_id"] for hit in final_hits]
-    all_hits = final_retriever.search(case["question"], limit=len(final_candidates))
+    all_hits = final_retriever.search(search_query, limit=len(final_candidates))
     ranking = {hit["passage_id"]: rank for rank, hit in enumerate(all_hits, start=1)}
     diagnostics = []
     for evidence in case.get("required_evidence", []):
@@ -388,6 +394,9 @@ def run_case(case, passages, registry_ids, repeats):
         "case_id": case["case_id"],
         "case_type": case["case_type"],
         "question": case["question"],
+        "query_context": query_context or None,
+        "query_context_source": case.get("query_context_source"),
+        "search_query": search_query,
         "query_source": case.get("query_source"),
         "category": category,
         "tax_filter_applied": tax_type,
@@ -458,6 +467,7 @@ def build_markdown(report):
     )
     lines.append("")
     lines.append("Ba câu nghiệm thu được dùng nguyên văn từ kế hoạch SCRUM-51; 8 stable ID cần có cũng được đối chiếu với tài liệu đó và snapshot. Các kịch bản AT-05 kiểm tra bộ lọc ngày.")
+    lines.append("Q02 được truy hồi kèm dữ kiện tình huống đã cung cấp (phương pháp khấu trừ, nguyên liệu trong nước dùng cho hoạt động chịu thuế, chưa xác nhận hóa đơn và thanh toán); các căn cứ pháp lý kỳ vọng không được đưa vào câu truy vấn.")
     lines.append("")
     lines.append("Tình huống khấu trừ VAT còn thiếu dữ kiện về hóa đơn, thanh toán, mục đích sử dụng và nguồn hướng dẫn mới. Kết quả truy hồi không đủ để kết luận doanh nghiệp giả lập được khấu trừ; báo cáo chỉ đo khả năng tìm nguồn.")
     lines.append("")
@@ -579,46 +589,38 @@ def main():
         {
             "case_id": "SCRUM50-AT05-BEFORE-2026-07",
             "case_type": "filter_check",
-            "question": "Quy định giảm trừ gia cảnh nào áp dụng cho kỳ tính thuế năm 2025?",
-            "query_source": "AT-05 scenario paraphrased from test_cases_10_mapping_v2.0-scrum49.md.",
+            "question": "Kiểm tra bộ lọc hiệu lực TNCN cho kỳ thuế 2025.",
+            "query_source": "SCRUM-51 AT-05A technical filter scenario; content ranking is not scored.",
             "category": "TNCN",
             "tax_period": "2025",
             "as_of": None,
-            "required_evidence": [{
-                "evidence_id": "AT05-2025-111",
-                "description": "Nguồn hiệu lực trong năm 2025",
-                "doc_code": "111/2013/TT-BTC",
-                "acceptable_stable_ids": ["111/2013/TT-BTC::D9::K2::Pa"],
-                "mapping_mode": "AT05_snapshot_stable_id",
-            }],
+            "required_evidence": [],
+            "expected_included_ids": ["111/2013/TT-BTC::D9::K2::Pa"],
             "expected_excluded_ids": ["109/2025/QH15::D10::K1::Pa"],
         },
         {
             "case_id": "SCRUM50-AT05-ON-2026-07-01",
             "case_type": "filter_check",
-            "question": "Quy định giảm trừ gia cảnh nào áp dụng cho kỳ tính thuế năm 2026?",
-            "query_source": "AT-05 scenario paraphrased from test_cases_10_mapping_v2.0-scrum49.md.",
+            "question": "Kiểm tra bộ lọc hiệu lực TNCN tại ngày 2026-07-01.",
+            "query_source": "SCRUM-51 AT-05A technical filter scenario; content ranking is not scored.",
             "category": "TNCN",
             "tax_period": None,
             "as_of": "2026-07-01",
-            "required_evidence": [{
-                "evidence_id": "AT05-2026-109",
-                "description": "Luật mới có hiệu lực từ 2026-07-01",
-                "doc_code": "109/2025/QH15",
-                "acceptable_stable_ids": ["109/2025/QH15::D10::K1::Pa"],
-                "mapping_mode": "AT05_snapshot_stable_id",
-            }],
+            "required_evidence": [],
+            "expected_included_ids": ["109/2025/QH15::D10::K1::Pa"],
         },
     ]
 
     all_cases = acceptance_cases + filter_cases + pilot_cases
     for case in all_cases:
-        missing = [
+        referenced_ids = [
             stable_id
             for evidence in case.get("required_evidence", [])
             for stable_id in evidence.get("acceptable_stable_ids", [])
-            if stable_id not in stable_ids
         ]
+        referenced_ids.extend(case.get("expected_included_ids", []))
+        referenced_ids.extend(case.get("expected_excluded_ids", []))
+        missing = [stable_id for stable_id in referenced_ids if stable_id not in stable_ids]
         if missing:
             raise ValueError(f"{case['case_id']} has evidence IDs missing from snapshot: {missing}")
     if len(pilot_cases) != 24:
@@ -681,14 +683,13 @@ def main():
             case.get("as_of"),
         )}
         assertions = []
-        for item in case.get("required_evidence", []):
-            for stable_id in item["acceptable_stable_ids"]:
-                assertions.append({
-                    "stable_id": stable_id,
-                    "expectation": "included_in_candidates",
-                    "actual": stable_id in candidate_ids,
-                    "pass": stable_id in candidate_ids,
-                })
+        for stable_id in case.get("expected_included_ids", []):
+            assertions.append({
+                "stable_id": stable_id,
+                "expectation": "included_in_candidates",
+                "actual": stable_id in candidate_ids,
+                "pass": stable_id in candidate_ids,
+            })
         for stable_id in case.get("expected_excluded_ids", []):
             assertions.append({
                 "stable_id": stable_id,
@@ -743,9 +744,9 @@ def main():
         "runner_sha256": sha256(runner_bytes),
         "python_version": platform.python_version(),
         "rank_bm25_version": __import__("importlib.metadata", fromlist=["version"]).version("rank-bm25"),
-        "ranking_mode": "legal_references",
+        "ranking_mode": "legal_references_with_broad_provision_coverage",
         "repeats_per_case": args.repeats,
-        "timing_scope": "In-memory category/date candidate filtering + BM25 index build + top-10 ranking; snapshot read time reported separately; DB/network/API/HTTP excluded.",
+        "timing_scope": "In-memory category/date candidate filtering + BM25 index build + top-10 ranking (including broad-query provision coverage where applicable); snapshot read time reported separately; DB/network/API/HTTP excluded.",
         "dataset_version": snapshot["summary"]["snapshot_version"],
         "data_commit": DATA_COMMIT,
         "snapshot_path": str(args.snapshot),
@@ -774,9 +775,9 @@ def main():
         "snapshot_load_ms": round(snapshot_load_ms, 3),
         "taxonomy_mapping": TAX_TYPE_MAP,
         "status_note": "This run uses the exact supplied snapshot file. It does not verify or query Luan's shared database.",
-        "query_wording_note": "Acceptance Q01-Q03 use verbatim wording from the SCRUM-51 test plan at the recorded immutable commit. AT-05 entries are date-filter scenarios constructed from the mapping.",
+        "query_wording_note": "Acceptance Q01-Q03 use verbatim wording from the SCRUM-51 test plan at the recorded immutable commit. Q02 retrieval also includes the scenario's stated facts but excludes expected legal references/IDs. AT-05 is a date-filter-only check; evidence inclusion is scored as candidate filtering, not top-10 content ranking.",
         "known_acceptance_gaps": [
-            "Acceptance question 2 lacks case facts needed for a conclusion: lawful invoice/import proof, non-cash payment, taxable-use allocation, and whether documents arose from prohibited conduct.",
+            "Q02 uses the case facts in the test plan; it still lacks verified invoice/import proof, payment records, taxable-use allocation, and information on prohibited conduct needed for a legal conclusion.",
             "Snapshot mapping notes say the implementing decree/circular for Law 48/2024 effective in 2025 is missing; those special payment exceptions cannot be verified from retrieval alone.",
             "Acceptance evidence IDs were taken from the SCRUM-51 plan and checked against the snapshot; the 10-case mapping was also checked. No direct messaging channel for Dan is available in this workspace.",
         ],
@@ -819,6 +820,7 @@ def main():
     for case in results:
         case_rows.append({
             "case_id": case["case_id"], "case_type": case["case_type"], "question": case["question"],
+            "query_context": case.get("query_context") or "", "search_query": case["search_query"],
             "category": case["category"], "tax_filter_applied": case["tax_filter_applied"],
             "tax_period": case["tax_period"], "as_of": case["as_of"],
             "candidate_count": case["candidate_count"], "matched_evidence_count": case["matched_evidence_count"],
