@@ -542,7 +542,7 @@ def main():
     mapping_text = args.mapping.read_text(encoding="utf-8-sig")
     mapping_ids = set(re.findall(r"`([^`]+::D\d+::K\d+::P[^`]+)`", mapping_text))
     acceptance_plan_bytes = (ROOT / ACCEPTANCE_PLAN_PATH).read_bytes()
-    if sha256(acceptance_plan_bytes) != ACCEPTANCE_PLAN_SHA256:
+    if normalized_sha256(acceptance_plan_bytes) != ACCEPTANCE_PLAN_SHA256:
         raise ValueError("SCRUM-51 acceptance plan does not match its recorded commit/hash")
     acceptance_plan_text = acceptance_plan_bytes.decode("utf-8")
     acceptance_plan_ids = {
