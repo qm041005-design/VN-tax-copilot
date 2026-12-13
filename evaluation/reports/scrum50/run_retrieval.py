@@ -23,16 +23,17 @@ from ai_engine.retrieval.bm25 import BM25Retriever
 
 
 REPORT_DIR = Path(__file__).resolve().parent
+INPUT_DIR = REPORT_DIR / "inputs"
 DEFAULT_SNAPSHOT = Path(r"C:\Users\hiend\Downloads\snapshot_v2.0-scrum49.json")
 DEFAULT_ISSUES = Path(r"C:\Users\hiend\Downloads\issues_v2.0-scrum49.json")
-DEFAULT_BENCHMARK = ROOT / "evaluation/datasets/legal_pilot/benchmark.json"
-DEFAULT_PASSAGES = ROOT / "evaluation/datasets/legal_pilot/passages.csv"
-DEFAULT_SOURCES = ROOT / "evaluation/datasets/legal_pilot/sources.json"
-DEFAULT_ACCEPTANCE = ROOT / "data_pipeline/local_data/snapshots/acceptance_3_questions_v2.0-scrum49.md"
-DEFAULT_MAPPING = ROOT / "data_pipeline/local_data/snapshots/test_cases_10_mapping_v2.0-scrum49.md"
+DEFAULT_BENCHMARK = INPUT_DIR / "benchmark.json"
+DEFAULT_PASSAGES = INPUT_DIR / "passages.csv"
+DEFAULT_SOURCES = INPUT_DIR / "sources.json"
+DEFAULT_ACCEPTANCE = INPUT_DIR / "acceptance_3_questions_v2.0-scrum49.md"
+DEFAULT_MAPPING = INPUT_DIR / "test_cases_10_mapping_v2.0-scrum49.md"
 DATA_COMMIT = "884b5940988dccff0ce168a933e0aef6fa5ab583"
 ACCEPTANCE_PLAN_COMMIT = "1a6e5b33c522ba4a3586f48eda52e1f788c42783"
-ACCEPTANCE_PLAN_PATH = "docs/integration/SCRUM-51-TEST-PLAN.md"
+ACCEPTANCE_PLAN_PATH = "evaluation/reports/scrum50/inputs/SCRUM-51-TEST-PLAN.md"
 ACCEPTANCE_PLAN_SHA256 = "6db38c440d1f1b00a5078dfc4e8ff99e7eee7fb02646469f84f967f06b70e60c"
 TIMEZONE = ZoneInfo("Asia/Bangkok")
 TAX_TYPE_MAP = {"VAT": "VAT", "CIT": "TNDN", "PIT": "TNCN", "TNDN": "TNDN", "TNCN": "TNCN"}
@@ -540,9 +541,7 @@ def main():
     legacy_acceptance_ids = set(re.findall(r"`([^`]+::D\d+::K\d+::P[^`]+)`", acceptance_text))
     mapping_text = args.mapping.read_text(encoding="utf-8-sig")
     mapping_ids = set(re.findall(r"`([^`]+::D\d+::K\d+::P[^`]+)`", mapping_text))
-    acceptance_plan_bytes = subprocess.check_output(
-        ["git", "show", f"{ACCEPTANCE_PLAN_COMMIT}:{ACCEPTANCE_PLAN_PATH}"], cwd=ROOT
-    )
+    acceptance_plan_bytes = (ROOT / ACCEPTANCE_PLAN_PATH).read_bytes()
     if sha256(acceptance_plan_bytes) != ACCEPTANCE_PLAN_SHA256:
         raise ValueError("SCRUM-51 acceptance plan does not match its recorded commit/hash")
     acceptance_plan_text = acceptance_plan_bytes.decode("utf-8")
