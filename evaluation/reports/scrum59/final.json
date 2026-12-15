@@ -1,10 +1,10 @@
 {
   "run_label": "scrum59-postgres-v2.0-supplement-1",
-  "started_at": "2026-12-15T05:41:39+00:00",
-  "finished_at": "2026-12-15T05:42:46+00:00",
-  "started_at_bangkok": "2026-12-15T12:41:39+07:00",
-  "finished_at_bangkok": "2026-12-15T12:42:46+07:00",
-  "revision": "3dc7212",
+  "started_at": "2026-12-15T10:12:06+00:00",
+  "finished_at": "2026-12-15T10:13:12+00:00",
+  "started_at_bangkok": "2026-12-15T17:12:06+07:00",
+  "finished_at_bangkok": "2026-12-15T17:13:12+07:00",
+  "revision": "2f13efe",
   "snapshot_version": "v2.0-scrum49+supplement-scrum59-v1",
   "snapshot_chunks_expected": 1676,
   "postgres_documents": 12,
@@ -18,7 +18,7 @@
       "search_query": "181/2025/NĐ-CP Điều 26 chứng từ thanh toán không dùng tiền mặt ngưỡng 5 triệu đồng, thuế GTGT tháng 8/2025",
       "expected_doc_code": "181/2025/NĐ-CP",
       "expected_article": "26",
-      "retrieval_latency_ms": 456.750929,
+      "retrieval_latency_ms": 866.930237,
       "expected_found": true,
       "best_rank": 1,
       "top_stable_ids": [
@@ -39,7 +39,7 @@
       "search_query": "69/2025/TT-BTC hồ sơ khai thuế giá trị gia tăng và chứng từ xuất khẩu hàng hóa dịch vụ",
       "expected_doc_code": "69/2025/TT-BTC",
       "expected_article": null,
-      "retrieval_latency_ms": 59.044971,
+      "retrieval_latency_ms": 95.599277,
       "expected_found": true,
       "best_rank": 1,
       "top_stable_ids": [
@@ -83,8 +83,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 56.811954,
-          "latency_ms_p95": 94.007226,
+          "latency_ms_median": 113.554539,
+          "latency_ms_p95": 150.368077,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -117,8 +117,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 56.47385,
-          "latency_ms_p95": 57.108524,
+          "latency_ms_median": 64.53238,
+          "latency_ms_p95": 71.785185,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -156,8 +156,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 54.991872,
-          "latency_ms_p95": 91.570289,
+          "latency_ms_median": 79.648994,
+          "latency_ms_p95": 100.745083,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -204,8 +204,8 @@
           "required_evidence_groups": 5,
           "matched_evidence_groups": 5,
           "recall": 1.0,
-          "latency_ms_median": 73.883217,
-          "latency_ms_p95": 74.947554,
+          "latency_ms_median": 96.560571,
+          "latency_ms_p95": 190.787434,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 5
@@ -270,8 +270,8 @@
           "required_evidence_groups": 5,
           "matched_evidence_groups": 4,
           "recall": 0.8,
-          "latency_ms_median": 73.929745,
-          "latency_ms_p95": 110.977555,
+          "latency_ms_median": 78.311186,
+          "latency_ms_p95": 153.095717,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 4,
@@ -342,8 +342,8 @@
           "required_evidence_groups": 5,
           "matched_evidence_groups": 5,
           "recall": 1.0,
-          "latency_ms_median": 74.063568,
-          "latency_ms_p95": 102.38501,
+          "latency_ms_median": 114.455145,
+          "latency_ms_p95": 129.948263,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 5
@@ -417,8 +417,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 21.029151,
-          "latency_ms_p95": 21.516616,
+          "latency_ms_median": 21.916829,
+          "latency_ms_p95": 22.304543,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -459,8 +459,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.619911,
-          "latency_ms_p95": 23.795607,
+          "latency_ms_median": 24.418167,
+          "latency_ms_p95": 27.31618,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -506,8 +506,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.933439,
-          "latency_ms_p95": 21.05831,
+          "latency_ms_median": 21.393804,
+          "latency_ms_p95": 22.426715,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -557,8 +557,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 14.375262,
-          "latency_ms_p95": 14.439124,
+          "latency_ms_median": 14.352329,
+          "latency_ms_p95": 14.747025,
           "candidate_count": 210,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -580,8 +580,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 14.085754,
-          "latency_ms_p95": 14.742525,
+          "latency_ms_median": 14.807029,
+          "latency_ms_p95": 15.25836,
           "candidate_count": 210,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -608,8 +608,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 14.953213,
-          "latency_ms_p95": 15.373353,
+          "latency_ms_median": 14.882739,
+          "latency_ms_p95": 15.31717,
           "candidate_count": 210,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -640,8 +640,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 18.161691,
-          "latency_ms_p95": 18.842135,
+          "latency_ms_median": 24.352713,
+          "latency_ms_p95": 27.120696,
           "candidate_count": 366,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -663,8 +663,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 18.160523,
-          "latency_ms_p95": 18.261921,
+          "latency_ms_median": 24.485955,
+          "latency_ms_p95": 27.631923,
           "candidate_count": 366,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -691,8 +691,8 @@
           "required_evidence_groups": 0,
           "matched_evidence_groups": 0,
           "recall": null,
-          "latency_ms_median": 18.328705,
-          "latency_ms_p95": 18.521084,
+          "latency_ms_median": 19.10823,
+          "latency_ms_p95": 19.218431,
           "candidate_count": 366,
           "failure_counts": {},
           "evidence_diagnostics": [],
@@ -723,8 +723,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 58.389623,
-          "latency_ms_p95": 61.866805,
+          "latency_ms_median": 53.11573,
+          "latency_ms_p95": 57.358576,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -907,8 +907,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 53.210664,
-          "latency_ms_p95": 54.921286,
+          "latency_ms_median": 49.8602,
+          "latency_ms_p95": 49.894815,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1096,8 +1096,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 49.204354,
-          "latency_ms_p95": 97.449094,
+          "latency_ms_median": 66.696439,
+          "latency_ms_p95": 95.44739,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1289,8 +1289,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 53.786892,
-          "latency_ms_p95": 54.302983,
+          "latency_ms_median": 58.080236,
+          "latency_ms_p95": 63.34953,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1323,8 +1323,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 68.792489,
-          "latency_ms_p95": 72.51789,
+          "latency_ms_median": 58.513647,
+          "latency_ms_p95": 142.183047,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1362,8 +1362,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 53.827462,
-          "latency_ms_p95": 93.339642,
+          "latency_ms_median": 60.868167,
+          "latency_ms_p95": 121.640001,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1405,8 +1405,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 57.489528,
-          "latency_ms_p95": 61.617231,
+          "latency_ms_median": 60.51256,
+          "latency_ms_p95": 77.241191,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1439,8 +1439,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 87.517556,
-          "latency_ms_p95": 110.43407,
+          "latency_ms_median": 100.629846,
+          "latency_ms_p95": 128.874511,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1478,8 +1478,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 58.425667,
-          "latency_ms_p95": 59.264902,
+          "latency_ms_median": 164.409193,
+          "latency_ms_p95": 200.85983,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1526,8 +1526,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 54.533895,
-          "latency_ms_p95": 94.619939,
+          "latency_ms_median": 112.859138,
+          "latency_ms_p95": 163.156358,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1568,8 +1568,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 54.278389,
-          "latency_ms_p95": 63.967483,
+          "latency_ms_median": 56.819688,
+          "latency_ms_p95": 76.84599,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1615,8 +1615,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 53.210411,
-          "latency_ms_p95": 93.817737,
+          "latency_ms_median": 89.358587,
+          "latency_ms_p95": 134.691966,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1666,8 +1666,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 53.207292,
-          "latency_ms_p95": 58.024847,
+          "latency_ms_median": 114.777448,
+          "latency_ms_p95": 123.404853,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1700,8 +1700,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 64.37436,
-          "latency_ms_p95": 119.598269,
+          "latency_ms_median": 55.881652,
+          "latency_ms_p95": 101.528793,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1739,8 +1739,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 52.423496,
-          "latency_ms_p95": 53.028718,
+          "latency_ms_median": 74.876779,
+          "latency_ms_p95": 95.105771,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1782,8 +1782,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 67.602037,
-          "latency_ms_p95": 90.492008,
+          "latency_ms_median": 122.713472,
+          "latency_ms_p95": 249.85373,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1824,8 +1824,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 49.967827,
-          "latency_ms_p95": 51.086327,
+          "latency_ms_median": 61.510081,
+          "latency_ms_p95": 61.635602,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1871,8 +1871,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 50.704152,
-          "latency_ms_p95": 50.707073,
+          "latency_ms_median": 70.693528,
+          "latency_ms_p95": 71.938976,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 2
@@ -1922,8 +1922,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 81.646732,
-          "latency_ms_p95": 88.310809,
+          "latency_ms_median": 97.432989,
+          "latency_ms_p95": 115.97759,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1956,8 +1956,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 52.935333,
-          "latency_ms_p95": 59.986705,
+          "latency_ms_median": 79.488969,
+          "latency_ms_p95": 150.740856,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -1995,8 +1995,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 53.213822,
-          "latency_ms_p95": 53.571566,
+          "latency_ms_median": 61.37256,
+          "latency_ms_p95": 70.875882,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -2038,8 +2038,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 57.945112,
-          "latency_ms_p95": 61.355514,
+          "latency_ms_median": 58.401359,
+          "latency_ms_p95": 66.466097,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -2072,8 +2072,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 50.24154,
-          "latency_ms_p95": 89.722758,
+          "latency_ms_median": 79.641658,
+          "latency_ms_p95": 104.27402,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -2111,8 +2111,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 50.240034,
-          "latency_ms_p95": 50.59118,
+          "latency_ms_median": 54.05686,
+          "latency_ms_p95": 83.501265,
           "candidate_count": 1257,
           "failure_counts": {
             "retrieved": 1
@@ -2154,8 +2154,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.352645,
-          "latency_ms_p95": 22.371873,
+          "latency_ms_median": 23.014919,
+          "latency_ms_p95": 26.895999,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2188,8 +2188,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.552476,
-          "latency_ms_p95": 20.935512,
+          "latency_ms_median": 21.974226,
+          "latency_ms_p95": 23.128008,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2227,8 +2227,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.085216,
-          "latency_ms_p95": 20.294748,
+          "latency_ms_median": 20.88067,
+          "latency_ms_p95": 23.102935,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2270,8 +2270,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.866595,
-          "latency_ms_p95": 21.189622,
+          "latency_ms_median": 22.363344,
+          "latency_ms_p95": 30.346012,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2312,8 +2312,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 21.346253,
-          "latency_ms_p95": 21.561092,
+          "latency_ms_median": 21.751679,
+          "latency_ms_p95": 22.236186,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2359,8 +2359,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 31.141336,
-          "latency_ms_p95": 34.188161,
+          "latency_ms_median": 22.196315,
+          "latency_ms_p95": 22.250378,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2410,8 +2410,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.60438,
-          "latency_ms_p95": 29.972272,
+          "latency_ms_median": 22.054768,
+          "latency_ms_p95": 23.476548,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2444,8 +2444,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.026143,
-          "latency_ms_p95": 21.323207,
+          "latency_ms_median": 22.38605,
+          "latency_ms_p95": 24.412006,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2483,8 +2483,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.840421,
-          "latency_ms_p95": 22.441381,
+          "latency_ms_median": 21.873368,
+          "latency_ms_p95": 22.206649,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2526,8 +2526,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 26.046228,
-          "latency_ms_p95": 63.844441,
+          "latency_ms_median": 24.795679,
+          "latency_ms_p95": 105.417538,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2560,8 +2560,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.98624,
-          "latency_ms_p95": 21.197025,
+          "latency_ms_median": 25.872248,
+          "latency_ms_p95": 46.459485,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2599,8 +2599,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.404094,
-          "latency_ms_p95": 29.143305,
+          "latency_ms_median": 25.712528,
+          "latency_ms_p95": 27.596624,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2642,8 +2642,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.679835,
-          "latency_ms_p95": 21.775855,
+          "latency_ms_median": 21.335516,
+          "latency_ms_p95": 21.827534,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2676,8 +2676,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.083277,
-          "latency_ms_p95": 23.24164,
+          "latency_ms_median": 21.464647,
+          "latency_ms_p95": 29.214092,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2715,8 +2715,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.399462,
-          "latency_ms_p95": 21.90885,
+          "latency_ms_median": 23.276154,
+          "latency_ms_p95": 34.219375,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2763,8 +2763,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.141413,
-          "latency_ms_p95": 21.122262,
+          "latency_ms_median": 32.034144,
+          "latency_ms_p95": 36.513328,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2805,8 +2805,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.096983,
-          "latency_ms_p95": 20.408025,
+          "latency_ms_median": 58.068549,
+          "latency_ms_p95": 65.073403,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2852,8 +2852,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 20.130021,
-          "latency_ms_p95": 21.441072,
+          "latency_ms_median": 45.534998,
+          "latency_ms_p95": 49.004081,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 2
@@ -2903,8 +2903,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 22.33991,
-          "latency_ms_p95": 23.512958,
+          "latency_ms_median": 55.097905,
+          "latency_ms_p95": 70.843583,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2937,8 +2937,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.048424,
-          "latency_ms_p95": 21.115536,
+          "latency_ms_median": 42.503631,
+          "latency_ms_p95": 55.474297,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -2976,8 +2976,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.025115,
-          "latency_ms_p95": 21.41069,
+          "latency_ms_median": 37.040286,
+          "latency_ms_p95": 42.614549,
           "candidate_count": 373,
           "failure_counts": {
             "retrieved": 1
@@ -3019,8 +3019,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 27.694952,
-          "latency_ms_p95": 28.200098,
+          "latency_ms_median": 27.172464,
+          "latency_ms_p95": 31.673438,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3208,8 +3208,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 16.758024,
-          "latency_ms_p95": 16.865328,
+          "latency_ms_median": 38.303265,
+          "latency_ms_p95": 50.997281,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3402,8 +3402,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 19.592825,
-          "latency_ms_p95": 26.585009,
+          "latency_ms_median": 18.044626,
+          "latency_ms_p95": 22.22901,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3600,8 +3600,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.263421,
-          "latency_ms_p95": 18.411825,
+          "latency_ms_median": 19.109718,
+          "latency_ms_p95": 19.86016,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3634,8 +3634,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.562537,
-          "latency_ms_p95": 18.977861,
+          "latency_ms_median": 34.250919,
+          "latency_ms_p95": 40.015529,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3673,8 +3673,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.565758,
-          "latency_ms_p95": 18.638161,
+          "latency_ms_median": 24.81379,
+          "latency_ms_p95": 29.168841,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3716,8 +3716,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 19.489135,
-          "latency_ms_p95": 19.958993,
+          "latency_ms_median": 27.772188,
+          "latency_ms_p95": 49.887664,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -3758,8 +3758,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 18.743878,
-          "latency_ms_p95": 19.109146,
+          "latency_ms_median": 48.586941,
+          "latency_ms_p95": 82.486526,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -3805,8 +3805,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 22.571781,
-          "latency_ms_p95": 23.352073,
+          "latency_ms_median": 23.778074,
+          "latency_ms_p95": 24.522485,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -3856,8 +3856,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.072807,
-          "latency_ms_p95": 18.335475,
+          "latency_ms_median": 28.333024,
+          "latency_ms_p95": 34.385321,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3890,8 +3890,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 17.63686,
-          "latency_ms_p95": 18.383307,
+          "latency_ms_median": 23.69974,
+          "latency_ms_p95": 23.901366,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3929,8 +3929,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 17.938273,
-          "latency_ms_p95": 18.586255,
+          "latency_ms_median": 20.829824,
+          "latency_ms_p95": 22.664177,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -3972,8 +3972,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.99721,
-          "latency_ms_p95": 19.114429,
+          "latency_ms_median": 65.582111,
+          "latency_ms_p95": 67.44903,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4006,8 +4006,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 19.033874,
-          "latency_ms_p95": 19.140775,
+          "latency_ms_median": 22.786512,
+          "latency_ms_p95": 26.709738,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4045,8 +4045,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.788789,
-          "latency_ms_p95": 18.974306,
+          "latency_ms_median": 26.459326,
+          "latency_ms_p95": 28.181096,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4093,8 +4093,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 20.189831,
-          "latency_ms_p95": 64.20579,
+          "latency_ms_median": 44.573517,
+          "latency_ms_p95": 99.132785,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4127,8 +4127,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 22.250932,
-          "latency_ms_p95": 22.55751,
+          "latency_ms_median": 22.886732,
+          "latency_ms_p95": 26.816616,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4166,8 +4166,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 21.474737,
-          "latency_ms_p95": 29.628785,
+          "latency_ms_median": 23.009858,
+          "latency_ms_p95": 26.059412,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4209,8 +4209,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.060484,
-          "latency_ms_p95": 18.385578,
+          "latency_ms_median": 19.788172,
+          "latency_ms_p95": 34.919381,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4243,8 +4243,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.325365,
-          "latency_ms_p95": 18.755083,
+          "latency_ms_median": 28.987251,
+          "latency_ms_p95": 31.752699,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4282,8 +4282,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.618211,
-          "latency_ms_p95": 19.111696,
+          "latency_ms_median": 20.912292,
+          "latency_ms_p95": 23.141368,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4330,8 +4330,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 29.605426,
-          "latency_ms_p95": 30.082342,
+          "latency_ms_median": 25.003435,
+          "latency_ms_p95": 25.056774,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -4372,8 +4372,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 28.526198,
-          "latency_ms_p95": 29.772279,
+          "latency_ms_median": 20.531498,
+          "latency_ms_p95": 21.614572,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -4419,8 +4419,8 @@
           "required_evidence_groups": 2,
           "matched_evidence_groups": 2,
           "recall": 1.0,
-          "latency_ms_median": 19.572807,
-          "latency_ms_p95": 22.930298,
+          "latency_ms_median": 27.907192,
+          "latency_ms_p95": 29.710034,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 2
@@ -4470,8 +4470,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.689964,
-          "latency_ms_p95": 61.041138,
+          "latency_ms_median": 20.233605,
+          "latency_ms_p95": 83.144537,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4504,8 +4504,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 23.38506,
-          "latency_ms_p95": 29.140878,
+          "latency_ms_median": 19.404624,
+          "latency_ms_p95": 19.960903,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4543,8 +4543,8 @@
           "required_evidence_groups": 1,
           "matched_evidence_groups": 1,
           "recall": 1.0,
-          "latency_ms_median": 18.367172,
-          "latency_ms_p95": 19.041135,
+          "latency_ms_median": 23.710086,
+          "latency_ms_p95": 24.284391,
           "candidate_count": 366,
           "failure_counts": {
             "retrieved": 1
@@ -4570,8 +4570,8 @@
     "adaptive": {
       "measured_requests": 87,
       "repeats_per_case": 3,
-      "api_latency_ms_median": 22.371873,
-      "api_latency_ms_p95": 81.646732,
+      "api_latency_ms_median": 32.034144,
+      "api_latency_ms_p95": 123.404853,
       "evidence_groups_required": 38,
       "evidence_groups_retrieved": 38,
       "micro_recall": 1.0,
@@ -4586,8 +4586,8 @@
     "5": {
       "measured_requests": 87,
       "repeats_per_case": 3,
-      "api_latency_ms_median": 21.115536,
-      "api_latency_ms_p95": 87.517556,
+      "api_latency_ms_median": 30.670941,
+      "api_latency_ms_p95": 104.27402,
       "evidence_groups_required": 38,
       "evidence_groups_retrieved": 37,
       "micro_recall": 0.9736842105263158,
@@ -4603,8 +4603,8 @@
     "10": {
       "measured_requests": 87,
       "repeats_per_case": 3,
-      "api_latency_ms_median": 21.441072,
-      "api_latency_ms_p95": 91.570289,
+      "api_latency_ms_median": 26.459326,
+      "api_latency_ms_p95": 129.948263,
       "evidence_groups_required": 38,
       "evidence_groups_retrieved": 38,
       "micro_recall": 1.0,

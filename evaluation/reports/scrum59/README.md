@@ -2,8 +2,8 @@
 
 ## Mốc chạy và dữ liệu
 
-- Commit mã được đo: `3dc7212` (`feat(SCRUM-59): optimize PostgreSQL retrieval`).
-- Thời điểm truy hồi: `2026-12-15 12:41:39–12:42:46` (Asia/Bangkok).
+- Commit mã được đo: `2f13efe` (`fix(SCRUM-59): preserve source search default`).
+- Thời điểm truy hồi: `2026-12-15 17:12:06–17:13:12` (Asia/Bangkok).
 - Phiên bản dữ liệu: `v2.0-scrum49+supplement-scrum59-v1`.
 - Snapshot gốc vẫn đủ 1.676 đoạn; importer chỉ bổ sung 378 đoạn của hai văn bản mới, tổng DB là 12 văn bản/2.054 đoạn.
 - PostgreSQL được đo là service `db` của Docker Compose tại workspace. Không thay thế hay ghi đè 10 văn bản/1.676 đoạn gốc.
@@ -22,20 +22,22 @@ Nguồn chuẩn và SHA-256 của tệp gốc/chuẩn hóa được lưu trong [
 
 | Cấu hình | Nhóm căn cứ tìm được | Recall | Token đầu vào hai bước | Tiết kiệm so với Top-10 | Trung vị API | P95 API |
 |---|---:|---:|---:|---:|---:|---:|
-| Top-5 | 37/38 | 97,37% | 98.192 | 50,70% | 21,12 ms | 87,52 ms |
-| Top-10 | 38/38 | 100% | 199.192 | — | 21,44 ms | 91,57 ms |
-| Tự chọn 5/10 | 38/38 | 100% | 116.484 | 41,52% | 22,37 ms | 81,65 ms |
+| Top-5 | 37/38 | 97,37% | 98.192 | 50,70% | 30,67 ms | 104,27 ms |
+| Top-10 | 38/38 | 100% | 199.192 | — | 26,46 ms | 129,95 ms |
+| Tự chọn 5/10 | 38/38 | 100% | 116.484 | 41,52% | 32,03 ms | 123,40 ms |
 
-So với mốc SCRUM-50, Top-5 tăng từ 35/38 lên 37/38 nhóm căn cứ; hai ca trước đây hụt `48/2024/QH15::D14::K1::Pa` và `109/2025/QH15::D15::K1::P0` nay đã vào Top-5. Top-10 giữ 38/38. Trung vị tìm kiếm giảm từ 113,37 xuống 21,12 ms ở Top-5 và từ 115,54 xuống 21,44 ms ở Top-10; thời gian P95 lần lượt giảm từ 275,44 xuống 87,52 ms và từ 250,05 xuống 91,57 ms.
+So với mốc SCRUM-50, Top-5 tăng từ 35/38 lên 37/38 nhóm căn cứ; hai ca trước đây hụt `48/2024/QH15::D14::K1::Pa` và `109/2025/QH15::D15::K1::P0` nay đã vào Top-5. Top-10 giữ 38/38. Trung vị tìm kiếm giảm từ 113,37 xuống 30,67 ms ở Top-5 và từ 115,54 xuống 26,46 ms ở Top-10; thời gian P95 lần lượt giảm từ 275,44 xuống 104,27 ms và từ 250,05 xuống 129,95 ms.
 
 Khuyến nghị dùng giới hạn tự chọn: truy vấn hỏi nhiều điều kiện/khoản được mở Top-10, truy vấn hẹp dùng Top-5. Trong bộ đo này, cách đó giữ đủ 38/38 nhóm căn cứ và giảm 41,52% token so với luôn gửi Top-10.
+
+Để giữ tương thích, `GET /sources/search` vẫn mặc định Top-10; gửi `adaptive=true` để yêu cầu tự chọn 5/10. Luồng `/research` dùng chính sách tự chọn khi request không ghi `limit`.
 
 ## Ca cần theo dõi và nguồn bổ sung
 
 - Top-5 còn một lỗi thứ hạng: `SCRUM50-ACC-02`, nhóm `A2-K4-P0` (`48/2024/QH15::D14::K4::P0`) đứng hạng 6 nên rớt khỏi Top-5. ID vẫn có trong DB và được Top-10 tìm thấy; không phải thiếu nguồn hoặc bị bộ lọc loại.
 - Top-5 không còn ca nào bị phân loại `missing_source` hoặc `filtered_out`; Top-10 và tự chọn không còn nhóm căn cứ bị hụt.
-- Truy vấn API có bộ lọc VAT, kỳ `2025-08`, số hiệu `181/2025/NĐ-CP` và Điều 26 tìm được ID Điều 26 ở hạng 1. Lượt đầu lạnh mất 456,75 ms do khởi tạo chỉ mục; đây không nằm trong các mẫu ấm ở bảng trên.
-- Truy vấn API với `69/2025/TT-BTC` tìm được văn bản ở hạng 1 (59,04 ms). Khi đọc toàn văn chính thức, không tìm thấy quy định thanh toán không dùng tiền mặt như mô tả trong ghi chú khoảng trống cũ. Vì vậy `ACC-02-MISSING-CIRCULAR` được phân loại lại; không dùng Thông tư 69 làm căn cứ thanh toán. Ghi chú SCRUM-50 nêu Điều 26 Nghị định 181 cho nội dung này.
+- Truy vấn API có bộ lọc VAT, kỳ `2025-08`, số hiệu `181/2025/NĐ-CP` và Điều 26 tìm được ID Điều 26 ở hạng 1. Lượt đầu lạnh mất 866,93 ms do khởi tạo chỉ mục; đây không nằm trong các mẫu ấm ở bảng trên.
+- Truy vấn API với `69/2025/TT-BTC` tìm được văn bản ở hạng 1 (95,60 ms). Khi đọc toàn văn chính thức, không tìm thấy quy định thanh toán không dùng tiền mặt như mô tả trong ghi chú khoảng trống cũ. Vì vậy `ACC-02-MISSING-CIRCULAR` được phân loại lại; không dùng Thông tư 69 làm căn cứ thanh toán. Ghi chú SCRUM-50 nêu Điều 26 Nghị định 181 cho nội dung này.
 - Nghị định 181 trong bộ dữ liệu là nguyên bản có hiệu lực từ 2025-07, phù hợp kỳ đánh giá 2025-08; metadata đánh dấu đã được sửa đổi/bổ sung để tránh coi đây là bản hiện hành đầy đủ tại ngày chạy.
 - Hai ca bộ lọc thời gian PIT được chạy riêng. Ca kỳ thuế 2025 còn 210 đoạn ứng viên; ca ngày nghiên cứu 2026-07-01 còn 366. Hai ca này chỉ là kiểm tra truy vấn, không có ID vàng nên không tuyên bố độ chính xác của bộ lọc từ chúng.
 
@@ -55,7 +57,7 @@ docker compose exec -T backend python /app/evaluation/reports/scrum59/benchmark_
   --output /tmp/scrum59/final.json `
   --repeats 3 `
   --count-tokens `
-  --revision 3dc7212 `
+  --revision 2f13efe `
   --snapshot-version v2.0-scrum49+supplement-scrum59-v1 `
   --snapshot-chunks 1676
 ```
