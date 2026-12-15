@@ -36,8 +36,11 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
              callbacks=Depends(research_callbacks)):
     matter = _get_writable_or_error(db, user, data.matter_id)
     period = data.tax_period or matter.tax_period
+    retrieval_query = " ".join(
+        part.strip() for part in (data.question, data.material_facts) if part and part.strip()
+    )
     try:
-        rows = source_service.search(db, data.question, data.doc_type, data.research_as_of, data.limit,
+        rows = source_service.search(db, retrieval_query, data.doc_type, data.research_as_of, data.limit,
                                      tax_type=data.tax_type.value if data.tax_type else None, tax_period=period)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
