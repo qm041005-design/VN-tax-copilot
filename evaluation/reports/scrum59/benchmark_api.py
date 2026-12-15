@@ -80,6 +80,8 @@ def retrieve_api(client: httpx.Client, case: dict, limit: int | None) -> tuple[l
     params = {"q": case["search_query"]}
     if limit is not None:
         params["limit"] = limit
+    else:
+        params["adaptive"] = "true"
     if case.get("tax_period"):
         params["tax_period"] = case["tax_period"]
     if case.get("as_of"):
