@@ -21,6 +21,10 @@ ANCHOR_PATTERNS = {
 BROAD_PROVISION_QUERY = re.compile(
     r"\b(?:nhung dieu kien|cac dieu kien|dieu kien nao|hai khoan|cac khoan|nhung nhom|cac nhom|liet ke)\b"
 )
+MULTI_PROVISION_QUERY = re.compile(
+    r"\b(?:khoan|diem)\b[^.?!]{0,160}\b(?:va|dong thoi|cung nhu)\b"
+    r"[^.?!]{0,160}\b(?:khoan|diem)\b"
+)
 POINT_ORDER = {"": 0, "a": 1, "b": 2, "c": 3, "d": 4, "đ": 5, "e": 6, "f": 7,
                "g": 8, "h": 9, "i": 10, "k": 11, "l": 12, "m": 13, "n": 14,
                "o": 15, "p": 16, "q": 17}
@@ -39,6 +43,13 @@ def canonical_identifier(identifier: str) -> str:
 def plain_text(text: str) -> str:
     text = normalize("NFD", text.casefold().replace("đ", "d"))
     return "".join(char for char in text if not combining(char))
+
+
+def recommend_limit(query: str) -> int:
+    """Use a wider context only when the question asks for several provisions."""
+    normalized = plain_text(query)
+    return 10 if (BROAD_PROVISION_QUERY.search(normalized)
+                  or MULTI_PROVISION_QUERY.search(normalized)) else 5
 
 
 def query_references(query: str) -> tuple[set[str], dict[str, set[str]]]:
@@ -133,8 +144,8 @@ class BM25Retriever:
         # Broad legal questions often need several clauses from one provision.
         # Expand the strongest authoritative article and interleave its clauses,
         # so a long first clause cannot hide later conditions and exceptions.
-        if self._needs_provision_coverage(query, has_references):
-            expanded = self._provision_coverage_hits(hits, scores, limit)
+        if self._needs_provision_coverage(query):
+            expanded = self._provision_coverage_hits(hits, scores, limit, query)
             if expanded:
                 return expanded
 
@@ -142,12 +153,14 @@ class BM25Retriever:
         top_hits = nlargest(limit, hits, key=lambda item: item[0])
         return [{**self.passages[index], "score": float(scores[index])} for _, index in top_hits]
 
-    def _needs_provision_coverage(self, query: str, has_references: bool) -> bool:
-        if not self.use_legal_references or has_references:
+    def _needs_provision_coverage(self, query: str) -> bool:
+        if not self.use_legal_references:
             return False
-        return bool(BROAD_PROVISION_QUERY.search(plain_text(query)))
+        normalized = plain_text(query)
+        return bool(BROAD_PROVISION_QUERY.search(normalized)
+                    or MULTI_PROVISION_QUERY.search(normalized))
 
-    def _provision_coverage_hits(self, hits, scores, limit: int) -> list[dict]:
+    def _provision_coverage_hits(self, hits, scores, limit: int, query: str) -> list[dict]:
         if not hits:
             return []
 
@@ -155,10 +168,15 @@ class BM25Retriever:
         # diagnostic runs that request the full candidate list.
         window_size = min(50, len(hits))
         ranked_window = nlargest(window_size, hits, key=lambda item: item[0])
+        identifiers, anchors = query_references(query)
         group_ranks = defaultdict(list)
         for rank, (_, index) in enumerate(ranked_window, start=1):
             reference = self.references[index]
             article = reference["article_number"]
+            if identifiers and reference["legal_identifier"] not in identifiers:
+                continue
+            if anchors.get("article_number") and article not in anchors["article_number"]:
+                continue
             if article:
                 group_ranks[(reference["legal_identifier"], article)].append(rank)
         if not group_ranks:
@@ -215,16 +233,44 @@ class BM25Retriever:
             match = re.match(r"\s*(\d+)", value)
             return (int(match.group(1)) if match else 999, value)
 
+        condition_query = bool(re.search(r"\bdieu kien\b", plain_text(query)))
+        primary_condition_clause = None
+        if condition_query:
+            matching_clauses = [
+                clause for clause, indices in clauses.items()
+                if re.search(r"\bdieu kien\b", plain_text(" ".join(
+                    self.passages[index].get("text", "") for index in indices
+                )))
+            ]
+            if matching_clauses:
+                primary_condition_clause = min(
+                    matching_clauses,
+                    key=lambda clause: min(hit_ranks.get(index, len(hits))
+                                           for index in clauses[clause]),
+                )
+
         for indices in clauses.values():
-            indices.sort(key=lambda index: (
-                hit_ranks.get(index, len(hits) + index),
-                POINT_ORDER.get(self.references[index]["point_letter"], 99),
-                index,
-            ))
+            if condition_query:
+                indices.sort(key=lambda index: (
+                    POINT_ORDER.get(self.references[index]["point_letter"], 99),
+                    hit_ranks.get(index, len(hits) + index),
+                    index,
+                ))
+            else:
+                indices.sort(key=lambda index: (
+                    hit_ranks.get(index, len(hits) + index),
+                    POINT_ORDER.get(self.references[index]["point_letter"], 99),
+                    index,
+                ))
 
         ordered = []
-        for depth in range(max(map(len, clauses.values()))):
-            for clause in sorted(clauses, key=clause_order):
+        clause_ordering = sorted(clauses, key=clause_order)
+        if (primary_condition_clause is not None
+                and len(clauses[primary_condition_clause]) < limit):
+            ordered.extend(clauses[primary_condition_clause])
+            clause_ordering.remove(primary_condition_clause)
+        for depth in range(max((len(clauses[clause]) for clause in clause_ordering), default=0)):
+            for clause in clause_ordering:
                 if depth < len(clauses[clause]):
                     ordered.append(clauses[clause][depth])
         selected = ordered[:limit]

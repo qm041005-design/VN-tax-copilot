@@ -9,6 +9,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend /app/backend
 COPY ai_engine /app/ai_engine
 COPY data_pipeline/parser /app/data_pipeline/parser
+COPY data_pipeline/ingest_supplemental_sources.py /app/data_pipeline/ingest_supplemental_sources.py
+COPY data_pipeline/supplemental_sources/scrum59 /app/data_pipeline/supplemental_sources/scrum59
+COPY evaluation/reports/scrum50/case_results.csv /app/evaluation/reports/scrum50/case_results.csv
+COPY evaluation/reports/scrum50/evidence_diagnostics.csv /app/evaluation/reports/scrum50/evidence_diagnostics.csv
+COPY evaluation/reports/scrum59/benchmark_api.py /app/evaluation/reports/scrum59/benchmark_api.py
 WORKDIR /app/backend
 EXPOSE 8000
 # 0.0.0.0 để truy cập được từ ngoài container

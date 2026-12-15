@@ -4,7 +4,10 @@ app/services/source_service.py  –  TÌM KIẾM & XEM NGUỒN LUẬT (đọc b�
 Văn bản pháp luật là dữ liệu CÔNG KHAI, dùng chung mọi tenant -> không lọc theo tenant_id
 (nhưng endpoint vẫn bắt đăng nhập).
 """
+from collections import OrderedDict
 from datetime import date, datetime, time
+from hashlib import blake2b
+from threading import RLock
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, contains_eager
@@ -13,20 +16,62 @@ from app.models import LegalChunk, LegalDocument, LegalDocumentTaxScope
 from app.models.legal_source import STATUS_UNKNOWN
 from app.schemas.source import SourceDetail, SourceHit
 from app.services.legal_metadata import clause_label, period_bounds
-from ai_engine.retrieval.bm25 import BM25Retriever, tokenize
+from ai_engine.retrieval.bm25 import BM25Retriever, recommend_limit, tokenize
 
 SNIPPET_LEN = 300
+RETRIEVER_CACHE_SIZE = 8
+_RETRIEVER_CACHE: OrderedDict[bytes, BM25Retriever] = OrderedDict()
+_RETRIEVER_CACHE_LOCK = RLock()
+_FINGERPRINT_FIELDS = (
+    "passage_id", "text", "article_title", "legal_identifier", "article_number",
+    "clause_number", "point_letter", "hierarchy_level", "doc_type",
+)
+
+
+def _retriever_key(passages: list[dict]) -> bytes:
+    """Fingerprint every field used by ranking so edits naturally invalidate the cache."""
+    digest = blake2b(digest_size=20)
+    for passage in passages:
+        for field in _FINGERPRINT_FIELDS:
+            value = str(passage.get(field) or "").encode("utf-8")
+            digest.update(len(value).to_bytes(4, "big"))
+            digest.update(value)
+    return digest.digest()
+
+
+def _get_retriever(passages: list[dict]) -> BM25Retriever:
+    key = _retriever_key(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+
+    retriever = BM25Retriever(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+        _RETRIEVER_CACHE[key] = retriever
+        while len(_RETRIEVER_CACHE) > RETRIEVER_CACHE_SIZE:
+            _RETRIEVER_CACHE.popitem(last=False)
+    return retriever
 
 
 def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None = None,
-           limit: int = 10, *, tax_type: str | None = None,
+           limit: int | None = None, *, tax_type: str | None = None,
            tax_period: str | None = None) -> list[tuple[LegalChunk, float]]:
     """Filter candidates before BM25; date overlap is NOT legal applicability.
 
     A tax period takes precedence over the research date. Unknown legal dates
     remain candidates for expert checking, never verified authorities.
     """
-    if limit <= 0 or not tokenize(q):
+    if not tokenize(q):
+        return []
+    if limit is None:
+        limit = recommend_limit(q)
+    if limit <= 0:
         return []
     stmt = select(LegalChunk).join(LegalChunk.document).options(contains_eager(LegalChunk.document))
     if doc_type:
@@ -55,7 +100,7 @@ def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None 
          "doc_type": c.document.doc_type}
         for c in chunks
     ]
-    hits = BM25Retriever(passages).search(q, limit)
+    hits = _get_retriever(passages).search(q, limit)
     return [(lookup[h["passage_id"]], h["score"]) for h in hits]
 
 

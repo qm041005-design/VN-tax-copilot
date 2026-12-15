@@ -46,7 +46,8 @@ class ResearchRequest(BaseModel):
     )
     material_facts: str | None = None
     doc_type: str | None = Field(default=None, max_length=50, examples=["LUAT"])
-    limit: int = Field(default=10, ge=1, le=50)
+    limit: int | None = Field(default=None, ge=1, le=50,
+                              description="Bỏ trống để tự chọn 5 hoặc 10 đoạn theo độ rộng câu hỏi")
 
     @field_validator("question")
     @classmethod

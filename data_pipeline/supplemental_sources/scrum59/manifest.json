@@ -1,0 +1,59 @@
+{
+  "supplement_id": "scrum59-v1",
+  "base_snapshot_version": "v2.0-scrum49",
+  "evaluation_tax_period": "2025-08",
+  "sources": [
+    {
+      "doc_code": "181/2025/N\u0110-CP",
+      "title": "Ngh\u1ecb \u0111\u1ecbnh quy \u0111\u1ecbnh chi ti\u1ebft thi h\u00e0nh m\u1ed9t s\u1ed1 \u0111i\u1ec1u c\u1ee7a Lu\u1eadt Thu\u1ebf gi\u00e1 tr\u1ecb gia t\u0103ng",
+      "doc_type": "NGHI_DINH",
+      "hierarchy_level": 2,
+      "issuer": "Ch\u00ednh ph\u1ee7",
+      "issue_date": "2025-07-01",
+      "effective_date": "2025-07-01",
+      "status": "SUA_DOI_BO_SUNG",
+      "version": "2025-07-original",
+      "tax_scopes": ["VAT"],
+      "source_text": "181-2025-ND-CP.txt",
+      "source_url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-181-2025-nd-cp-45379/57344.htm",
+      "source_attachment": "2025_899 + 900_181-2025-N\u0110-CP.doc",
+      "source_attachment_sha256": "358ea5a5a443412c61f1d2d3c4e6e342ff472cda3de49405de483f8c127fbf05",
+      "normalized_text_sha256": "461cdc467fcabf5c58b81532acbca77623839b8bddec47f8d4a1c37238f4fdf6",
+      "expected_chunk_count": 283,
+      "extraction_note": "Full article body exported from the official Gazette DOC. Page numbers were not reliably preserved, so source_page is left null. The original 2025 text has later partial amendments; use its effective period when evaluating historical questions."
+    },
+    {
+      "doc_code": "69/2025/TT-BTC",
+      "title": "Th\u00f4ng t\u01b0 quy \u0111\u1ecbnh chi ti\u1ebft m\u1ed9t s\u1ed1 \u0111i\u1ec1u c\u1ee7a Lu\u1eadt Thu\u1ebf gi\u00e1 tr\u1ecb gia t\u0103ng v\u00e0 h\u01b0\u1edbng d\u1eabn th\u1ef1c hi\u1ec7n Ngh\u1ecb \u0111\u1ecbnh s\u1ed1 181/2025/N\u0110-CP",
+      "doc_type": "THONG_TU",
+      "hierarchy_level": 3,
+      "issuer": "B\u1ed9 T\u00e0i ch\u00ednh",
+      "issue_date": "2025-07-01",
+      "effective_date": "2025-07-01",
+      "status": "CHUA_XAC_DINH",
+      "version": "2025-07-original",
+      "tax_scopes": ["VAT"],
+      "source_text": "69-2025-TT-BTC.txt",
+      "source_url": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-69-2025-tt-btc-45440/57458.htm",
+      "source_attachment": "2025_923 + 924_69-2025-TT-BTC.doc",
+      "source_attachment_sha256": "a86686089bcf6696fc67ec054eb367fc98c075447f8cafc05173b6472c00520d",
+      "normalized_text_sha256": "808aa833f59f4a8d4ec540365ca23750c1367f762fa62134c0368d220c5f64e7",
+      "expected_chunk_count": 95,
+      "extraction_note": "Full text exported from the official Gazette DOC. It covers VAT filing and export documentation, but does not state the non-cash-payment exceptions described in the SCRUM-50 gap note. Page numbers were not reliably preserved, so source_page is left null."
+    }
+  ],
+  "source_gap_review": [
+    {
+      "gap_id": "ACC-02-MISSING-DECREE",
+      "status": "resolved_for_2025-08",
+      "source_identifier": "181/2025/N\u0110-CP",
+      "supporting_provisions": ["Article 24", "Article 26"]
+    },
+    {
+      "gap_id": "ACC-02-MISSING-CIRCULAR",
+      "status": "reclassified_no_payment_rule_found",
+      "source_identifier": "69/2025/TT-BTC",
+      "note": "The cited circular is now searchable, but its official text does not contain the non-cash-payment rules. Do not treat it as support for this issue; the applicable 2025-08 payment details are in Decree 181 Article 26."
+    }
+  ]
+}
