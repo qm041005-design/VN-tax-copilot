@@ -1,0 +1,4622 @@
+{
+  "run_label": "scrum59-postgres-v2.0-supplement-1",
+  "started_at": "2026-12-15T05:41:39+00:00",
+  "finished_at": "2026-12-15T05:42:46+00:00",
+  "started_at_bangkok": "2026-12-15T12:41:39+07:00",
+  "finished_at_bangkok": "2026-12-15T12:42:46+07:00",
+  "revision": "3dc7212",
+  "snapshot_version": "v2.0-scrum49+supplement-scrum59-v1",
+  "snapshot_chunks_expected": 1676,
+  "postgres_documents": 12,
+  "postgres_chunks": 2054,
+  "api_base": "http://127.0.0.1:8000/api/v1",
+  "token_model": "gpt-5.4-mini",
+  "token_count_note": "Exact Responses input-token counts; generator context uses every Top-K hit, so the two-stage total is an upper bound.",
+  "direct_source_probes": [
+    {
+      "probe_id": "DECREE_181_ARTICLE_26_PAYMENT",
+      "search_query": "181/2025/NĐ-CP Điều 26 chứng từ thanh toán không dùng tiền mặt ngưỡng 5 triệu đồng, thuế GTGT tháng 8/2025",
+      "expected_doc_code": "181/2025/NĐ-CP",
+      "expected_article": "26",
+      "retrieval_latency_ms": 456.750929,
+      "expected_found": true,
+      "best_rank": 1,
+      "top_stable_ids": [
+        "181/2025/NĐ-CP::D26::K1::P0",
+        "181/2025/NĐ-CP::D26::K3::P0",
+        "181/2025/NĐ-CP::D26::K2::Pđ",
+        "181/2025/NĐ-CP::D26::K2::Pg",
+        "181/2025/NĐ-CP::D26::K2::Ph",
+        "181/2025/NĐ-CP::D26::K2::Pi",
+        "181/2025/NĐ-CP::D26::K2::Pc",
+        "181/2025/NĐ-CP::D26::K2::Pd",
+        "181/2025/NĐ-CP::D26::K2::Pe",
+        "181/2025/NĐ-CP::D26::K2::Pa"
+      ]
+    },
+    {
+      "probe_id": "CIRCULAR_69_VAT_SEARCHABLE",
+      "search_query": "69/2025/TT-BTC hồ sơ khai thuế giá trị gia tăng và chứng từ xuất khẩu hàng hóa dịch vụ",
+      "expected_doc_code": "69/2025/TT-BTC",
+      "expected_article": null,
+      "retrieval_latency_ms": 59.044971,
+      "expected_found": true,
+      "best_rank": 1,
+      "top_stable_ids": [
+        "69/2025/TT-BTC::D4::K1::P0",
+        "69/2025/TT-BTC::D4::K2::P0",
+        "69/2025/TT-BTC::D3::K1::P0",
+        "69/2025/TT-BTC::D1::K0::P0",
+        "69/2025/TT-BTC::D3::K2::Pe",
+        "69/2025/TT-BTC::D3::K2::Pa",
+        "69/2025/TT-BTC::D3::K2::Pc",
+        "69/2025/TT-BTC::D3::K2::Pb",
+        "69/2025/TT-BTC::D10::K4::Pc",
+        "69/2025/TT-BTC::D3::K2::Pđ"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "SCRUM50-ACC-01",
+      "case_type": "acceptance",
+      "question": "Các nhóm hàng hóa tại điểm a khoản 1 Điều 9 Luật 48/2024/QH15 là những nhóm nào?",
+      "tax_type": "VAT",
+      "tax_period": "2026",
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K2::Pa",
+            "48/2024/QH15::D9::K3::P0",
+            "48/2024/QH15::D9::K4::P0",
+            "48/2024/QH15::D9::K5::P0",
+            "48/2024/QH15::D9::K6::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "48/2024/QH15::D9::K2::Pd",
+            "48/2024/QH15::D9::K1::Pd",
+            "48/2024/QH15::D9::K2::Pl"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 56.811954,
+          "latency_ms_p95": 94.007226,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D9::K1::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2297,
+          "generation_input_tokens": 2605,
+          "two_stage_input_tokens_upper_bound": 4902
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K2::Pa",
+            "48/2024/QH15::D9::K3::P0",
+            "48/2024/QH15::D9::K4::P0",
+            "48/2024/QH15::D9::K5::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 56.47385,
+          "latency_ms_p95": 57.108524,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D9::K1::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1260,
+          "generation_input_tokens": 1568,
+          "two_stage_input_tokens_upper_bound": 2828
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K2::Pa",
+            "48/2024/QH15::D9::K3::P0",
+            "48/2024/QH15::D9::K4::P0",
+            "48/2024/QH15::D9::K5::P0",
+            "48/2024/QH15::D9::K6::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "48/2024/QH15::D9::K2::Pd",
+            "48/2024/QH15::D9::K1::Pd",
+            "48/2024/QH15::D9::K2::Pl"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 54.991872,
+          "latency_ms_p95": 91.570289,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D9::K1::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2297,
+          "generation_input_tokens": 2605,
+          "two_stage_input_tokens_upper_bound": 4902
+        }
+      }
+    },
+    {
+      "case_id": "SCRUM50-ACC-02",
+      "case_type": "acceptance",
+      "question": "Doanh nghiệp giả lập mua nguyên liệu tháng 8/2025 cần kiểm tra những điều kiện nào để được khấu trừ thuế GTGT đầu vào?",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K2::Pb",
+            "48/2024/QH15::D14::K2::Pc",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0",
+            "48/2024/QH15::D14::K4::P0",
+            "48/2024/QH15::D14::K1::Pb",
+            "48/2024/QH15::D14::K1::Pc",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D14::K1::Pđ"
+          ],
+          "required_evidence_groups": 5,
+          "matched_evidence_groups": 5,
+          "recall": 1.0,
+          "latency_ms_median": 73.883217,
+          "latency_ms_p95": 74.947554,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 5
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K1::Pa"
+              ],
+              "best_rank": 4,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K3::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K4::P0"
+              ],
+              "best_rank": 6,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2557,
+          "generation_input_tokens": 2865,
+          "two_stage_input_tokens_upper_bound": 5422
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K2::Pb",
+            "48/2024/QH15::D14::K2::Pc",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0"
+          ],
+          "required_evidence_groups": 5,
+          "matched_evidence_groups": 4,
+          "recall": 0.8,
+          "latency_ms_median": 73.929745,
+          "latency_ms_p95": 110.977555,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 4,
+            "ranking_error": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K1::Pa"
+              ],
+              "best_rank": 4,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K3::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K4::P0"
+              ],
+              "best_rank": null,
+              "classification": "ranking_error"
+            }
+          ],
+          "assessment_input_tokens": 1331,
+          "generation_input_tokens": 1639,
+          "two_stage_input_tokens_upper_bound": 2970
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K2::Pb",
+            "48/2024/QH15::D14::K2::Pc",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0",
+            "48/2024/QH15::D14::K4::P0",
+            "48/2024/QH15::D14::K1::Pb",
+            "48/2024/QH15::D14::K1::Pc",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D14::K1::Pđ"
+          ],
+          "required_evidence_groups": 5,
+          "matched_evidence_groups": 5,
+          "recall": 1.0,
+          "latency_ms_median": 74.063568,
+          "latency_ms_p95": 102.38501,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 5
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K1::Pa"
+              ],
+              "best_rank": 4,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K2::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K3::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D14::K4::P0"
+              ],
+              "best_rank": 6,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2557,
+          "generation_input_tokens": 2865,
+          "two_stage_input_tokens_upper_bound": 5422
+        }
+      }
+    },
+    {
+      "case_id": "SCRUM50-ACC-03",
+      "case_type": "acceptance",
+      "question": "Theo khoản 1–2 Điều 29 Luật 109/2025/QH15, ngày hiệu lực chung của Luật và kỳ áp dụng đối với thu nhập từ tiền lương, tiền công của cá nhân cư trú là khi nào?",
+      "tax_type": "PIT",
+      "tax_period": "2026",
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 21.029151,
+          "latency_ms_p95": 21.516616,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1277,
+          "generation_input_tokens": 1585,
+          "two_stage_input_tokens_upper_bound": 2862
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.619911,
+          "latency_ms_p95": 23.795607,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1277,
+          "generation_input_tokens": 1585,
+          "two_stage_input_tokens_upper_bound": 2862
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D8::K1::P0",
+            "109/2025/QH15::D5::K2::Pc",
+            "109/2025/QH15::D5::K2::Pa",
+            "109/2025/QH15::D5::K2::Pb",
+            "109/2025/QH15::D21::K0::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.933439,
+          "latency_ms_p95": 21.05831,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D29::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2070,
+          "generation_input_tokens": 2378,
+          "two_stage_input_tokens_upper_bound": 4448
+        }
+      }
+    },
+    {
+      "case_id": "SCRUM50-AT05-BEFORE-2026-07",
+      "case_type": "filter_check",
+      "question": "Kiểm tra bộ lọc hiệu lực TNCN cho kỳ thuế 2025.",
+      "tax_type": "PIT",
+      "tax_period": "2025",
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 14.375262,
+          "latency_ms_p95": 14.439124,
+          "candidate_count": 210,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 14.085754,
+          "latency_ms_p95": 14.742525,
+          "candidate_count": 210,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0",
+            "111/2013/TT-BTC::D30::K4::P0",
+            "111/2013/TT-BTC::D11::K1::Pc",
+            "111/2013/TT-BTC::D30::K5::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D9::K1::Ph"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 14.953213,
+          "latency_ms_p95": 15.373353,
+          "candidate_count": 210,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        }
+      }
+    },
+    {
+      "case_id": "SCRUM50-AT05-ON-2026-07-01",
+      "case_type": "filter_check",
+      "question": "Kiểm tra bộ lọc hiệu lực TNCN tại ngày 2026-07-01.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "111/2013/TT-BTC::D30::K2::P0"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 18.161691,
+          "latency_ms_p95": 18.842135,
+          "candidate_count": 366,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "111/2013/TT-BTC::D30::K2::P0"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 18.160523,
+          "latency_ms_p95": 18.261921,
+          "candidate_count": 366,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K4::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0"
+          ],
+          "required_evidence_groups": 0,
+          "matched_evidence_groups": 0,
+          "recall": null,
+          "latency_ms_median": 18.328705,
+          "latency_ms_p95": 18.521084,
+          "candidate_count": 366,
+          "failure_counts": {},
+          "evidence_diagnostics": [],
+          "assessment_input_tokens": null,
+          "generation_input_tokens": null,
+          "two_stage_input_tokens_upper_bound": null
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-001",
+      "case_type": "pilot",
+      "question": "Tìm văn bản mang số 48 / 2024 / QH15.",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 58.389623,
+          "latency_ms_p95": 61.866805,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D10::K0::P0",
+                "48/2024/QH15::D11::K1::Pa",
+                "48/2024/QH15::D11::K1::Pb",
+                "48/2024/QH15::D11::K1::Pc",
+                "48/2024/QH15::D11::K2::Pa",
+                "48/2024/QH15::D11::K2::Pb",
+                "48/2024/QH15::D11::K2::Pc",
+                "48/2024/QH15::D11::K3::P0",
+                "48/2024/QH15::D12::K1::P0",
+                "48/2024/QH15::D12::K2::Pa",
+                "48/2024/QH15::D12::K2::Pb",
+                "48/2024/QH15::D12::K2::Pc",
+                "48/2024/QH15::D12::K3::P0",
+                "48/2024/QH15::D12::K4::P0",
+                "48/2024/QH15::D13::K1::P0",
+                "48/2024/QH15::D13::K2::P0",
+                "48/2024/QH15::D13::K3::P0",
+                "48/2024/QH15::D13::K4::P0",
+                "48/2024/QH15::D13::K5::P0",
+                "48/2024/QH15::D13::K6::P0",
+                "48/2024/QH15::D13::K7::P0",
+                "48/2024/QH15::D13::K8::P0",
+                "48/2024/QH15::D14::K1::Pa",
+                "48/2024/QH15::D14::K1::Pb",
+                "48/2024/QH15::D14::K1::Pc",
+                "48/2024/QH15::D14::K1::Pd",
+                "48/2024/QH15::D14::K1::Pe",
+                "48/2024/QH15::D14::K1::Pg",
+                "48/2024/QH15::D14::K1::Pđ",
+                "48/2024/QH15::D14::K2::Pa",
+                "48/2024/QH15::D14::K2::Pb",
+                "48/2024/QH15::D14::K2::Pc",
+                "48/2024/QH15::D14::K3::P0",
+                "48/2024/QH15::D14::K4::P0",
+                "48/2024/QH15::D15::K10::P0",
+                "48/2024/QH15::D15::K11::P0",
+                "48/2024/QH15::D15::K1::Pa",
+                "48/2024/QH15::D15::K1::Pb",
+                "48/2024/QH15::D15::K2::Pa",
+                "48/2024/QH15::D15::K2::Pb",
+                "48/2024/QH15::D15::K3::P0",
+                "48/2024/QH15::D15::K4::P0",
+                "48/2024/QH15::D15::K5::P0",
+                "48/2024/QH15::D15::K6::Pa",
+                "48/2024/QH15::D15::K6::Pb",
+                "48/2024/QH15::D15::K7::P0",
+                "48/2024/QH15::D15::K8::P0",
+                "48/2024/QH15::D15::K9::Pa",
+                "48/2024/QH15::D15::K9::Pb",
+                "48/2024/QH15::D15::K9::Pc",
+                "48/2024/QH15::D16::K1::Pa",
+                "48/2024/QH15::D16::K1::Pb",
+                "48/2024/QH15::D16::K2::P0",
+                "48/2024/QH15::D17::K0::P0",
+                "48/2024/QH15::D18::K1::P0",
+                "48/2024/QH15::D18::K2::P0",
+                "48/2024/QH15::D18::K3::P0",
+                "48/2024/QH15::D1::K0::P0",
+                "48/2024/QH15::D2::K0::P0",
+                "48/2024/QH15::D3::K0::P0",
+                "48/2024/QH15::D4::K1::P0",
+                "48/2024/QH15::D4::K2::P0",
+                "48/2024/QH15::D4::K3::P0",
+                "48/2024/QH15::D4::K4::P0",
+                "48/2024/QH15::D4::K5::P0",
+                "48/2024/QH15::D4::K6::P0",
+                "48/2024/QH15::D5::K10::Pa",
+                "48/2024/QH15::D5::K10::Pb",
+                "48/2024/QH15::D5::K11::P0",
+                "48/2024/QH15::D5::K12::P0",
+                "48/2024/QH15::D5::K13::P0",
+                "48/2024/QH15::D5::K14::P0",
+                "48/2024/QH15::D5::K15::P0",
+                "48/2024/QH15::D5::K16::P0",
+                "48/2024/QH15::D5::K17::P0",
+                "48/2024/QH15::D5::K18::P0",
+                "48/2024/QH15::D5::K19::P0",
+                "48/2024/QH15::D5::K1::P0",
+                "48/2024/QH15::D5::K20::P0",
+                "48/2024/QH15::D5::K21::P0",
+                "48/2024/QH15::D5::K22::P0",
+                "48/2024/QH15::D5::K23::P0",
+                "48/2024/QH15::D5::K24::P0",
+                "48/2024/QH15::D5::K25::P0",
+                "48/2024/QH15::D5::K26::Pa",
+                "48/2024/QH15::D5::K26::Pb",
+                "48/2024/QH15::D5::K26::Pc",
+                "48/2024/QH15::D5::K26::Pd",
+                "48/2024/QH15::D5::K26::Pe",
+                "48/2024/QH15::D5::K26::Pđ",
+                "48/2024/QH15::D5::K27::P0",
+                "48/2024/QH15::D5::K28::P0",
+                "48/2024/QH15::D5::K2::P0",
+                "48/2024/QH15::D5::K3::P0",
+                "48/2024/QH15::D5::K4::P0",
+                "48/2024/QH15::D5::K5::P0",
+                "48/2024/QH15::D5::K6::P0",
+                "48/2024/QH15::D5::K7::P0",
+                "48/2024/QH15::D5::K8::P0",
+                "48/2024/QH15::D5::K9::Pa",
+                "48/2024/QH15::D5::K9::Pb",
+                "48/2024/QH15::D5::K9::Pc",
+                "48/2024/QH15::D5::K9::Pd",
+                "48/2024/QH15::D5::K9::Pe",
+                "48/2024/QH15::D5::K9::Pg",
+                "48/2024/QH15::D5::K9::Ph",
+                "48/2024/QH15::D5::K9::Pđ",
+                "48/2024/QH15::D6::K0::P0",
+                "48/2024/QH15::D7::K1::Pa",
+                "48/2024/QH15::D7::K1::Pb",
+                "48/2024/QH15::D7::K1::Pc",
+                "48/2024/QH15::D7::K1::Pd",
+                "48/2024/QH15::D7::K1::Pe",
+                "48/2024/QH15::D7::K1::Pg",
+                "48/2024/QH15::D7::K1::Ph",
+                "48/2024/QH15::D7::K1::Pi",
+                "48/2024/QH15::D7::K1::Pk",
+                "48/2024/QH15::D7::K1::Pl",
+                "48/2024/QH15::D7::K1::Pm",
+                "48/2024/QH15::D7::K1::Pđ",
+                "48/2024/QH15::D7::K2::P0",
+                "48/2024/QH15::D7::K3::P0",
+                "48/2024/QH15::D8::K1::Pa",
+                "48/2024/QH15::D8::K1::Pb",
+                "48/2024/QH15::D8::K2::Pa",
+                "48/2024/QH15::D8::K2::Pb",
+                "48/2024/QH15::D8::K2::Pc",
+                "48/2024/QH15::D8::K2::Pd",
+                "48/2024/QH15::D8::K2::Pe",
+                "48/2024/QH15::D8::K2::Pđ",
+                "48/2024/QH15::D9::K1::Pa",
+                "48/2024/QH15::D9::K1::Pb",
+                "48/2024/QH15::D9::K1::Pc",
+                "48/2024/QH15::D9::K1::Pd",
+                "48/2024/QH15::D9::K2::Pa",
+                "48/2024/QH15::D9::K2::Pb",
+                "48/2024/QH15::D9::K2::Pc",
+                "48/2024/QH15::D9::K2::Pd",
+                "48/2024/QH15::D9::K2::Pe",
+                "48/2024/QH15::D9::K2::Pg",
+                "48/2024/QH15::D9::K2::Ph",
+                "48/2024/QH15::D9::K2::Pi",
+                "48/2024/QH15::D9::K2::Pk",
+                "48/2024/QH15::D9::K2::Pl",
+                "48/2024/QH15::D9::K2::Pm",
+                "48/2024/QH15::D9::K2::Pn",
+                "48/2024/QH15::D9::K2::Pđ",
+                "48/2024/QH15::D9::K3::P0",
+                "48/2024/QH15::D9::K4::P0",
+                "48/2024/QH15::D9::K5::P0",
+                "48/2024/QH15::D9::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1255,
+          "generation_input_tokens": 1563,
+          "two_stage_input_tokens_upper_bound": 2818
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 53.210664,
+          "latency_ms_p95": 54.921286,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D10::K0::P0",
+                "48/2024/QH15::D11::K1::Pa",
+                "48/2024/QH15::D11::K1::Pb",
+                "48/2024/QH15::D11::K1::Pc",
+                "48/2024/QH15::D11::K2::Pa",
+                "48/2024/QH15::D11::K2::Pb",
+                "48/2024/QH15::D11::K2::Pc",
+                "48/2024/QH15::D11::K3::P0",
+                "48/2024/QH15::D12::K1::P0",
+                "48/2024/QH15::D12::K2::Pa",
+                "48/2024/QH15::D12::K2::Pb",
+                "48/2024/QH15::D12::K2::Pc",
+                "48/2024/QH15::D12::K3::P0",
+                "48/2024/QH15::D12::K4::P0",
+                "48/2024/QH15::D13::K1::P0",
+                "48/2024/QH15::D13::K2::P0",
+                "48/2024/QH15::D13::K3::P0",
+                "48/2024/QH15::D13::K4::P0",
+                "48/2024/QH15::D13::K5::P0",
+                "48/2024/QH15::D13::K6::P0",
+                "48/2024/QH15::D13::K7::P0",
+                "48/2024/QH15::D13::K8::P0",
+                "48/2024/QH15::D14::K1::Pa",
+                "48/2024/QH15::D14::K1::Pb",
+                "48/2024/QH15::D14::K1::Pc",
+                "48/2024/QH15::D14::K1::Pd",
+                "48/2024/QH15::D14::K1::Pe",
+                "48/2024/QH15::D14::K1::Pg",
+                "48/2024/QH15::D14::K1::Pđ",
+                "48/2024/QH15::D14::K2::Pa",
+                "48/2024/QH15::D14::K2::Pb",
+                "48/2024/QH15::D14::K2::Pc",
+                "48/2024/QH15::D14::K3::P0",
+                "48/2024/QH15::D14::K4::P0",
+                "48/2024/QH15::D15::K10::P0",
+                "48/2024/QH15::D15::K11::P0",
+                "48/2024/QH15::D15::K1::Pa",
+                "48/2024/QH15::D15::K1::Pb",
+                "48/2024/QH15::D15::K2::Pa",
+                "48/2024/QH15::D15::K2::Pb",
+                "48/2024/QH15::D15::K3::P0",
+                "48/2024/QH15::D15::K4::P0",
+                "48/2024/QH15::D15::K5::P0",
+                "48/2024/QH15::D15::K6::Pa",
+                "48/2024/QH15::D15::K6::Pb",
+                "48/2024/QH15::D15::K7::P0",
+                "48/2024/QH15::D15::K8::P0",
+                "48/2024/QH15::D15::K9::Pa",
+                "48/2024/QH15::D15::K9::Pb",
+                "48/2024/QH15::D15::K9::Pc",
+                "48/2024/QH15::D16::K1::Pa",
+                "48/2024/QH15::D16::K1::Pb",
+                "48/2024/QH15::D16::K2::P0",
+                "48/2024/QH15::D17::K0::P0",
+                "48/2024/QH15::D18::K1::P0",
+                "48/2024/QH15::D18::K2::P0",
+                "48/2024/QH15::D18::K3::P0",
+                "48/2024/QH15::D1::K0::P0",
+                "48/2024/QH15::D2::K0::P0",
+                "48/2024/QH15::D3::K0::P0",
+                "48/2024/QH15::D4::K1::P0",
+                "48/2024/QH15::D4::K2::P0",
+                "48/2024/QH15::D4::K3::P0",
+                "48/2024/QH15::D4::K4::P0",
+                "48/2024/QH15::D4::K5::P0",
+                "48/2024/QH15::D4::K6::P0",
+                "48/2024/QH15::D5::K10::Pa",
+                "48/2024/QH15::D5::K10::Pb",
+                "48/2024/QH15::D5::K11::P0",
+                "48/2024/QH15::D5::K12::P0",
+                "48/2024/QH15::D5::K13::P0",
+                "48/2024/QH15::D5::K14::P0",
+                "48/2024/QH15::D5::K15::P0",
+                "48/2024/QH15::D5::K16::P0",
+                "48/2024/QH15::D5::K17::P0",
+                "48/2024/QH15::D5::K18::P0",
+                "48/2024/QH15::D5::K19::P0",
+                "48/2024/QH15::D5::K1::P0",
+                "48/2024/QH15::D5::K20::P0",
+                "48/2024/QH15::D5::K21::P0",
+                "48/2024/QH15::D5::K22::P0",
+                "48/2024/QH15::D5::K23::P0",
+                "48/2024/QH15::D5::K24::P0",
+                "48/2024/QH15::D5::K25::P0",
+                "48/2024/QH15::D5::K26::Pa",
+                "48/2024/QH15::D5::K26::Pb",
+                "48/2024/QH15::D5::K26::Pc",
+                "48/2024/QH15::D5::K26::Pd",
+                "48/2024/QH15::D5::K26::Pe",
+                "48/2024/QH15::D5::K26::Pđ",
+                "48/2024/QH15::D5::K27::P0",
+                "48/2024/QH15::D5::K28::P0",
+                "48/2024/QH15::D5::K2::P0",
+                "48/2024/QH15::D5::K3::P0",
+                "48/2024/QH15::D5::K4::P0",
+                "48/2024/QH15::D5::K5::P0",
+                "48/2024/QH15::D5::K6::P0",
+                "48/2024/QH15::D5::K7::P0",
+                "48/2024/QH15::D5::K8::P0",
+                "48/2024/QH15::D5::K9::Pa",
+                "48/2024/QH15::D5::K9::Pb",
+                "48/2024/QH15::D5::K9::Pc",
+                "48/2024/QH15::D5::K9::Pd",
+                "48/2024/QH15::D5::K9::Pe",
+                "48/2024/QH15::D5::K9::Pg",
+                "48/2024/QH15::D5::K9::Ph",
+                "48/2024/QH15::D5::K9::Pđ",
+                "48/2024/QH15::D6::K0::P0",
+                "48/2024/QH15::D7::K1::Pa",
+                "48/2024/QH15::D7::K1::Pb",
+                "48/2024/QH15::D7::K1::Pc",
+                "48/2024/QH15::D7::K1::Pd",
+                "48/2024/QH15::D7::K1::Pe",
+                "48/2024/QH15::D7::K1::Pg",
+                "48/2024/QH15::D7::K1::Ph",
+                "48/2024/QH15::D7::K1::Pi",
+                "48/2024/QH15::D7::K1::Pk",
+                "48/2024/QH15::D7::K1::Pl",
+                "48/2024/QH15::D7::K1::Pm",
+                "48/2024/QH15::D7::K1::Pđ",
+                "48/2024/QH15::D7::K2::P0",
+                "48/2024/QH15::D7::K3::P0",
+                "48/2024/QH15::D8::K1::Pa",
+                "48/2024/QH15::D8::K1::Pb",
+                "48/2024/QH15::D8::K2::Pa",
+                "48/2024/QH15::D8::K2::Pb",
+                "48/2024/QH15::D8::K2::Pc",
+                "48/2024/QH15::D8::K2::Pd",
+                "48/2024/QH15::D8::K2::Pe",
+                "48/2024/QH15::D8::K2::Pđ",
+                "48/2024/QH15::D9::K1::Pa",
+                "48/2024/QH15::D9::K1::Pb",
+                "48/2024/QH15::D9::K1::Pc",
+                "48/2024/QH15::D9::K1::Pd",
+                "48/2024/QH15::D9::K2::Pa",
+                "48/2024/QH15::D9::K2::Pb",
+                "48/2024/QH15::D9::K2::Pc",
+                "48/2024/QH15::D9::K2::Pd",
+                "48/2024/QH15::D9::K2::Pe",
+                "48/2024/QH15::D9::K2::Pg",
+                "48/2024/QH15::D9::K2::Ph",
+                "48/2024/QH15::D9::K2::Pi",
+                "48/2024/QH15::D9::K2::Pk",
+                "48/2024/QH15::D9::K2::Pl",
+                "48/2024/QH15::D9::K2::Pm",
+                "48/2024/QH15::D9::K2::Pn",
+                "48/2024/QH15::D9::K2::Pđ",
+                "48/2024/QH15::D9::K3::P0",
+                "48/2024/QH15::D9::K4::P0",
+                "48/2024/QH15::D9::K5::P0",
+                "48/2024/QH15::D9::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1255,
+          "generation_input_tokens": 1563,
+          "two_stage_input_tokens_upper_bound": 2818
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D5::K8::P0",
+            "48/2024/QH15::D14::K1::Pg",
+            "48/2024/QH15::D5::K12::P0",
+            "48/2024/QH15::D15::K2::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 49.204354,
+          "latency_ms_p95": 97.449094,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D10::K0::P0",
+                "48/2024/QH15::D11::K1::Pa",
+                "48/2024/QH15::D11::K1::Pb",
+                "48/2024/QH15::D11::K1::Pc",
+                "48/2024/QH15::D11::K2::Pa",
+                "48/2024/QH15::D11::K2::Pb",
+                "48/2024/QH15::D11::K2::Pc",
+                "48/2024/QH15::D11::K3::P0",
+                "48/2024/QH15::D12::K1::P0",
+                "48/2024/QH15::D12::K2::Pa",
+                "48/2024/QH15::D12::K2::Pb",
+                "48/2024/QH15::D12::K2::Pc",
+                "48/2024/QH15::D12::K3::P0",
+                "48/2024/QH15::D12::K4::P0",
+                "48/2024/QH15::D13::K1::P0",
+                "48/2024/QH15::D13::K2::P0",
+                "48/2024/QH15::D13::K3::P0",
+                "48/2024/QH15::D13::K4::P0",
+                "48/2024/QH15::D13::K5::P0",
+                "48/2024/QH15::D13::K6::P0",
+                "48/2024/QH15::D13::K7::P0",
+                "48/2024/QH15::D13::K8::P0",
+                "48/2024/QH15::D14::K1::Pa",
+                "48/2024/QH15::D14::K1::Pb",
+                "48/2024/QH15::D14::K1::Pc",
+                "48/2024/QH15::D14::K1::Pd",
+                "48/2024/QH15::D14::K1::Pe",
+                "48/2024/QH15::D14::K1::Pg",
+                "48/2024/QH15::D14::K1::Pđ",
+                "48/2024/QH15::D14::K2::Pa",
+                "48/2024/QH15::D14::K2::Pb",
+                "48/2024/QH15::D14::K2::Pc",
+                "48/2024/QH15::D14::K3::P0",
+                "48/2024/QH15::D14::K4::P0",
+                "48/2024/QH15::D15::K10::P0",
+                "48/2024/QH15::D15::K11::P0",
+                "48/2024/QH15::D15::K1::Pa",
+                "48/2024/QH15::D15::K1::Pb",
+                "48/2024/QH15::D15::K2::Pa",
+                "48/2024/QH15::D15::K2::Pb",
+                "48/2024/QH15::D15::K3::P0",
+                "48/2024/QH15::D15::K4::P0",
+                "48/2024/QH15::D15::K5::P0",
+                "48/2024/QH15::D15::K6::Pa",
+                "48/2024/QH15::D15::K6::Pb",
+                "48/2024/QH15::D15::K7::P0",
+                "48/2024/QH15::D15::K8::P0",
+                "48/2024/QH15::D15::K9::Pa",
+                "48/2024/QH15::D15::K9::Pb",
+                "48/2024/QH15::D15::K9::Pc",
+                "48/2024/QH15::D16::K1::Pa",
+                "48/2024/QH15::D16::K1::Pb",
+                "48/2024/QH15::D16::K2::P0",
+                "48/2024/QH15::D17::K0::P0",
+                "48/2024/QH15::D18::K1::P0",
+                "48/2024/QH15::D18::K2::P0",
+                "48/2024/QH15::D18::K3::P0",
+                "48/2024/QH15::D1::K0::P0",
+                "48/2024/QH15::D2::K0::P0",
+                "48/2024/QH15::D3::K0::P0",
+                "48/2024/QH15::D4::K1::P0",
+                "48/2024/QH15::D4::K2::P0",
+                "48/2024/QH15::D4::K3::P0",
+                "48/2024/QH15::D4::K4::P0",
+                "48/2024/QH15::D4::K5::P0",
+                "48/2024/QH15::D4::K6::P0",
+                "48/2024/QH15::D5::K10::Pa",
+                "48/2024/QH15::D5::K10::Pb",
+                "48/2024/QH15::D5::K11::P0",
+                "48/2024/QH15::D5::K12::P0",
+                "48/2024/QH15::D5::K13::P0",
+                "48/2024/QH15::D5::K14::P0",
+                "48/2024/QH15::D5::K15::P0",
+                "48/2024/QH15::D5::K16::P0",
+                "48/2024/QH15::D5::K17::P0",
+                "48/2024/QH15::D5::K18::P0",
+                "48/2024/QH15::D5::K19::P0",
+                "48/2024/QH15::D5::K1::P0",
+                "48/2024/QH15::D5::K20::P0",
+                "48/2024/QH15::D5::K21::P0",
+                "48/2024/QH15::D5::K22::P0",
+                "48/2024/QH15::D5::K23::P0",
+                "48/2024/QH15::D5::K24::P0",
+                "48/2024/QH15::D5::K25::P0",
+                "48/2024/QH15::D5::K26::Pa",
+                "48/2024/QH15::D5::K26::Pb",
+                "48/2024/QH15::D5::K26::Pc",
+                "48/2024/QH15::D5::K26::Pd",
+                "48/2024/QH15::D5::K26::Pe",
+                "48/2024/QH15::D5::K26::Pđ",
+                "48/2024/QH15::D5::K27::P0",
+                "48/2024/QH15::D5::K28::P0",
+                "48/2024/QH15::D5::K2::P0",
+                "48/2024/QH15::D5::K3::P0",
+                "48/2024/QH15::D5::K4::P0",
+                "48/2024/QH15::D5::K5::P0",
+                "48/2024/QH15::D5::K6::P0",
+                "48/2024/QH15::D5::K7::P0",
+                "48/2024/QH15::D5::K8::P0",
+                "48/2024/QH15::D5::K9::Pa",
+                "48/2024/QH15::D5::K9::Pb",
+                "48/2024/QH15::D5::K9::Pc",
+                "48/2024/QH15::D5::K9::Pd",
+                "48/2024/QH15::D5::K9::Pe",
+                "48/2024/QH15::D5::K9::Pg",
+                "48/2024/QH15::D5::K9::Ph",
+                "48/2024/QH15::D5::K9::Pđ",
+                "48/2024/QH15::D6::K0::P0",
+                "48/2024/QH15::D7::K1::Pa",
+                "48/2024/QH15::D7::K1::Pb",
+                "48/2024/QH15::D7::K1::Pc",
+                "48/2024/QH15::D7::K1::Pd",
+                "48/2024/QH15::D7::K1::Pe",
+                "48/2024/QH15::D7::K1::Pg",
+                "48/2024/QH15::D7::K1::Ph",
+                "48/2024/QH15::D7::K1::Pi",
+                "48/2024/QH15::D7::K1::Pk",
+                "48/2024/QH15::D7::K1::Pl",
+                "48/2024/QH15::D7::K1::Pm",
+                "48/2024/QH15::D7::K1::Pđ",
+                "48/2024/QH15::D7::K2::P0",
+                "48/2024/QH15::D7::K3::P0",
+                "48/2024/QH15::D8::K1::Pa",
+                "48/2024/QH15::D8::K1::Pb",
+                "48/2024/QH15::D8::K2::Pa",
+                "48/2024/QH15::D8::K2::Pb",
+                "48/2024/QH15::D8::K2::Pc",
+                "48/2024/QH15::D8::K2::Pd",
+                "48/2024/QH15::D8::K2::Pe",
+                "48/2024/QH15::D8::K2::Pđ",
+                "48/2024/QH15::D9::K1::Pa",
+                "48/2024/QH15::D9::K1::Pb",
+                "48/2024/QH15::D9::K1::Pc",
+                "48/2024/QH15::D9::K1::Pd",
+                "48/2024/QH15::D9::K2::Pa",
+                "48/2024/QH15::D9::K2::Pb",
+                "48/2024/QH15::D9::K2::Pc",
+                "48/2024/QH15::D9::K2::Pd",
+                "48/2024/QH15::D9::K2::Pe",
+                "48/2024/QH15::D9::K2::Pg",
+                "48/2024/QH15::D9::K2::Ph",
+                "48/2024/QH15::D9::K2::Pi",
+                "48/2024/QH15::D9::K2::Pk",
+                "48/2024/QH15::D9::K2::Pl",
+                "48/2024/QH15::D9::K2::Pm",
+                "48/2024/QH15::D9::K2::Pn",
+                "48/2024/QH15::D9::K2::Pđ",
+                "48/2024/QH15::D9::K3::P0",
+                "48/2024/QH15::D9::K4::P0",
+                "48/2024/QH15::D9::K5::P0",
+                "48/2024/QH15::D9::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2655,
+          "generation_input_tokens": 2963,
+          "two_stage_input_tokens_upper_bound": 5618
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-002",
+      "case_type": "pilot",
+      "question": "Quy định nào mô tả giá trị tăng thêm qua sản xuất, lưu thông và tiêu dùng?",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "181/2025/NĐ-CP::D17::K5::P0",
+            "181/2025/NĐ-CP::D17::K3::Pd"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 53.786892,
+          "latency_ms_p95": 54.302983,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D2::K0::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1700,
+          "generation_input_tokens": 2008,
+          "two_stage_input_tokens_upper_bound": 3708
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "181/2025/NĐ-CP::D17::K5::P0",
+            "181/2025/NĐ-CP::D17::K3::Pd"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 68.792489,
+          "latency_ms_p95": 72.51789,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D2::K0::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1700,
+          "generation_input_tokens": 2008,
+          "two_stage_input_tokens_upper_bound": 3708
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "181/2025/NĐ-CP::D17::K5::P0",
+            "181/2025/NĐ-CP::D17::K3::Pd",
+            "48/2024/QH15::D5::K26::Pđ",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "181/2025/NĐ-CP::D17::K3::Pc",
+            "181/2025/NĐ-CP::D28::K5::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 53.827462,
+          "latency_ms_p95": 93.339642,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D2::K0::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3055,
+          "generation_input_tokens": 3363,
+          "two_stage_input_tokens_upper_bound": 6418
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-003",
+      "case_type": "pilot",
+      "question": "Trong bản ban hành Luật Thuế GTGT, căn cứ nào nêu hàng hóa, dịch vụ dùng cho sản xuất và kinh doanh ở Việt Nam thuộc đối tượng chịu thuế?",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 57.489528,
+          "latency_ms_p95": 61.617231,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D3::K0::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1636,
+          "generation_input_tokens": 1944,
+          "two_stage_input_tokens_upper_bound": 3580
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 87.517556,
+          "latency_ms_p95": 110.43407,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D3::K0::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1636,
+          "generation_input_tokens": 1944,
+          "two_stage_input_tokens_upper_bound": 3580
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa",
+            "219/2013/TT-BTC::D14::K4::Pb",
+            "219/2013/TT-BTC::D3::K5::P0",
+            "219/2013/TT-BTC::D4::K19::Pđ",
+            "219/2013/TT-BTC::D14::K1::P0",
+            "219/2013/TT-BTC::D14::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 58.425667,
+          "latency_ms_p95": 59.264902,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D3::K0::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 4692,
+          "generation_input_tokens": 5000,
+          "two_stage_input_tokens_upper_bound": 9692
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-004",
+      "case_type": "pilot",
+      "question": "Tra hai khoản về người nhập khẩu và nhà quản lý sàn giao dịch có chức năng thanh toán.",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0",
+            "48/2024/QH15::D4::K6::P0",
+            "181/2025/NĐ-CP::D28::K1::P0",
+            "181/2025/NĐ-CP::D3::K2::Pb",
+            "181/2025/NĐ-CP::D27::K3::Pr",
+            "181/2025/NĐ-CP::D27::K3::Pl"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 54.533895,
+          "latency_ms_p95": 94.619939,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K5::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3821,
+          "generation_input_tokens": 4129,
+          "two_stage_input_tokens_upper_bound": 7950
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 54.278389,
+          "latency_ms_p95": 63.967483,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K5::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1213,
+          "generation_input_tokens": 1521,
+          "two_stage_input_tokens_upper_bound": 2734
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0",
+            "48/2024/QH15::D4::K6::P0",
+            "181/2025/NĐ-CP::D28::K1::P0",
+            "181/2025/NĐ-CP::D3::K2::Pb",
+            "181/2025/NĐ-CP::D27::K3::Pr",
+            "181/2025/NĐ-CP::D27::K3::Pl"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 53.210411,
+          "latency_ms_p95": 93.817737,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D4::K5::P0"
+              ],
+              "best_rank": 5,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3821,
+          "generation_input_tokens": 4129,
+          "two_stage_input_tokens_upper_bound": 7950
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-005",
+      "case_type": "pilot",
+      "question": "Trong Điều 5, đoạn nào nói đến muối i-ốt và thành phần NaCl?",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 53.207292,
+          "latency_ms_p95": 58.024847,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K4::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1244,
+          "generation_input_tokens": 1552,
+          "two_stage_input_tokens_upper_bound": 2796
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 64.37436,
+          "latency_ms_p95": 119.598269,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K4::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1244,
+          "generation_input_tokens": 1552,
+          "two_stage_input_tokens_upper_bound": 2796
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0",
+            "48/2024/QH15::D5::K1::P0",
+            "48/2024/QH15::D5::K23::P0",
+            "48/2024/QH15::D5::K22::P0",
+            "123/2020/NĐ-CP::D5::K1::Pa",
+            "219/2013/TT-BTC::D5::K7::Pd"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 52.423496,
+          "latency_ms_p95": 53.028718,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K4::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1928,
+          "generation_input_tokens": 2236,
+          "two_stage_input_tokens_upper_bound": 4164
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-006",
+      "case_type": "pilot",
+      "question": "Đối chiếu điểm d với điểm đ khoản 9 Điều 5 Luật 48/2024/QH15.",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 67.602037,
+          "latency_ms_p95": 90.492008,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pd"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pđ"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1069,
+          "generation_input_tokens": 1377,
+          "two_stage_input_tokens_upper_bound": 2446
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 49.967827,
+          "latency_ms_p95": 51.086327,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pd"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pđ"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1069,
+          "generation_input_tokens": 1377,
+          "two_stage_input_tokens_upper_bound": 2446
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb",
+            "48/2024/QH15::D5::K9::Ph",
+            "48/2024/QH15::D5::K9::Pc",
+            "48/2024/QH15::D5::K9::Pg",
+            "48/2024/QH15::D5::K26::Pđ",
+            "48/2024/QH15::D5::K26::Pd"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 50.704152,
+          "latency_ms_p95": 50.707073,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pd"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pđ"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1902,
+          "generation_input_tokens": 2210,
+          "two_stage_input_tokens_upper_bound": 4112
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-007",
+      "case_type": "pilot",
+      "question": "Đơn vị cho vay không phải là tổ chức tín dụng được nhắc đến ở đâu?",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 81.646732,
+          "latency_ms_p95": 88.310809,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3585,
+          "generation_input_tokens": 3893,
+          "two_stage_input_tokens_upper_bound": 7478
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 52.935333,
+          "latency_ms_p95": 59.986705,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3585,
+          "generation_input_tokens": 3893,
+          "two_stage_input_tokens_upper_bound": 7478
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb",
+            "48/2024/QH15::D5::K9::Pa",
+            "181/2025/NĐ-CP::D4::K4::Pa",
+            "181/2025/NĐ-CP::D4::K4::Pđ",
+            "219/2013/TT-BTC::D5::K3::P0",
+            "70/2025/NĐ-CP::D1::K6::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 53.213822,
+          "latency_ms_p95": 53.571566,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K9::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 5810,
+          "generation_input_tokens": 6118,
+          "two_stage_input_tokens_upper_bound": 11928
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-008",
+      "case_type": "pilot",
+      "question": "Tìm khoản về nạo vét kênh mương phục vụ nông nghiệp.",
+      "tax_type": "VAT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 57.945112,
+          "latency_ms_p95": 61.355514,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1339,
+          "generation_input_tokens": 1647,
+          "two_stage_input_tokens_upper_bound": 2986
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 50.24154,
+          "latency_ms_p95": 89.722758,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1339,
+          "generation_input_tokens": 1647,
+          "two_stage_input_tokens_upper_bound": 2986
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0",
+            "219/2013/TT-BTC::D10::K10::P0",
+            "181/2025/NĐ-CP::D19::K6::P0",
+            "48/2024/QH15::D9::K2::Pg",
+            "219/2013/TT-BTC::D4::K7::P0",
+            "26/2015/TT-BTC::D4::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 50.240034,
+          "latency_ms_p95": 50.59118,
+          "candidate_count": 1257,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "48/2024/QH15::D5::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2580,
+          "generation_input_tokens": 2888,
+          "two_stage_input_tokens_upper_bound": 5468
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-009",
+      "case_type": "pilot",
+      "question": "Tìm quy định chung về thuế suất tại khoản 1 Điều 10 của 67 / 2025 / QH15.",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.352645,
+          "latency_ms_p95": 22.371873,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1130,
+          "generation_input_tokens": 1438,
+          "two_stage_input_tokens_upper_bound": 2568
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.552476,
+          "latency_ms_p95": 20.935512,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1130,
+          "generation_input_tokens": 1438,
+          "two_stage_input_tokens_upper_bound": 2568
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0",
+            "67/2025/QH15::D18::K4::P0",
+            "67/2025/QH15::D18::K3::Pd",
+            "67/2025/QH15::D18::K3::Pb",
+            "67/2025/QH15::D18::K3::Pa",
+            "67/2025/QH15::D15::K4::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.085216,
+          "latency_ms_p95": 20.294748,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2171,
+          "generation_input_tokens": 2479,
+          "two_stage_input_tokens_upper_bound": 4650
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-010",
+      "case_type": "pilot",
+      "question": "Hai ngưỡng doanh thu khác nhau để tra thuế suất doanh nghiệp được đặt ở những khoản nào của Điều 10?",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.866595,
+          "latency_ms_p95": 21.189622,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K3::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1327,
+          "generation_input_tokens": 1635,
+          "two_stage_input_tokens_upper_bound": 2962
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 21.346253,
+          "latency_ms_p95": 21.561092,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K3::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1327,
+          "generation_input_tokens": 1635,
+          "two_stage_input_tokens_upper_bound": 2962
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0",
+            "96/2015/TT-BTC::D10::K5::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "96/2015/TT-BTC::D10::K3::Pđ",
+            "96/2015/TT-BTC::D10::K1::P0",
+            "96/2015/TT-BTC::D10::K4::Pa"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 31.141336,
+          "latency_ms_p95": 34.188161,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K2::P0"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K3::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3046,
+          "generation_input_tokens": 3354,
+          "two_stage_input_tokens_upper_bound": 6400
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-011",
+      "case_type": "pilot",
+      "question": "Tìm đoạn nói đến điều kiện khai thác và trữ lượng mỏ trong hợp đồng dầu khí.",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.60438,
+          "latency_ms_p95": 29.972272,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1530,
+          "generation_input_tokens": 1838,
+          "two_stage_input_tokens_upper_bound": 3368
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.026143,
+          "latency_ms_p95": 21.323207,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1530,
+          "generation_input_tokens": 1838,
+          "two_stage_input_tokens_upper_bound": 3368
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa",
+            "67/2025/QH15::D18::K3::Pb",
+            "67/2025/QH15::D9::K2::Pk",
+            "96/2015/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D2::K3::Pa",
+            "67/2025/QH15::D10::K4::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.840421,
+          "latency_ms_p95": 22.441381,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pa"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3090,
+          "generation_input_tokens": 3398,
+          "two_stage_input_tokens_upper_bound": 6488
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-012",
+      "case_type": "pilot",
+      "question": "Tìm căn cứ đề cập bạch kim, vàng và đất hiếm trong phần thuế suất.",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 26.046228,
+          "latency_ms_p95": 63.844441,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1339,
+          "generation_input_tokens": 1647,
+          "two_stage_input_tokens_upper_bound": 2986
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.98624,
+          "latency_ms_p95": 21.197025,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1339,
+          "generation_input_tokens": 1647,
+          "two_stage_input_tokens_upper_bound": 2986
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "78/2014/TT-BTC::D19::K2::P0",
+            "96/2015/TT-BTC::D11::K2::Pc",
+            "78/2014/TT-BTC::D17::K2::P0",
+            "78/2014/TT-BTC::D11::K2::P0",
+            "78/2014/TT-BTC::D17::K3::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.404094,
+          "latency_ms_p95": 29.143305,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D10::K4::Pb"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3692,
+          "generation_input_tokens": 4000,
+          "two_stage_input_tokens_upper_bound": 7692
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-013",
+      "case_type": "pilot",
+      "question": "Định vị công thức tính số thuế thu nhập doanh nghiệp phải nộp trong kỳ.",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.679835,
+          "latency_ms_p95": 21.775855,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K1::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2888,
+          "generation_input_tokens": 3196,
+          "two_stage_input_tokens_upper_bound": 6084
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.083277,
+          "latency_ms_p95": 23.24164,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K1::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2888,
+          "generation_input_tokens": 3196,
+          "two_stage_input_tokens_upper_bound": 6084
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0",
+            "96/2015/TT-BTC::D9::K0::P0",
+            "67/2025/QH15::D3::K4::P0",
+            "78/2014/TT-BTC::D11::K1::P0",
+            "78/2014/TT-BTC::D10::K2::P0",
+            "67/2025/QH15::D3::K5::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.399462,
+          "latency_ms_p95": 21.90885,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K1::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 4167,
+          "generation_input_tokens": 4475,
+          "two_stage_input_tokens_upper_bound": 8642
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-014",
+      "case_type": "pilot",
+      "question": "Phân biệt điểm b và điểm c khoản 2 Điều 11 Luật 67/2025/QH15.",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D13::K4::Pc",
+            "67/2025/QH15::D9::K3::P0",
+            "67/2025/QH15::D14::K6::Pc",
+            "67/2025/QH15::D13::K2::Pc",
+            "67/2025/QH15::D4::K14::Pc",
+            "67/2025/QH15::D9::K2::Pc"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.141413,
+          "latency_ms_p95": 21.122262,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pb"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1873,
+          "generation_input_tokens": 2181,
+          "two_stage_input_tokens_upper_bound": 4054
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D13::K4::Pc"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.096983,
+          "latency_ms_p95": 20.408025,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pb"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1149,
+          "generation_input_tokens": 1457,
+          "two_stage_input_tokens_upper_bound": 2606
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D13::K4::Pc",
+            "67/2025/QH15::D9::K3::P0",
+            "67/2025/QH15::D14::K6::Pc",
+            "67/2025/QH15::D13::K2::Pc",
+            "67/2025/QH15::D4::K14::Pc",
+            "67/2025/QH15::D9::K2::Pc"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 20.130021,
+          "latency_ms_p95": 21.441072,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pb"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1873,
+          "generation_input_tokens": 2181,
+          "two_stage_input_tokens_upper_bound": 4054
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-015",
+      "case_type": "pilot",
+      "question": "Trường hợp hợp tác xã hạch toán được doanh thu nhưng không xác định được chi phí nằm ở đoạn nào?",
+      "tax_type": "CIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 22.33991,
+          "latency_ms_p95": 23.512958,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2102,
+          "generation_input_tokens": 2410,
+          "two_stage_input_tokens_upper_bound": 4512
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.048424,
+          "latency_ms_p95": 21.115536,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2102,
+          "generation_input_tokens": 2410,
+          "two_stage_input_tokens_upper_bound": 4512
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg",
+            "78/2014/TT-BTC::D13::K0::P0",
+            "67/2025/QH15::D18::K2::P0",
+            "78/2014/TT-BTC::D6::K2::Pb",
+            "78/2014/TT-BTC::D6::K2::Pb",
+            "78/2014/TT-BTC::D14::K2::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.025115,
+          "latency_ms_p95": 21.41069,
+          "candidate_count": 373,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "67/2025/QH15::D11::K2::Pc"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 9264,
+          "generation_input_tokens": 9572,
+          "two_stage_input_tokens_upper_bound": 18836
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-016",
+      "case_type": "pilot",
+      "question": "Tìm nguồn có số hiệu 109 / 2025 / QH15.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 27.694952,
+          "latency_ms_p95": 28.200098,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D10::K1::Pa",
+                "109/2025/QH15::D10::K1::Pb",
+                "109/2025/QH15::D10::K2::P0",
+                "109/2025/QH15::D10::K3::P0",
+                "109/2025/QH15::D10::K4::Pa",
+                "109/2025/QH15::D10::K4::Pb",
+                "109/2025/QH15::D11::K1::Pa",
+                "109/2025/QH15::D11::K1::Pb",
+                "109/2025/QH15::D11::K1::Pc",
+                "109/2025/QH15::D11::K2::P0",
+                "109/2025/QH15::D11::K3::P0",
+                "109/2025/QH15::D11::K4::P0",
+                "109/2025/QH15::D12::K1::P0",
+                "109/2025/QH15::D12::K2::P0",
+                "109/2025/QH15::D12::K3::P0",
+                "109/2025/QH15::D12::K4::P0",
+                "109/2025/QH15::D13::K1::P0",
+                "109/2025/QH15::D13::K2::P0",
+                "109/2025/QH15::D13::K3::P0",
+                "109/2025/QH15::D13::K4::P0",
+                "109/2025/QH15::D14::K1::P0",
+                "109/2025/QH15::D14::K2::P0",
+                "109/2025/QH15::D14::K3::P0",
+                "109/2025/QH15::D15::K1::P0",
+                "109/2025/QH15::D15::K2::P0",
+                "109/2025/QH15::D15::K3::P0",
+                "109/2025/QH15::D16::K1::P0",
+                "109/2025/QH15::D16::K2::P0",
+                "109/2025/QH15::D16::K3::P0",
+                "109/2025/QH15::D17::K1::P0",
+                "109/2025/QH15::D17::K2::P0",
+                "109/2025/QH15::D18::K1::P0",
+                "109/2025/QH15::D18::K2::P0",
+                "109/2025/QH15::D18::K3::Pa",
+                "109/2025/QH15::D18::K3::Pb",
+                "109/2025/QH15::D18::K4::P0",
+                "109/2025/QH15::D19::K1::P0",
+                "109/2025/QH15::D19::K2::P0",
+                "109/2025/QH15::D19::K3::P0",
+                "109/2025/QH15::D19::K4::P0",
+                "109/2025/QH15::D1::K0::P0",
+                "109/2025/QH15::D20::K1::P0",
+                "109/2025/QH15::D20::K2::P0",
+                "109/2025/QH15::D20::K3::Pa",
+                "109/2025/QH15::D20::K3::Pb",
+                "109/2025/QH15::D20::K3::Pc",
+                "109/2025/QH15::D20::K3::Pd",
+                "109/2025/QH15::D20::K3::Pđ",
+                "109/2025/QH15::D21::K0::P0",
+                "109/2025/QH15::D22::K0::P0",
+                "109/2025/QH15::D23::K1::P0",
+                "109/2025/QH15::D23::K2::P0",
+                "109/2025/QH15::D23::K3::P0",
+                "109/2025/QH15::D24::K1::P0",
+                "109/2025/QH15::D24::K2::P0",
+                "109/2025/QH15::D25::K1::P0",
+                "109/2025/QH15::D25::K2::P0",
+                "109/2025/QH15::D26::K0::P0",
+                "109/2025/QH15::D27::K1::P0",
+                "109/2025/QH15::D27::K2::P0",
+                "109/2025/QH15::D27::K3::P0",
+                "109/2025/QH15::D28::K1::P0",
+                "109/2025/QH15::D28::K2::P0",
+                "109/2025/QH15::D28::K3::P0",
+                "109/2025/QH15::D28::K4::P0",
+                "109/2025/QH15::D28::K5::P0",
+                "109/2025/QH15::D29::K1::P0",
+                "109/2025/QH15::D29::K2::P0",
+                "109/2025/QH15::D29::K3::P0",
+                "109/2025/QH15::D29::K4::P0",
+                "109/2025/QH15::D2::K1::P0",
+                "109/2025/QH15::D2::K2::Pa",
+                "109/2025/QH15::D2::K2::Pb",
+                "109/2025/QH15::D2::K3::P0",
+                "109/2025/QH15::D2::K4::P0",
+                "109/2025/QH15::D3::K10::Pa",
+                "109/2025/QH15::D3::K10::Pb",
+                "109/2025/QH15::D3::K10::Pc",
+                "109/2025/QH15::D3::K10::Pd",
+                "109/2025/QH15::D3::K10::Pđ",
+                "109/2025/QH15::D3::K11::P0",
+                "109/2025/QH15::D3::K1::Pa",
+                "109/2025/QH15::D3::K1::Pb",
+                "109/2025/QH15::D3::K1::Pc",
+                "109/2025/QH15::D3::K1::Pđ",
+                "109/2025/QH15::D3::K2::Pa",
+                "109/2025/QH15::D3::K2::Pb",
+                "109/2025/QH15::D3::K2::Pc",
+                "109/2025/QH15::D3::K3::Pa",
+                "109/2025/QH15::D3::K3::Pb",
+                "109/2025/QH15::D3::K3::Pc",
+                "109/2025/QH15::D3::K4::Pa",
+                "109/2025/QH15::D3::K4::Pb",
+                "109/2025/QH15::D3::K4::Pc",
+                "109/2025/QH15::D3::K5::Pa",
+                "109/2025/QH15::D3::K5::Pb",
+                "109/2025/QH15::D3::K5::Pc",
+                "109/2025/QH15::D3::K5::Pd",
+                "109/2025/QH15::D3::K6::Pa",
+                "109/2025/QH15::D3::K6::Pb",
+                "109/2025/QH15::D3::K6::Pc",
+                "109/2025/QH15::D3::K6::Pd",
+                "109/2025/QH15::D3::K7::Pa",
+                "109/2025/QH15::D3::K7::Pb",
+                "109/2025/QH15::D3::K8::P0",
+                "109/2025/QH15::D3::K9::P0",
+                "109/2025/QH15::D4::K10::Pa",
+                "109/2025/QH15::D4::K10::Pb",
+                "109/2025/QH15::D4::K11::P0",
+                "109/2025/QH15::D4::K12::P0",
+                "109/2025/QH15::D4::K13::P0",
+                "109/2025/QH15::D4::K14::P0",
+                "109/2025/QH15::D4::K15::P0",
+                "109/2025/QH15::D4::K16::P0",
+                "109/2025/QH15::D4::K17::P0",
+                "109/2025/QH15::D4::K18::P0",
+                "109/2025/QH15::D4::K19::P0",
+                "109/2025/QH15::D4::K1::P0",
+                "109/2025/QH15::D4::K20::P0",
+                "109/2025/QH15::D4::K21::P0",
+                "109/2025/QH15::D4::K22::P0",
+                "109/2025/QH15::D4::K2::P0",
+                "109/2025/QH15::D4::K3::P0",
+                "109/2025/QH15::D4::K4::P0",
+                "109/2025/QH15::D4::K5::P0",
+                "109/2025/QH15::D4::K6::P0",
+                "109/2025/QH15::D4::K7::P0",
+                "109/2025/QH15::D4::K8::P0",
+                "109/2025/QH15::D4::K9::P0",
+                "109/2025/QH15::D5::K1::P0",
+                "109/2025/QH15::D5::K2::Pa",
+                "109/2025/QH15::D5::K2::Pb",
+                "109/2025/QH15::D5::K2::Pc",
+                "109/2025/QH15::D5::K3::P0",
+                "109/2025/QH15::D5::K4::P0",
+                "109/2025/QH15::D5::K5::P0",
+                "109/2025/QH15::D5::K6::P0",
+                "109/2025/QH15::D6::K0::P0",
+                "109/2025/QH15::D7::K1::P0",
+                "109/2025/QH15::D7::K2::Pa",
+                "109/2025/QH15::D7::K2::Pb",
+                "109/2025/QH15::D7::K2::Pc",
+                "109/2025/QH15::D7::K2::Pd",
+                "109/2025/QH15::D7::K3::Pa",
+                "109/2025/QH15::D7::K3::Pb",
+                "109/2025/QH15::D7::K3::Pc",
+                "109/2025/QH15::D7::K3::Pd",
+                "109/2025/QH15::D7::K3::Pe",
+                "109/2025/QH15::D7::K3::Pđ",
+                "109/2025/QH15::D7::K4::P0",
+                "109/2025/QH15::D7::K5::P0",
+                "109/2025/QH15::D8::K1::P0",
+                "109/2025/QH15::D8::K2::P0",
+                "109/2025/QH15::D8::K3::P0",
+                "109/2025/QH15::D9::K1::P0",
+                "109/2025/QH15::D9::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1172,
+          "generation_input_tokens": 1480,
+          "two_stage_input_tokens_upper_bound": 2652
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 16.758024,
+          "latency_ms_p95": 16.865328,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D10::K1::Pa",
+                "109/2025/QH15::D10::K1::Pb",
+                "109/2025/QH15::D10::K2::P0",
+                "109/2025/QH15::D10::K3::P0",
+                "109/2025/QH15::D10::K4::Pa",
+                "109/2025/QH15::D10::K4::Pb",
+                "109/2025/QH15::D11::K1::Pa",
+                "109/2025/QH15::D11::K1::Pb",
+                "109/2025/QH15::D11::K1::Pc",
+                "109/2025/QH15::D11::K2::P0",
+                "109/2025/QH15::D11::K3::P0",
+                "109/2025/QH15::D11::K4::P0",
+                "109/2025/QH15::D12::K1::P0",
+                "109/2025/QH15::D12::K2::P0",
+                "109/2025/QH15::D12::K3::P0",
+                "109/2025/QH15::D12::K4::P0",
+                "109/2025/QH15::D13::K1::P0",
+                "109/2025/QH15::D13::K2::P0",
+                "109/2025/QH15::D13::K3::P0",
+                "109/2025/QH15::D13::K4::P0",
+                "109/2025/QH15::D14::K1::P0",
+                "109/2025/QH15::D14::K2::P0",
+                "109/2025/QH15::D14::K3::P0",
+                "109/2025/QH15::D15::K1::P0",
+                "109/2025/QH15::D15::K2::P0",
+                "109/2025/QH15::D15::K3::P0",
+                "109/2025/QH15::D16::K1::P0",
+                "109/2025/QH15::D16::K2::P0",
+                "109/2025/QH15::D16::K3::P0",
+                "109/2025/QH15::D17::K1::P0",
+                "109/2025/QH15::D17::K2::P0",
+                "109/2025/QH15::D18::K1::P0",
+                "109/2025/QH15::D18::K2::P0",
+                "109/2025/QH15::D18::K3::Pa",
+                "109/2025/QH15::D18::K3::Pb",
+                "109/2025/QH15::D18::K4::P0",
+                "109/2025/QH15::D19::K1::P0",
+                "109/2025/QH15::D19::K2::P0",
+                "109/2025/QH15::D19::K3::P0",
+                "109/2025/QH15::D19::K4::P0",
+                "109/2025/QH15::D1::K0::P0",
+                "109/2025/QH15::D20::K1::P0",
+                "109/2025/QH15::D20::K2::P0",
+                "109/2025/QH15::D20::K3::Pa",
+                "109/2025/QH15::D20::K3::Pb",
+                "109/2025/QH15::D20::K3::Pc",
+                "109/2025/QH15::D20::K3::Pd",
+                "109/2025/QH15::D20::K3::Pđ",
+                "109/2025/QH15::D21::K0::P0",
+                "109/2025/QH15::D22::K0::P0",
+                "109/2025/QH15::D23::K1::P0",
+                "109/2025/QH15::D23::K2::P0",
+                "109/2025/QH15::D23::K3::P0",
+                "109/2025/QH15::D24::K1::P0",
+                "109/2025/QH15::D24::K2::P0",
+                "109/2025/QH15::D25::K1::P0",
+                "109/2025/QH15::D25::K2::P0",
+                "109/2025/QH15::D26::K0::P0",
+                "109/2025/QH15::D27::K1::P0",
+                "109/2025/QH15::D27::K2::P0",
+                "109/2025/QH15::D27::K3::P0",
+                "109/2025/QH15::D28::K1::P0",
+                "109/2025/QH15::D28::K2::P0",
+                "109/2025/QH15::D28::K3::P0",
+                "109/2025/QH15::D28::K4::P0",
+                "109/2025/QH15::D28::K5::P0",
+                "109/2025/QH15::D29::K1::P0",
+                "109/2025/QH15::D29::K2::P0",
+                "109/2025/QH15::D29::K3::P0",
+                "109/2025/QH15::D29::K4::P0",
+                "109/2025/QH15::D2::K1::P0",
+                "109/2025/QH15::D2::K2::Pa",
+                "109/2025/QH15::D2::K2::Pb",
+                "109/2025/QH15::D2::K3::P0",
+                "109/2025/QH15::D2::K4::P0",
+                "109/2025/QH15::D3::K10::Pa",
+                "109/2025/QH15::D3::K10::Pb",
+                "109/2025/QH15::D3::K10::Pc",
+                "109/2025/QH15::D3::K10::Pd",
+                "109/2025/QH15::D3::K10::Pđ",
+                "109/2025/QH15::D3::K11::P0",
+                "109/2025/QH15::D3::K1::Pa",
+                "109/2025/QH15::D3::K1::Pb",
+                "109/2025/QH15::D3::K1::Pc",
+                "109/2025/QH15::D3::K1::Pđ",
+                "109/2025/QH15::D3::K2::Pa",
+                "109/2025/QH15::D3::K2::Pb",
+                "109/2025/QH15::D3::K2::Pc",
+                "109/2025/QH15::D3::K3::Pa",
+                "109/2025/QH15::D3::K3::Pb",
+                "109/2025/QH15::D3::K3::Pc",
+                "109/2025/QH15::D3::K4::Pa",
+                "109/2025/QH15::D3::K4::Pb",
+                "109/2025/QH15::D3::K4::Pc",
+                "109/2025/QH15::D3::K5::Pa",
+                "109/2025/QH15::D3::K5::Pb",
+                "109/2025/QH15::D3::K5::Pc",
+                "109/2025/QH15::D3::K5::Pd",
+                "109/2025/QH15::D3::K6::Pa",
+                "109/2025/QH15::D3::K6::Pb",
+                "109/2025/QH15::D3::K6::Pc",
+                "109/2025/QH15::D3::K6::Pd",
+                "109/2025/QH15::D3::K7::Pa",
+                "109/2025/QH15::D3::K7::Pb",
+                "109/2025/QH15::D3::K8::P0",
+                "109/2025/QH15::D3::K9::P0",
+                "109/2025/QH15::D4::K10::Pa",
+                "109/2025/QH15::D4::K10::Pb",
+                "109/2025/QH15::D4::K11::P0",
+                "109/2025/QH15::D4::K12::P0",
+                "109/2025/QH15::D4::K13::P0",
+                "109/2025/QH15::D4::K14::P0",
+                "109/2025/QH15::D4::K15::P0",
+                "109/2025/QH15::D4::K16::P0",
+                "109/2025/QH15::D4::K17::P0",
+                "109/2025/QH15::D4::K18::P0",
+                "109/2025/QH15::D4::K19::P0",
+                "109/2025/QH15::D4::K1::P0",
+                "109/2025/QH15::D4::K20::P0",
+                "109/2025/QH15::D4::K21::P0",
+                "109/2025/QH15::D4::K22::P0",
+                "109/2025/QH15::D4::K2::P0",
+                "109/2025/QH15::D4::K3::P0",
+                "109/2025/QH15::D4::K4::P0",
+                "109/2025/QH15::D4::K5::P0",
+                "109/2025/QH15::D4::K6::P0",
+                "109/2025/QH15::D4::K7::P0",
+                "109/2025/QH15::D4::K8::P0",
+                "109/2025/QH15::D4::K9::P0",
+                "109/2025/QH15::D5::K1::P0",
+                "109/2025/QH15::D5::K2::Pa",
+                "109/2025/QH15::D5::K2::Pb",
+                "109/2025/QH15::D5::K2::Pc",
+                "109/2025/QH15::D5::K3::P0",
+                "109/2025/QH15::D5::K4::P0",
+                "109/2025/QH15::D5::K5::P0",
+                "109/2025/QH15::D5::K6::P0",
+                "109/2025/QH15::D6::K0::P0",
+                "109/2025/QH15::D7::K1::P0",
+                "109/2025/QH15::D7::K2::Pa",
+                "109/2025/QH15::D7::K2::Pb",
+                "109/2025/QH15::D7::K2::Pc",
+                "109/2025/QH15::D7::K2::Pd",
+                "109/2025/QH15::D7::K3::Pa",
+                "109/2025/QH15::D7::K3::Pb",
+                "109/2025/QH15::D7::K3::Pc",
+                "109/2025/QH15::D7::K3::Pd",
+                "109/2025/QH15::D7::K3::Pe",
+                "109/2025/QH15::D7::K3::Pđ",
+                "109/2025/QH15::D7::K4::P0",
+                "109/2025/QH15::D7::K5::P0",
+                "109/2025/QH15::D8::K1::P0",
+                "109/2025/QH15::D8::K2::P0",
+                "109/2025/QH15::D8::K3::P0",
+                "109/2025/QH15::D9::K1::P0",
+                "109/2025/QH15::D9::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1172,
+          "generation_input_tokens": 1480,
+          "two_stage_input_tokens_upper_bound": 2652
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "109/2025/QH15::D4::K20::P0",
+            "109/2025/QH15::D2::K2::Pb",
+            "109/2025/QH15::D7::K3::Pđ",
+            "109/2025/QH15::D10::K4::Pb"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 19.592825,
+          "latency_ms_p95": 26.585009,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D10::K1::Pa",
+                "109/2025/QH15::D10::K1::Pb",
+                "109/2025/QH15::D10::K2::P0",
+                "109/2025/QH15::D10::K3::P0",
+                "109/2025/QH15::D10::K4::Pa",
+                "109/2025/QH15::D10::K4::Pb",
+                "109/2025/QH15::D11::K1::Pa",
+                "109/2025/QH15::D11::K1::Pb",
+                "109/2025/QH15::D11::K1::Pc",
+                "109/2025/QH15::D11::K2::P0",
+                "109/2025/QH15::D11::K3::P0",
+                "109/2025/QH15::D11::K4::P0",
+                "109/2025/QH15::D12::K1::P0",
+                "109/2025/QH15::D12::K2::P0",
+                "109/2025/QH15::D12::K3::P0",
+                "109/2025/QH15::D12::K4::P0",
+                "109/2025/QH15::D13::K1::P0",
+                "109/2025/QH15::D13::K2::P0",
+                "109/2025/QH15::D13::K3::P0",
+                "109/2025/QH15::D13::K4::P0",
+                "109/2025/QH15::D14::K1::P0",
+                "109/2025/QH15::D14::K2::P0",
+                "109/2025/QH15::D14::K3::P0",
+                "109/2025/QH15::D15::K1::P0",
+                "109/2025/QH15::D15::K2::P0",
+                "109/2025/QH15::D15::K3::P0",
+                "109/2025/QH15::D16::K1::P0",
+                "109/2025/QH15::D16::K2::P0",
+                "109/2025/QH15::D16::K3::P0",
+                "109/2025/QH15::D17::K1::P0",
+                "109/2025/QH15::D17::K2::P0",
+                "109/2025/QH15::D18::K1::P0",
+                "109/2025/QH15::D18::K2::P0",
+                "109/2025/QH15::D18::K3::Pa",
+                "109/2025/QH15::D18::K3::Pb",
+                "109/2025/QH15::D18::K4::P0",
+                "109/2025/QH15::D19::K1::P0",
+                "109/2025/QH15::D19::K2::P0",
+                "109/2025/QH15::D19::K3::P0",
+                "109/2025/QH15::D19::K4::P0",
+                "109/2025/QH15::D1::K0::P0",
+                "109/2025/QH15::D20::K1::P0",
+                "109/2025/QH15::D20::K2::P0",
+                "109/2025/QH15::D20::K3::Pa",
+                "109/2025/QH15::D20::K3::Pb",
+                "109/2025/QH15::D20::K3::Pc",
+                "109/2025/QH15::D20::K3::Pd",
+                "109/2025/QH15::D20::K3::Pđ",
+                "109/2025/QH15::D21::K0::P0",
+                "109/2025/QH15::D22::K0::P0",
+                "109/2025/QH15::D23::K1::P0",
+                "109/2025/QH15::D23::K2::P0",
+                "109/2025/QH15::D23::K3::P0",
+                "109/2025/QH15::D24::K1::P0",
+                "109/2025/QH15::D24::K2::P0",
+                "109/2025/QH15::D25::K1::P0",
+                "109/2025/QH15::D25::K2::P0",
+                "109/2025/QH15::D26::K0::P0",
+                "109/2025/QH15::D27::K1::P0",
+                "109/2025/QH15::D27::K2::P0",
+                "109/2025/QH15::D27::K3::P0",
+                "109/2025/QH15::D28::K1::P0",
+                "109/2025/QH15::D28::K2::P0",
+                "109/2025/QH15::D28::K3::P0",
+                "109/2025/QH15::D28::K4::P0",
+                "109/2025/QH15::D28::K5::P0",
+                "109/2025/QH15::D29::K1::P0",
+                "109/2025/QH15::D29::K2::P0",
+                "109/2025/QH15::D29::K3::P0",
+                "109/2025/QH15::D29::K4::P0",
+                "109/2025/QH15::D2::K1::P0",
+                "109/2025/QH15::D2::K2::Pa",
+                "109/2025/QH15::D2::K2::Pb",
+                "109/2025/QH15::D2::K3::P0",
+                "109/2025/QH15::D2::K4::P0",
+                "109/2025/QH15::D3::K10::Pa",
+                "109/2025/QH15::D3::K10::Pb",
+                "109/2025/QH15::D3::K10::Pc",
+                "109/2025/QH15::D3::K10::Pd",
+                "109/2025/QH15::D3::K10::Pđ",
+                "109/2025/QH15::D3::K11::P0",
+                "109/2025/QH15::D3::K1::Pa",
+                "109/2025/QH15::D3::K1::Pb",
+                "109/2025/QH15::D3::K1::Pc",
+                "109/2025/QH15::D3::K1::Pđ",
+                "109/2025/QH15::D3::K2::Pa",
+                "109/2025/QH15::D3::K2::Pb",
+                "109/2025/QH15::D3::K2::Pc",
+                "109/2025/QH15::D3::K3::Pa",
+                "109/2025/QH15::D3::K3::Pb",
+                "109/2025/QH15::D3::K3::Pc",
+                "109/2025/QH15::D3::K4::Pa",
+                "109/2025/QH15::D3::K4::Pb",
+                "109/2025/QH15::D3::K4::Pc",
+                "109/2025/QH15::D3::K5::Pa",
+                "109/2025/QH15::D3::K5::Pb",
+                "109/2025/QH15::D3::K5::Pc",
+                "109/2025/QH15::D3::K5::Pd",
+                "109/2025/QH15::D3::K6::Pa",
+                "109/2025/QH15::D3::K6::Pb",
+                "109/2025/QH15::D3::K6::Pc",
+                "109/2025/QH15::D3::K6::Pd",
+                "109/2025/QH15::D3::K7::Pa",
+                "109/2025/QH15::D3::K7::Pb",
+                "109/2025/QH15::D3::K8::P0",
+                "109/2025/QH15::D3::K9::P0",
+                "109/2025/QH15::D4::K10::Pa",
+                "109/2025/QH15::D4::K10::Pb",
+                "109/2025/QH15::D4::K11::P0",
+                "109/2025/QH15::D4::K12::P0",
+                "109/2025/QH15::D4::K13::P0",
+                "109/2025/QH15::D4::K14::P0",
+                "109/2025/QH15::D4::K15::P0",
+                "109/2025/QH15::D4::K16::P0",
+                "109/2025/QH15::D4::K17::P0",
+                "109/2025/QH15::D4::K18::P0",
+                "109/2025/QH15::D4::K19::P0",
+                "109/2025/QH15::D4::K1::P0",
+                "109/2025/QH15::D4::K20::P0",
+                "109/2025/QH15::D4::K21::P0",
+                "109/2025/QH15::D4::K22::P0",
+                "109/2025/QH15::D4::K2::P0",
+                "109/2025/QH15::D4::K3::P0",
+                "109/2025/QH15::D4::K4::P0",
+                "109/2025/QH15::D4::K5::P0",
+                "109/2025/QH15::D4::K6::P0",
+                "109/2025/QH15::D4::K7::P0",
+                "109/2025/QH15::D4::K8::P0",
+                "109/2025/QH15::D4::K9::P0",
+                "109/2025/QH15::D5::K1::P0",
+                "109/2025/QH15::D5::K2::Pa",
+                "109/2025/QH15::D5::K2::Pb",
+                "109/2025/QH15::D5::K2::Pc",
+                "109/2025/QH15::D5::K3::P0",
+                "109/2025/QH15::D5::K4::P0",
+                "109/2025/QH15::D5::K5::P0",
+                "109/2025/QH15::D5::K6::P0",
+                "109/2025/QH15::D6::K0::P0",
+                "109/2025/QH15::D7::K1::P0",
+                "109/2025/QH15::D7::K2::Pa",
+                "109/2025/QH15::D7::K2::Pb",
+                "109/2025/QH15::D7::K2::Pc",
+                "109/2025/QH15::D7::K2::Pd",
+                "109/2025/QH15::D7::K3::Pa",
+                "109/2025/QH15::D7::K3::Pb",
+                "109/2025/QH15::D7::K3::Pc",
+                "109/2025/QH15::D7::K3::Pd",
+                "109/2025/QH15::D7::K3::Pe",
+                "109/2025/QH15::D7::K3::Pđ",
+                "109/2025/QH15::D7::K4::P0",
+                "109/2025/QH15::D7::K5::P0",
+                "109/2025/QH15::D8::K1::P0",
+                "109/2025/QH15::D8::K2::P0",
+                "109/2025/QH15::D8::K3::P0",
+                "109/2025/QH15::D9::K1::P0",
+                "109/2025/QH15::D9::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2070,
+          "generation_input_tokens": 2378,
+          "two_stage_input_tokens_upper_bound": 4448
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-017",
+      "case_type": "pilot",
+      "question": "Ở Điều 4, khoản nào đề cập tiền người thân gửi về dưới dạng kiều hối?",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.263421,
+          "latency_ms_p95": 18.411825,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K7::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1025,
+          "generation_input_tokens": 1333,
+          "two_stage_input_tokens_upper_bound": 2358
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.562537,
+          "latency_ms_p95": 18.977861,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K7::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1025,
+          "generation_input_tokens": 1333,
+          "two_stage_input_tokens_upper_bound": 2358
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D4::K14::P0",
+            "109/2025/QH15::D4::K17::P0",
+            "109/2025/QH15::D4::K8::P0",
+            "111/2013/TT-BTC::D4::K2::P0",
+            "109/2025/QH15::D4::K11::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.565758,
+          "latency_ms_p95": 18.638161,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K7::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1714,
+          "generation_input_tokens": 2022,
+          "two_stage_input_tokens_upper_bound": 3736
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-018",
+      "case_type": "pilot",
+      "question": "Tra hai căn cứ về học bổng từ ngân sách và học bổng theo chương trình khuyến học của tổ chức.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 19.489135,
+          "latency_ms_p95": 19.958993,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pa"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2178,
+          "generation_input_tokens": 2486,
+          "two_stage_input_tokens_upper_bound": 4664
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 18.743878,
+          "latency_ms_p95": 19.109146,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pa"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2178,
+          "generation_input_tokens": 2486,
+          "two_stage_input_tokens_upper_bound": 4664
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb",
+            "111/2013/TT-BTC::D2::K2::Pg",
+            "111/2013/TT-BTC::D2::K7::Pa",
+            "111/2013/TT-BTC::D25::K1::Pi",
+            "111/2013/TT-BTC::D3::K1::Pp",
+            "111/2013/TT-BTC::D7::K5::Pb"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 22.571781,
+          "latency_ms_p95": 23.352073,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pa"
+              ],
+              "best_rank": 3,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K10::Pb"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 5845,
+          "generation_input_tokens": 6153,
+          "two_stage_input_tokens_upper_bound": 11998
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-019",
+      "case_type": "pilot",
+      "question": "Điều khoản nào đề cập lãi tiền gửi tại tổ chức tín dụng?",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.072807,
+          "latency_ms_p95": 18.335475,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2040,
+          "generation_input_tokens": 2348,
+          "two_stage_input_tokens_upper_bound": 4388
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 17.63686,
+          "latency_ms_p95": 18.383307,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2040,
+          "generation_input_tokens": 2348,
+          "two_stage_input_tokens_upper_bound": 4388
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "111/2013/TT-BTC::D8::K1::Pb",
+            "111/2013/TT-BTC::D2::K3::Pđ",
+            "109/2025/QH15::D4::K16::P0",
+            "111/2013/TT-BTC::D28::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 17.938273,
+          "latency_ms_p95": 18.586255,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K6::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 7009,
+          "generation_input_tokens": 7317,
+          "two_stage_input_tokens_upper_bound": 14326
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-020",
+      "case_type": "pilot",
+      "question": "Tìm nguồn về thu nhập từ chuyển nhượng chứng khoán của cá nhân trong Điều 13.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.99721,
+          "latency_ms_p95": 19.114429,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1253,
+          "generation_input_tokens": 1561,
+          "two_stage_input_tokens_upper_bound": 2814
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 19.033874,
+          "latency_ms_p95": 19.140775,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1253,
+          "generation_input_tokens": 1561,
+          "two_stage_input_tokens_upper_bound": 2814
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0",
+            "111/2013/TT-BTC::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K4::P0",
+            "109/2025/QH15::D13::K4::P0",
+            "111/2013/TT-BTC::D2::K4::Pb",
+            "109/2025/QH15::D23::K2::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.788789,
+          "latency_ms_p95": 18.974306,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K2::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2017,
+          "generation_input_tokens": 2325,
+          "two_stage_input_tokens_upper_bound": 4342
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-021",
+      "case_type": "pilot",
+      "question": "Khoản nào của Điều 14 nhắc cả thời điểm hợp đồng chuyển nhượng có hiệu lực và thời điểm đăng ký quyền sử dụng đất?",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D14::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0",
+            "111/2013/TT-BTC::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K4::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D11::K1::Pc"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 20.189831,
+          "latency_ms_p95": 64.20579,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D14::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1849,
+          "generation_input_tokens": 2157,
+          "two_stage_input_tokens_upper_bound": 4006
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D14::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 22.250932,
+          "latency_ms_p95": 22.55751,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D14::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1056,
+          "generation_input_tokens": 1364,
+          "two_stage_input_tokens_upper_bound": 2420
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D14::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0",
+            "111/2013/TT-BTC::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K4::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D11::K1::Pc"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 21.474737,
+          "latency_ms_p95": 29.628785,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D14::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1849,
+          "generation_input_tokens": 2157,
+          "two_stage_input_tokens_upper_bound": 4006
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-022",
+      "case_type": "pilot",
+      "question": "Khoản quy định thời điểm ghi nhận giao dịch chuyển nhượng vốn nằm ở đâu?",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.060484,
+          "latency_ms_p95": 18.385578,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K3::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3667,
+          "generation_input_tokens": 3975,
+          "two_stage_input_tokens_upper_bound": 7642
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.325365,
+          "latency_ms_p95": 18.755083,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K3::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 3667,
+          "generation_input_tokens": 3975,
+          "two_stage_input_tokens_upper_bound": 7642
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ",
+            "109/2025/QH15::D28::K3::P0",
+            "111/2013/TT-BTC::D11::K1::Pc",
+            "111/2013/TT-BTC::D12::K1::Pa",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D2::K4::Pc"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.618211,
+          "latency_ms_p95": 19.111696,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D13::K3::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 5093,
+          "generation_input_tokens": 5401,
+          "two_stage_input_tokens_upper_bound": 10494
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-023",
+      "case_type": "pilot",
+      "question": "Định vị riêng khoản về thuế suất và khoản về phần giá trị giải thưởng vượt ngưỡng tại Điều 15.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D15::K1::P0",
+            "109/2025/QH15::D15::K2::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd",
+            "111/2013/TT-BTC::D15::K1::Pb",
+            "111/2013/TT-BTC::D15::K1::Pc",
+            "111/2013/TT-BTC::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K4::P0",
+            "111/2013/TT-BTC::D15::K3::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 29.605426,
+          "latency_ms_p95": 30.082342,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 4117,
+          "generation_input_tokens": 4425,
+          "two_stage_input_tokens_upper_bound": 8542
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 10,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D15::K1::P0",
+            "109/2025/QH15::D15::K2::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 28.526198,
+          "latency_ms_p95": 29.772279,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 1359,
+          "generation_input_tokens": 1667,
+          "two_stage_input_tokens_upper_bound": 3026
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 10,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D15::K1::P0",
+            "109/2025/QH15::D15::K2::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd",
+            "111/2013/TT-BTC::D15::K1::Pb",
+            "111/2013/TT-BTC::D15::K1::Pc",
+            "111/2013/TT-BTC::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K4::P0",
+            "111/2013/TT-BTC::D15::K3::P0"
+          ],
+          "required_evidence_groups": 2,
+          "matched_evidence_groups": 2,
+          "recall": 1.0,
+          "latency_ms_median": 19.572807,
+          "latency_ms_p95": 22.930298,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 2
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K1::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            },
+            {
+              "evidence_id": "E2",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D15::K2::P0"
+              ],
+              "best_rank": 2,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 4117,
+          "generation_input_tokens": 4425,
+          "two_stage_input_tokens_upper_bound": 8542
+        }
+      }
+    },
+    {
+      "case_id": "VN-TAX-024",
+      "case_type": "pilot",
+      "question": "Tìm khoản nhắc tới thu nhập từ chuyển đổi đất nông nghiệp được Nhà nước giao để sản xuất.",
+      "tax_type": "PIT",
+      "tax_period": null,
+      "limits": {
+        "adaptive": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.689964,
+          "latency_ms_p95": 61.041138,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K5::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2814,
+          "generation_input_tokens": 3122,
+          "two_stage_input_tokens_upper_bound": 5936
+        },
+        "5": {
+          "effective_limit": 5,
+          "adaptive_limit_recommended": 5,
+          "hits": 5,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 23.38506,
+          "latency_ms_p95": 29.140878,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K5::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 2814,
+          "generation_input_tokens": 3122,
+          "two_stage_input_tokens_upper_bound": 5936
+        },
+        "10": {
+          "effective_limit": 10,
+          "adaptive_limit_recommended": 5,
+          "hits": 10,
+          "top_stable_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe",
+            "111/2013/TT-BTC::D2::K5::Pb",
+            "111/2013/TT-BTC::D12::K1::Pa",
+            "111/2013/TT-BTC::D2::K1::Pc",
+            "111/2013/TT-BTC::D24::K1::Pb",
+            "111/2013/TT-BTC::D3::K1::Pc"
+          ],
+          "required_evidence_groups": 1,
+          "matched_evidence_groups": 1,
+          "recall": 1.0,
+          "latency_ms_median": 18.367172,
+          "latency_ms_p95": 19.041135,
+          "candidate_count": 366,
+          "failure_counts": {
+            "retrieved": 1
+          },
+          "evidence_diagnostics": [
+            {
+              "evidence_id": "E1",
+              "acceptable_stable_ids": [
+                "109/2025/QH15::D4::K5::P0"
+              ],
+              "best_rank": 1,
+              "classification": "retrieved"
+            }
+          ],
+          "assessment_input_tokens": 5054,
+          "generation_input_tokens": 5362,
+          "two_stage_input_tokens_upper_bound": 10416
+        }
+      }
+    }
+  ],
+  "summary": {
+    "adaptive": {
+      "measured_requests": 87,
+      "repeats_per_case": 3,
+      "api_latency_ms_median": 22.371873,
+      "api_latency_ms_p95": 81.646732,
+      "evidence_groups_required": 38,
+      "evidence_groups_retrieved": 38,
+      "micro_recall": 1.0,
+      "mean_case_recall": 1.0,
+      "assessment_input_tokens": 54084,
+      "generation_input_tokens": 62400,
+      "two_stage_input_tokens_upper_bound": 116484,
+      "failure_counts": {
+        "retrieved": 38
+      }
+    },
+    "5": {
+      "measured_requests": 87,
+      "repeats_per_case": 3,
+      "api_latency_ms_median": 21.115536,
+      "api_latency_ms_p95": 87.517556,
+      "evidence_groups_required": 38,
+      "evidence_groups_retrieved": 37,
+      "micro_recall": 0.9736842105263158,
+      "mean_case_recall": 0.9925925925925926,
+      "assessment_input_tokens": 44938,
+      "generation_input_tokens": 53254,
+      "two_stage_input_tokens_upper_bound": 98192,
+      "failure_counts": {
+        "retrieved": 37,
+        "ranking_error": 1
+      }
+    },
+    "10": {
+      "measured_requests": 87,
+      "repeats_per_case": 3,
+      "api_latency_ms_median": 21.441072,
+      "api_latency_ms_p95": 91.570289,
+      "evidence_groups_required": 38,
+      "evidence_groups_retrieved": 38,
+      "micro_recall": 1.0,
+      "mean_case_recall": 1.0,
+      "assessment_input_tokens": 95438,
+      "generation_input_tokens": 103754,
+      "two_stage_input_tokens_upper_bound": 199192,
+      "failure_counts": {
+        "retrieved": 38
+      }
+    },
+    "token_savings_top5_vs_top10_pct": 50.7,
+    "token_savings_adaptive_vs_top10_pct": 41.52
+  }
+}
