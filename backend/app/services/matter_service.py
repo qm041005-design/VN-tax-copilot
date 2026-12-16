@@ -13,11 +13,12 @@ import uuid
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.request_context import current_request_id
 from app.core.security import CurrentUser
-from app.models import AuditLog, Matter, MatterStatus, ResearchHistory, ReviewStatus
-from app.schemas.matter import HistoryCreate, MatterCreate, MatterUpdate, ReviewCreate
+from app.models import AuditLog, Matter, MatterAccess, MatterStatus, ResearchHistory, ReviewStatus, User
+from app.schemas.matter import HistoryCreate, MatterCreate, MatterUpdate, ReviewCreate, RevisionCreate
 from app.models.base_mixins import utcnow
-from ai_engine.guardrails import redact_text
+from ai_engine.guardrails import redact_text, validate_output
 
 # Giá trị đặc biệt của tham số `status` ở danh sách: không lọc theo trạng thái (gồm cả đã archive)
 STATUS_ALL = "all"
@@ -29,8 +30,11 @@ def _audit(db: Session, user: CurrentUser, action: str, rtype: str, rid, detail:
     LƯU Ý: hàm này chỉ `add`, KHÔNG commit -> dòng audit được lưu CÙNG giao dịch với
     thao tác chính (hoặc cùng thành công, hoặc cùng bị hủy), không bao giờ lệch nhau.
     """
+    detail = dict(detail or {})
+    if current_request_id.get():
+        detail["request_id"] = current_request_id.get()  # RFP ARC 04: lần theo request từ audit
     db.add(AuditLog(tenant_id=user.tenant_id, actor=user.user_id, action=action,
-                    resource_type=rtype, resource_id=str(rid), detail=detail or {}))
+                    resource_type=rtype, resource_id=str(rid), detail=detail))
 
 
 def create_matter(db: Session, user: CurrentUser, data: MatterCreate) -> Matter:
@@ -52,6 +56,18 @@ def create_matter(db: Session, user: CurrentUser, data: MatterCreate) -> Matter:
     return matter
 
 
+def _visible(user: CurrentUser, content: bool = True):
+    """RFP SEC 01 (matter isolation): mỗi người chỉ thấy hồ sơ mình tạo hoặc được quản trị cấp quyền / phân công
+    (bảng matter_access). Quản trị thấy danh sách + thông tin mọi hồ sơ để phân công (content=False), nhưng muốn đọc
+    nội dung (lịch sử, tra cứu, xuất file, duyệt) thì cũng phải được cấp quyền như mọi người -> có dấu vết trong log."""
+    cond = Matter.tenant_id == user.tenant_id
+    if user.is_admin and not content:
+        return cond
+    granted = select(MatterAccess.matter_id).where(MatterAccess.user_id == user.user_id,
+                                                   MatterAccess.tenant_id == user.tenant_id)
+    return cond & ((Matter.created_by == user.user_id) | Matter.id.in_(granted))
+
+
 def list_matters(db: Session, user: CurrentUser, status: str | None, q: str | None,
                  limit: int, offset: int) -> tuple[list[Matter], int]:
     """
@@ -63,7 +79,7 @@ def list_matters(db: Session, user: CurrentUser, status: str | None, q: str | No
       limit/offset : phân trang (lấy `limit` dòng, bỏ qua `offset` dòng đầu)
     Trả về (danh_sách, tổng_số_khớp_điều_kiện) – tổng số để frontend biết có bao nhiêu trang.
     """
-    stmt = select(Matter).where(Matter.tenant_id == user.tenant_id)
+    stmt = select(Matter).where(_visible(user, content=False))
     if status is None:
         status = MatterStatus.ACTIVE.value
     if status != STATUS_ALL:
@@ -78,13 +94,13 @@ def list_matters(db: Session, user: CurrentUser, status: str | None, q: str | No
     return list(items), total
 
 
-def get_matter(db: Session, user: CurrentUser, matter_id: uuid.UUID) -> Matter | None:
+def get_matter(db: Session, user: CurrentUser, matter_id: uuid.UUID, content: bool = True) -> Matter | None:
     """
-    Lấy 1 hồ sơ theo ID, CÓ lọc tenant.
+    Lấy 1 hồ sơ theo ID, CÓ lọc tenant và quyền xem (_visible).
     Hồ sơ của tenant khác -> trả None (endpoint sẽ báo 404, không báo 403)
     để người ngoài không biết được hồ sơ đó có tồn tại hay không.
     """
-    return db.scalar(select(Matter).where(Matter.id == matter_id, Matter.tenant_id == user.tenant_id))
+    return db.scalar(select(Matter).where(Matter.id == matter_id, _visible(user, content)))
 
 
 def update_matter(db: Session, user: CurrentUser, matter: Matter, data: MatterUpdate) -> Matter:
@@ -123,21 +139,22 @@ def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCre
         matter_id=matter.id,
         tenant_id=user.tenant_id,
         actor=user.user_id,
-        question=data.question,
+        question=redact_text(data.question).text,  # che CCCD/SĐT/email cả khi lưu tay, không chỉ qua /research
         tax_type=data.tax_type.value if data.tax_type else None,
         tax_period=data.tax_period or matter.tax_period,
         research_as_of=data.research_as_of,
-        material_facts=data.material_facts,
+        material_facts=redact_text(data.material_facts).text if data.material_facts else None,
         clarification_scenario=data.clarification_scenario,
-        case_facts=data.case_facts or None,
-        answer=data.answer,
+        case_facts={k: redact_text(v).text for k, v in data.case_facts.items()} if data.case_facts else None,
+        answer=redact_text(data.answer).text if data.answer else None,
         citations=[c.model_dump() for c in data.citations],  # object Citation -> dict để lưu JSON
         warnings=data.warnings,
         research_result=data.research_result,
     )
     db.add(item)
     db.flush()
-    _audit(db, user, "history.create", "research_history", item.id, {"matter_id": str(matter.id)})
+    _audit(db, user, "history.create", "research_history", item.id,
+           {"matter_id": str(matter.id), "source_ids": [str(c.get("source_id")) for c in item.citations or []]})
     if guardrail_audit is not None:
         _audit(db, user, "research.guardrail", "research_history", item.id, guardrail_audit)
     db.commit()
@@ -168,11 +185,43 @@ def log_export(db: Session, user: CurrentUser, item: ResearchHistory) -> None:
     db.commit()
 
 
+def log_login(db: Session, user: CurrentUser) -> None:
+    """Ghi audit đăng nhập thành công (RFP SEC 04: ai vào hệ thống, lúc nào)."""
+    _audit(db, user, "auth.login", "user", user.user_id)
+    db.commit()
+
+
+def log_view(db: Session, user: CurrentUser, matter: Matter, what: str) -> None:
+    """RFP SEC 04: ghi lại ai đã XEM hồ sơ (chi tiết / lịch sử), không chỉ ai sửa."""
+    _audit(db, user, f"{what}.view", "matter", matter.id)
+    db.commit()
+
+
+def log_login_failed(db: Session, username: str) -> None:
+    """Đăng nhập sai (RFP OPS 01: theo dõi truy cập bị từ chối). Tên lạ không có tổ chức -> ghi tenant "-"."""
+    account = db.get(User, username)
+    db.add(AuditLog(tenant_id=account.tenant_id if account else "-", actor=username[:64], action="auth.login_failed",
+                    resource_type="user", resource_id=username[:64], detail={"request_id": current_request_id.get()}))
+    db.commit()
+
+
+def log_matter_export(db: Session, user: CurrentUser, matter: Matter, count: int) -> None:
+    """Ghi audit việc xuất JSON cả hồ sơ (RFP DAT 04)."""
+    _audit(db, user, "matter.export_json", "matter", matter.id, {"history_count": count})
+    db.commit()
+
+
 def review_history(db: Session, user: CurrentUser, item: ResearchHistory, data: ReviewCreate) -> ResearchHistory:
     """Chuyên gia phê duyệt / từ chối 1 bản nháp (RFP RES 08). Chỉ một lần; sai điều kiện -> ValueError (409).
-    shortcut: chưa có vai trò reviewer (SEC 01) nên ai trong tổ chức cũng duyệt được, kể cả người tra cứu."""
+    Người tạo / người sửa ra bản này không được tự duyệt -> PermissionError (403). Quyền reviewer kiểm ở endpoint."""
     if (item.research_result or {}).get("status") != "draft":
         raise ValueError("Chỉ thẩm định được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời không có gì để duyệt)")
+    authors, cur = set(), item  # nguyên tắc 4 mắt: ai viết bất kỳ phiên bản nào trong chuỗi cũng không tự duyệt
+    while cur is not None:
+        authors.add(cur.actor)
+        cur = db.get(ResearchHistory, cur.previous_version_id) if cur.previous_version_id else None
+    if user.user_id in authors:
+        raise PermissionError("Không được tự phê duyệt bản do chính mình tạo hoặc sửa; nhờ chuyên gia khác thẩm định")
     note = redact_text(data.note).text if data.note else None
     # UPDATE có điều kiện: hai người bấm cùng lúc thì chỉ một người thành công
     done = db.execute(update(ResearchHistory).where(
@@ -181,9 +230,54 @@ def review_history(db: Session, user: CurrentUser, item: ResearchHistory, data: 
     ).values(review_status=data.decision, reviewed_by=user.user_id, reviewed_at=utcnow(), review_note=note)).rowcount
     if not done:
         db.rollback()
-        raise ValueError("Lượt tra cứu đã được thẩm định trước đó")
+        raise ValueError("Lượt tra cứu đã được thẩm định hoặc đã có phiên bản mới thay thế")
     _audit(db, user, "history.review", "research_history", item.id,
            {"matter_id": str(item.matter_id), "decision": data.decision})
     db.commit()
     db.refresh(item)
     return item
+
+
+class RevisionInvalid(ValueError):
+    """Nội dung bản sửa sai cấu trúc hoặc trích nguồn ngoài các nguồn đã được kiểm của bản trước -> 422."""
+
+
+def revise_history(db: Session, user: CurrentUser, item: ResearchHistory, data: RevisionCreate) -> ResearchHistory:
+    """Sửa bản nháp = tạo phiên bản mới (RFP Figure 3). Bản cũ giữ nguyên nội dung, chuyển superseded;
+    bản mới luôn về draft nên phải thẩm định lại, kể cả khi bản cũ đã được duyệt.
+    Chỉ được trích các nguồn bản trước đã qua guardrails; muốn thêm căn cứ mới thì tra cứu lại.
+    Không phải bản nháp có nội dung / đã có bản mới hơn -> ValueError (409)."""
+    if (item.research_result or {}).get("status") != "draft":
+        raise ValueError("Chỉ sửa được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời thì hãy tra cứu lại)")
+    payload = {"status": "draft", "sections": data.sections, "clarification_questions": [],
+               "warnings": item.research_result.get("warnings", [])}  # cảnh báo hệ thống giữ nguyên, người sửa không xóa được
+    try:
+        result = validate_output(payload, [c["source_id"] for c in item.citations])  # dùng lại kiểm tra của guardrails, có che dữ liệu cá nhân
+    except ValueError as exc:
+        raise RevisionInvalid(f"Bản sửa không hợp lệ: {exc}") from exc
+    # UPDATE có điều kiện: hai người sửa cùng lúc thì chỉ một người thành công, không rẽ nhánh phiên bản
+    done = db.execute(update(ResearchHistory).where(
+        ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
+        ResearchHistory.review_status != ReviewStatus.SUPERSEDED.value,
+    ).values(review_status=ReviewStatus.SUPERSEDED.value)).rowcount
+    if not done:
+        db.rollback()
+        raise ValueError("Bản này đã có phiên bản mới hơn, hãy sửa phiên bản mới nhất")
+    cited = {pid for entries in result["sections"].values() for entry in entries for pid in entry["citation_ids"]}
+    new = ResearchHistory(
+        matter_id=item.matter_id, tenant_id=user.tenant_id, actor=user.user_id,
+        question=item.question, tax_type=item.tax_type, tax_period=item.tax_period, research_as_of=item.research_as_of,
+        material_facts=item.material_facts, clarification_scenario=item.clarification_scenario,
+        case_facts=item.case_facts, warnings=item.warnings, research_result=result,
+        answer="\n".join(entry["text"] for entries in result["sections"].values() for entry in entries),  # như guardrails
+        citations=[c for c in item.citations if c["source_id"] in cited],
+        answer_version=item.answer_version + 1, previous_version_id=item.id,
+        revision_note=redact_text(data.note).text,
+    )
+    db.add(new)
+    db.flush()
+    _audit(db, user, "history.revise", "research_history", new.id,
+           {"matter_id": str(item.matter_id), "previous_id": str(item.id), "version": new.answer_version})
+    db.commit()
+    db.refresh(new)
+    return new

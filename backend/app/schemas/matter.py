@@ -20,6 +20,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
+from app.services.legal_metadata import period_bounds
+
 
 class TaxType(str, Enum):
     """3 sắc thuế trong phạm vi RFP. Gửi giá trị khác -> bị từ chối (422)."""
@@ -47,6 +49,14 @@ NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 
 # ----------------------------- MATTER -----------------------------
+def valid_period(v):
+    """Kỳ thuế sai định dạng làm hỏng mọi lượt tra cứu của hồ sơ -> chặn ngay khi lưu (YYYY, YYYY-MM, YYYY-Qn)."""
+    if v:
+        period_bounds(v)  # ValueError -> 422
+        v = v.strip()
+    return v
+
+
 class MatterCreate(BaseModel):
     """Body của POST /api/v1/matters (tạo hồ sơ)."""
     title: NonBlankStr = Field(examples=["Khấu trừ VAT đầu vào quý 1/2026"])
@@ -54,6 +64,8 @@ class MatterCreate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] = Field(default_factory=list)
     tax_period: str | None = Field(default=None, max_length=32, examples=["2026"])
+
+    _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
 
 class MatterUpdate(BaseModel):
@@ -70,6 +82,8 @@ class MatterUpdate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] | None = None
     tax_period: str | None = Field(default=None, max_length=32)
+
+    _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
     @field_validator("title", "client_name", "tax_types")
     @classmethod
@@ -169,7 +183,23 @@ class HistoryOut(BaseModel):
     reviewed_at: datetime | None = None
     review_note: str | None = None
     answer_version: int
+    previous_version_id: uuid.UUID | None = None
+    revision_note: str | None = None
     created_at: datetime
+
+
+class RevisionCreate(BaseModel):
+    """Body của POST /matters/{id}/history/{hid}/revisions: sửa 6 phần của bản nháp -> phiên bản mới, phải duyệt lại.
+    sections giống research_result.sections: {"issue": [{"text": "...", "citation_ids": ["12"]}], ...} đủ 6 khóa."""
+    sections: dict
+    note: str = Field(min_length=1, max_length=2000, examples=["Bổ sung điều kiện áp dụng 0% theo ý kiến chuyên gia"])
+
+    @field_validator("note")
+    @classmethod
+    def note_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Sửa bản nháp phải ghi lý do (note)")
+        return v.strip()
 
 
 class ReviewCreate(BaseModel):

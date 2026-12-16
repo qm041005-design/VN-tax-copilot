@@ -21,8 +21,12 @@ Bảng route:
     POST   /matters/{id}/history    lưu 1 lượt tra cứu      -> 201
     GET    /matters/{id}/history    xem lịch sử tra cứu (header X-Total-Count = tổng số)
     GET    /matters/{id}/history/{history_id}/export   tải báo cáo Word (.docx) của 1 lượt tra cứu
-    POST   /matters/{id}/history/{history_id}/review   chuyên gia phê duyệt / từ chối bản nháp
+    POST   /matters/{id}/history/{history_id}/review   chuyên gia phê duyệt / từ chối bản nháp (reviewer/admin, không tự duyệt)
+    POST   /matters/{id}/history/{history_id}/revisions   sửa bản nháp -> phiên bản mới, bản cũ superseded
+    GET    /matters/{id}/export     xuất toàn bộ hồ sơ + lịch sử dạng JSON (RFP DAT 04)
+Vai trò auditor chỉ được xem: mọi thao tác ghi -> 403.
 """
+import json
 import uuid
 from datetime import timedelta, timezone
 
@@ -30,10 +34,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import CurrentUser, get_current_user, require_writer
 from app.models import MatterStatus
+from app.models.base_mixins import utcnow
 from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
-                                MatterUpdate, ReviewCreate)
+                                MatterUpdate, ReviewCreate, RevisionCreate)
 from app.services import matter_service as svc
 from app.services import source_service
 from app.services.export_service import export_research_docx
@@ -43,17 +48,19 @@ from ai_engine.synthesis.backend_adapter import prepare_backend_export
 router = APIRouter(prefix="/matters", tags=["Matters (Hồ sơ vụ việc)"])
 
 
-def _get_or_404(db: Session, user: CurrentUser, matter_id: uuid.UUID):
-    """Hàm phụ: lấy hồ sơ, không có (hoặc thuộc tenant khác) thì ném lỗi 404 tiếng Việt."""
-    matter = svc.get_matter(db, user, matter_id)
+def _get_or_404(db: Session, user: CurrentUser, matter_id: uuid.UUID, content: bool = True):
+    """Hàm phụ: lấy hồ sơ, không có / tenant khác / chưa được cấp quyền thì ném lỗi 404 tiếng Việt.
+    content=False: chỉ thông tin hồ sơ (quản trị xem được để phân công); True: nội dung (lịch sử, file...)."""
+    matter = svc.get_matter(db, user, matter_id, content)
     if matter is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy hồ sơ vụ việc")
     return matter
 
 
-def _get_writable_or_error(db: Session, user: CurrentUser, matter_id: uuid.UUID):
-    """Như _get_or_404, thêm quyền GHI: hồ sơ đã archive chỉ được xem, sửa/thêm lịch sử -> 409."""
-    matter = _get_or_404(db, user, matter_id)
+def _get_writable_or_error(db: Session, user: CurrentUser, matter_id: uuid.UUID, content: bool = True):
+    """Như _get_or_404, thêm quyền GHI: auditor -> 403; hồ sơ đã archive chỉ được xem, sửa/thêm lịch sử -> 409."""
+    require_writer(user)
+    matter = _get_or_404(db, user, matter_id, content)
     if matter.status == MatterStatus.ARCHIVED.value:
         raise HTTPException(status.HTTP_409_CONFLICT, "Hồ sơ đã lưu trữ, chỉ được xem")
     return matter
@@ -62,6 +69,7 @@ def _get_writable_or_error(db: Session, user: CurrentUser, matter_id: uuid.UUID)
 @router.post("", response_model=MatterOut, status_code=status.HTTP_201_CREATED, summary="Tạo hồ sơ vụ việc")
 def create_matter(data: MatterCreate, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
     # `data` đã được Pydantic kiểm tra hợp lệ trước khi vào đây (sai -> tự trả 422)
+    require_writer(user)
     return svc.create_matter(db, user, data)
 
 
@@ -84,24 +92,30 @@ def list_matters(
 @router.get("/{matter_id}", response_model=MatterOut, summary="Chi tiết hồ sơ")
 def get_matter(matter_id: uuid.UUID, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
     # matter_id kiểu uuid.UUID: gửi chuỗi không phải UUID -> tự trả 422
-    return _get_or_404(db, user, matter_id)
+    matter = _get_or_404(db, user, matter_id, content=False)
+    svc.log_view(db, user, matter, "matter")
+    return matter
 
 
 @router.patch("/{matter_id}", response_model=MatterOut, summary="Cập nhật hồ sơ")
 def update_matter(matter_id: uuid.UUID, data: MatterUpdate, db: Session = Depends(get_db),
                   user: CurrentUser = Depends(get_current_user)):
-    return svc.update_matter(db, user, _get_writable_or_error(db, user, matter_id), data)
+    return svc.update_matter(db, user, _get_writable_or_error(db, user, matter_id, content=False), data)
 
 
 @router.delete("/{matter_id}", response_model=MatterOut, summary="Lưu trữ (archive) hồ sơ - xóa mềm")
 def archive_matter(matter_id: uuid.UUID, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
-    return svc.archive_matter(db, user, _get_or_404(db, user, matter_id))
+    require_writer(user)
+    return svc.archive_matter(db, user, _get_or_404(db, user, matter_id, content=False))
 
 
 @router.post("/{matter_id}/history", response_model=HistoryOut, status_code=status.HTTP_201_CREATED,
              summary="Lưu một lượt tra cứu vào hồ sơ")
 def add_history(matter_id: uuid.UUID, data: HistoryCreate, db: Session = Depends(get_db),
                 user: CurrentUser = Depends(get_current_user)):
+    # Kết quả 6 phần chỉ do POST /research tạo; nhận từ client thì có thể giả bản nháp rồi đem phê duyệt.
+    if data.research_result is not None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "research_result chỉ do API /research tạo")
     return svc.add_history(db, user, _get_writable_or_error(db, user, matter_id), data)
 
 
@@ -109,7 +123,9 @@ def add_history(matter_id: uuid.UUID, data: HistoryCreate, db: Session = Depends
 def list_history(matter_id: uuid.UUID, response: Response, limit: int = Query(default=20, ge=1, le=100),
                  offset: int = Query(default=0, ge=0), db: Session = Depends(get_db),
                  user: CurrentUser = Depends(get_current_user)):
-    items, total = svc.list_history(db, user, _get_or_404(db, user, matter_id), limit, offset)
+    matter = _get_or_404(db, user, matter_id)
+    items, total = svc.list_history(db, user, matter, limit, offset)
+    svc.log_view(db, user, matter, "history")
     # Trả mảng thuần cho dễ dùng; tổng số bản ghi đặt ở header để frontend phân trang
     response.headers["X-Total-Count"] = str(total)
     return [HistoryOut.model_validate(i) for i in items]
@@ -119,13 +135,36 @@ def list_history(matter_id: uuid.UUID, response: Response, limit: int = Query(de
              summary="Chuyên gia phê duyệt / từ chối bản nháp")
 def review_history(matter_id: uuid.UUID, history_id: uuid.UUID, data: ReviewCreate, db: Session = Depends(get_db),
                    user: CurrentUser = Depends(get_current_user)):
-    """Khác tenant / sai hồ sơ -> 404; hồ sơ lưu trữ, không phải bản nháp hoặc đã thẩm định -> 409."""
+    """Không có vai trò reviewer hoặc tự duyệt bản của mình -> 403; chưa được phân công hồ sơ / khác tenant / sai hồ sơ -> 404;
+    hồ sơ lưu trữ, không phải bản nháp, đã thẩm định hoặc đã có phiên bản mới -> 409."""
     matter = _get_writable_or_error(db, user, matter_id)
+    if not user.can_review:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên gia thẩm định (reviewer) được phê duyệt")
     item = svc.get_history(db, user, matter, history_id)
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
     try:
         return svc.review_history(db, user, item, data)
+    except PermissionError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/{matter_id}/history/{history_id}/revisions", response_model=HistoryOut,
+             status_code=status.HTTP_201_CREATED, summary="Sửa bản nháp: tạo phiên bản mới, phải thẩm định lại")
+def revise_history(matter_id: uuid.UUID, history_id: uuid.UUID, data: RevisionCreate, db: Session = Depends(get_db),
+                   user: CurrentUser = Depends(get_current_user)):
+    """auditor -> 403; khác tenant / sai hồ sơ -> 404; hồ sơ lưu trữ, không phải bản nháp có nội dung
+    hoặc đã có phiên bản mới hơn -> 409; sai cấu trúc 6 phần / trích nguồn ngoài nguồn đã kiểm của bản trước -> 422."""
+    matter = _get_writable_or_error(db, user, matter_id)
+    item = svc.get_history(db, user, matter, history_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
+    try:
+        return svc.revise_history(db, user, item, data)
+    except svc.RevisionInvalid as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
@@ -166,8 +205,10 @@ def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session
         info = [(label, value) for label, value in [
             ("Hồ sơ", f"{matter.title} - {matter.client_name}"), ("Câu hỏi", item.question),
             ("Sắc thuế", item.tax_type or "Không giới hạn"), ("Kỳ tính thuế", item.tax_period or "Không ghi"),
-            ("Tình tiết", item.material_facts), ("Người tra cứu", item.actor),
-            ("Thời điểm tra cứu", _vn_time(item.created_at))] if value]
+            ("Tình tiết", item.material_facts),
+            ("Người tra cứu" if item.answer_version == 1 else "Người sửa", item.actor),
+            ("Thời điểm tra cứu" if item.answer_version == 1 else "Thời điểm sửa", _vn_time(item.created_at)),
+            ("Phiên bản", str(item.answer_version)), ("Lý do sửa", item.revision_note)] if value]
         review = {"status": item.review_status, "by": item.reviewed_by or "",
                   "at": _vn_time(item.reviewed_at) if item.reviewed_at else "", "note": item.review_note}
         content = export_research_docx(result, sources, info=info, review=review)
@@ -176,3 +217,21 @@ def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session
     svc.log_export(db, user, item)
     return Response(content, media_type=DOCX_MEDIA_TYPE,
                     headers={"Content-Disposition": f'attachment; filename="bao-cao-{history_id}.docx"'})
+
+
+EXPORT_LIMIT = 1000  # shortcut: xuất tối đa 1.000 lượt/hồ sơ trong 1 file, hồ sơ lớn hơn thì cần xuất theo trang
+
+
+@router.get("/{matter_id}/export", summary="Xuất hồ sơ và toàn bộ lịch sử tra cứu dạng JSON")
+def export_matter_json(matter_id: uuid.UUID, db: Session = Depends(get_db),
+                       user: CurrentUser = Depends(get_current_user)):
+    """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Khác tenant -> 404; có ghi audit."""
+    matter = _get_or_404(db, user, matter_id)
+    items, total = svc.list_history(db, user, matter, EXPORT_LIMIT, 0)
+    svc.log_matter_export(db, user, matter, len(items))
+    body = {"format": "vntax-matter-export/1", "exported_by": user.user_id,
+            "exported_at": utcnow().isoformat(), "history_total": total, "history_truncated": total > len(items),
+            "matter": MatterOut.model_validate(matter).model_dump(mode="json"),
+            "history": [HistoryOut.model_validate(i).model_dump(mode="json") for i in items]}
+    return Response(json.dumps(body, ensure_ascii=False), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="ho-so-{matter_id}.json"'})

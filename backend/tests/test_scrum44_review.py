@@ -10,20 +10,22 @@ from docx import Document
 
 from app.core.database import SessionLocal
 from app.models import AuditLog, LegalChunk, LegalDocument
-from tests.helpers import auth
+from tests.helpers import auth, grant
 from tests.test_ai_integration import ai_wired  # noqa: F401  (fixture)
 
 A, B = auth("alice", "thtax"), auth("bob", "other")
+C = auth("carol", "thtax")  # chuyên viên tra cứu; alice (reviewer) duyệt -> không tự duyệt (SCRUM-55)
 GOODS = {"goods_description": "Máy tính xách tay", "transaction_type": "Bán trong nước", "transaction_date": "2026-03"}
 
 
 def _draft(client):
     mid = client.post("/api/v1/matters", json={"title": "VAT máy tính", "client_name": "Công ty ABC",
-                                               "tax_period": "2026"}, headers=A).json()["id"]
-    r = client.post("/api/v1/research", headers=A, json={
+                                               "tax_period": "2026"}, headers=C).json()["id"]
+    r = client.post("/api/v1/research", headers=C, json={
         "matter_id": mid, "question": "Mức thuế suất 10% áp dụng cho hàng hóa nào?", "tax_type": "VAT",
         "material_facts": "Bán máy tính trong nước", "case_facts": GOODS})
     assert r.status_code == 201 and r.json()["research_result"]["status"] == "draft", r.text
+    grant(mid, "alice")  # alice (reviewer) được phân công thẩm định hồ sơ của carol
     return mid, r.json()["history"]["id"]
 
 

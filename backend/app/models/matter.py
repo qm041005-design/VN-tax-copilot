@@ -119,7 +119,11 @@ class ResearchHistory(Base):
     reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)   # user_id chuyên gia thẩm định
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_note: Mapped[str | None] = mapped_column(Text, nullable=True)         # nhận xét / lý do từ chối
-    answer_version: Mapped[int] = mapped_column(default=1)  # tăng khi có bản sửa (dành cho sprint sau)
+    answer_version: Mapped[int] = mapped_column(default=1)  # 1 = bản gốc; mỗi lần sửa tạo dòng mới +1
+    # Bản sửa trỏ về phiên bản ngay trước nó; bản cũ chuyển review_status = superseded và giữ nguyên nội dung
+    previous_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("research_history.id", ondelete="SET NULL"), nullable=True)
+    revision_note: Mapped[str | None] = mapped_column(Text, nullable=True)  # lý do sửa (bắt buộc khi sửa)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     matter: Mapped[Matter] = relationship(back_populates="history")

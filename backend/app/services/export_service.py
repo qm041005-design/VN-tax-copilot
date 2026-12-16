@@ -1,11 +1,12 @@
 """Export structured research drafts to DOCX bytes without writing user paths."""
+import re
 from io import BytesIO
 from urllib.parse import urlparse
 
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Pt, RGBColor
 from docx.opc.constants import RELATIONSHIP_TYPE
 
 from ai_engine.synthesis.prompt_templates import SECTION_LABELS
@@ -19,9 +20,27 @@ def _text(value):
     return value
 
 
+BLUE, GREY, RED, GREEN = RGBColor(0x1F, 0x3A, 0x5F), RGBColor(0x66, 0x66, 0x66), RGBColor(0xB0, 0x00, 0x20), RGBColor(0x1E, 0x7B, 0x34)
+
+
+def _line(doc, label, value, size=None, color=None):
+    """Đoạn 'Nhãn: giá trị' với nhãn in đậm; text đoạn văn giữ nguyên 'Nhãn: giá trị'."""
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    for text, bold in ((f'{label}: ', True), (value, False)):
+        run = p.add_run(text)
+        run.bold = bold
+        if size:
+            run.font.size = size
+        if color:
+            run.font.color.rgb = color
+    return p
+
+
 REVIEW_BANNERS = {
     'approved': ('ĐÃ ĐƯỢC CHUYÊN GIA PHÊ DUYỆT', 'Đã được chuyên gia thẩm định', 'Nhận xét'),
     'rejected': ('CHUYÊN GIA ĐÃ TỪ CHỐI - KHÔNG DÙNG LÀM CĂN CỨ', 'Chuyên gia đã từ chối bản nháp này', 'Lý do từ chối'),
+    'superseded': ('ĐÃ CÓ PHIÊN BẢN MỚI THAY THẾ - KHÔNG DÙNG BẢN NÀY', 'Bản này đã được thay bằng phiên bản mới', 'Nhận xét'),
 }
 
 
@@ -90,50 +109,73 @@ def export_research_docx(result, sources, *, title='Báo cáo nghiên cứu thu�
     section.page_width, section.page_height = Cm(21), Cm(29.7)
     section.top_margin = section.bottom_margin = Cm(2)
     section.left_margin = section.right_margin = Cm(2.2)
-    normal = doc.styles['Normal']
-    normal.font.name, normal.font.size = 'Arial', Pt(11)
-    normal.paragraph_format.space_after = Pt(6)
-    section.header.paragraphs[0].text = 'THTax | Vietnam Tax Research Copilot'
+    for name, size in (('Normal', 11), ('Title', 20), ('Heading 1', 13)):
+        style = doc.styles[name]
+        style.font.name, style.font.size = 'Arial', Pt(size)  # một font cho cả tài liệu, tiêu đề không lệch sang Calibri
+        for attr in ('w:asciiTheme', 'w:hAnsiTheme'):  # font theo theme của Word được ưu tiên hơn tên font
+            style.element.rPr.rFonts.attrib.pop(qn(attr), None)
+        if name != 'Normal':
+            style.font.color.rgb, style.font.bold = BLUE, True
+    doc.styles['Normal'].paragraph_format.space_after = Pt(6)
+    doc.styles['Heading 1'].paragraph_format.space_before = Pt(14)
     banner = REVIEW_BANNERS.get((review or {}).get('status'))
-    section.footer.paragraphs[0].text = banner[1] if banner else 'Dự thảo nghiên cứu - Chờ chuyên gia thẩm định'
+    for part, text in ((section.header, 'THTax | Vietnam Tax Research Copilot'),
+                       (section.footer, banner[1] if banner else 'Dự thảo nghiên cứu - Chờ chuyên gia thẩm định')):
+        run = part.paragraphs[0].add_run(text)
+        run.font.size, run.font.color.rgb = Pt(8), GREY
     doc.add_heading(_text(title), 0)
-    doc.add_paragraph(banner[0] if banner else 'DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT')
-    if banner:
-        doc.add_paragraph(f"Người thẩm định: {_text(review['by'])} - lúc {_text(review['at'])}")
+    stamp = doc.add_paragraph().add_run(banner[0] if banner else 'DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT')
+    stamp.bold, stamp.font.size = True, Pt(12)
+    stamp.font.color.rgb = GREEN if (review or {}).get('status') == 'approved' else RED
+    if banner and review.get('by'):  # bản bị thay thế khi chưa ai duyệt thì không có người thẩm định
+        _line(doc, 'Người thẩm định', f"{_text(review['by'])} - lúc {_text(review['at'])}")
         if review.get('note'):
-            doc.add_paragraph(f"{banner[2]}: {_text(review['note'])}")
-    statuses = {'draft': 'Bản nghiên cứu', 'clarify': 'Cần bổ sung thông tin', 'abstain': 'Chưa đủ căn cứ kết luận'}
-    doc.add_paragraph(statuses[result['status']])
+            _line(doc, banner[2], _text(review['note']))
+    statuses = {'draft': 'Bản nháp có trích dẫn nguồn', 'clarify': 'Cần bổ sung thông tin', 'abstain': 'Chưa đủ căn cứ kết luận'}
+    _line(doc, 'Kết quả', statuses[result['status']])
     if matter_id:
-        doc.add_paragraph('Hồ sơ: ' + _text(matter_id))
+        _line(doc, 'Hồ sơ', _text(matter_id))
     for label, value in info:
-        doc.add_paragraph(f'{_text(label)}: {_text(value)}')
+        _line(doc, _text(label), _text(value))
     numbers = {ref: i + 1 for i, ref in enumerate(used)}
+    n = 0
     for key, label in SECTION_LABELS.items():
-        doc.add_heading(label, 1)
+        if not sections[key] and result['status'] != 'draft':
+            continue  # hỏi lại / từ chối: phần trống là cố ý, không in 6 dòng "chưa có nội dung"
+        n += 1
+        doc.add_heading(f'{n}. {label}', 1)
         for item in sections[key]:
             suffix = ' '.join(f'[{numbers[r]}]' for r in item['citation_ids'])
             doc.add_paragraph(item['text'] + (' ' + suffix if suffix else ''))
         if not sections[key]:
             doc.add_paragraph('Chưa có nội dung.')
     for key, label in [('clarification_questions', 'Thông tin cần làm rõ'), ('warnings', 'Lưu ý nghiên cứu')]:
-        if result[key]:
+        values = [v for v in result[key] if not re.fullmatch(r'[a-z0-9_]+', v)]  # bỏ mã lý do kỹ thuật (missing_context...)
+        if values:
             doc.add_heading(label, 1)
-            for value in result[key]:
+            for value in values:
                 doc.add_paragraph(value, style='List Bullet')
-    doc.add_heading('Danh mục nguồn trích dẫn', 1)
+    if used:
+        doc.add_heading('Danh mục nguồn trích dẫn', 1)
     for ref in used:
         s = sources[ref]
-        p = doc.add_paragraph(f'[{numbers[ref]}] ' + ', '.join(s[k] for k in ('document_number', 'article', 'clause', 'point') if s.get(k)))
-        doc.add_paragraph('Mã đoạn nguồn: ' + ref)
-        if s.get('source_page') is not None:
-            doc.add_paragraph('Trang PDF: ' + str(s['source_page']) + ' (đếm từ 1)')
-        if s.get('version_note'):
-            doc.add_paragraph(s['version_note'])
         p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(8)
+        p.add_run(f'[{numbers[ref]}] ' + ', '.join(s[k] for k in ('document_number', 'article', 'clause', 'point') if s.get(k))).bold = True
+        meta = [f"Trang PDF {s['source_page']}"] if s.get('source_page') is not None else []
+        meta += [s['version_note']] if s.get('version_note') else []
+        meta.append('Mã đoạn nguồn: ' + ref)
+        run = p.add_run('\n' + ' · '.join(meta) + '\n')
+        run.font.size, run.font.color.rgb = Pt(9), GREY
         link = OxmlElement('w:hyperlink')
         link.set(qn('r:id'), p.part.relate_to(s['source_url'], RELATIONSHIP_TYPE.HYPERLINK, is_external=True))
         run = OxmlElement('w:r')
+        props = OxmlElement('w:rPr')
+        for tag, val in (('w:color', '0563C1'), ('w:u', 'single'), ('w:sz', '18')):
+            el = OxmlElement(tag)
+            el.set(qn('w:val'), val)
+            props.append(el)
+        run.append(props)
         text = OxmlElement('w:t')
         text.text = s['source_url']
         run.append(text)

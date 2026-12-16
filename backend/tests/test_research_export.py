@@ -63,7 +63,8 @@ def test_xuat_word(client, researched):
     assert r.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument")
     assert "attachment" in r.headers["content-disposition"]
     text = "\n".join(p.text for p in Document(io.BytesIO(r.content)).paragraphs)
-    assert "Vấn đề pháp lý" in text                               # tiêu đề 1 trong 6 phần
+    assert "Thông tin cần làm rõ" in text                         # lượt hỏi lại: in câu hỏi cần bổ sung
+    assert "Chưa có nội dung" not in text and "missing_context" not in text  # không in 6 phần trống, không in mã kỹ thuật
     with SessionLocal() as db:                                    # có ghi audit
         assert db.query(AuditLog).filter_by(action="history.export_docx", resource_id=hid).count() == 1
 

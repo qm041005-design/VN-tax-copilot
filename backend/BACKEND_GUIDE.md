@@ -36,32 +36,36 @@ backend/
 │   ├── core/
 │   │   ├── config.py                #   Đọc cấu hình .env
 │   │   ├── database.py              #   engine, Session, get_db()
-│   │   └── security.py              #   Bearer token → CurrentUser(user_id, tenant_id)
+│   │   └── security.py              #   Đăng nhập, token, CurrentUser(user_id, tenant_id, roles)
 │   ├── models/                      # Bảng DB
 │   │   ├── matter.py                #   matters, research_history
-│   │   ├── audit.py                 #   audit_logs
+│   │   ├── audit.py                 #   audit_logs (chuỗi hash chống sửa)
+│   │   ├── user.py                  #   users, matter_access
 │   │   └── legal_source.py          #   legal_documents, legal_chunks, legal_document_tax_scopes
 │   ├── schemas/                     # JSON vào/ra (Pydantic) – sai dữ liệu → 422
 │   │   ├── matter.py                #   hồ sơ, lịch sử, Citation
 │   │   ├── source.py                #   tìm kiếm, nguyên văn, research
 │   │   └── ingestion.py             #   định dạng file nạp luật
 │   ├── services/                    # Logic nghiệp vụ
-│   │   ├── matter_service.py        #   hồ sơ, lịch sử, audit
+│   │   ├── matter_service.py        #   hồ sơ, lịch sử, phê duyệt, phiên bản, audit
+│   │   ├── admin_service.py         #   tài khoản, cấp quyền hồ sơ, xem / kiểm tra nhật ký
 │   │   ├── source_service.py        #   lọc + tìm đoạn luật (BM25)
 │   │   ├── guarded_research_service.py  # đổi đoạn luật thành đầu vào guardrails
 │   │   ├── legal_ingestion_service.py   # nạp văn bản luật (importer)
 │   │   ├── legal_metadata.py        #   kỳ thuế, nhãn Khoản
 │   │   └── export_service.py        #   tạo file Word (code của Quân)
 │   └── api/v1/                      # Endpoint /api/v1/...
-│       ├── matters.py               #   hồ sơ, lịch sử, xuất Word
+│       ├── auth.py                  #   đăng nhập
+│       ├── admin.py                 #   quản trị tài khoản, quyền hồ sơ, nhật ký
+│       ├── matters.py               #   hồ sơ, lịch sử, duyệt, sửa bản nháp, xuất Word / JSON
 │       ├── research.py              #   tra cứu
 │       └── sources.py               #   nguồn luật
-├── migrations/                      # SQL nâng cấp DB cũ (001 → 005)
-├── scripts/                         # import_legal_document, export_bm25_retrieval, smoke_public_source
+├── migrations/                      # SQL nâng cấp DB cũ (001 → 009)
+├── scripts/                         # import_legal_document, export_bm25_retrieval, smoke_public_source, hash_password
 ├── tests/                           # pytest
 ├── evidence/                        # Bằng chứng smoke test trên PostgreSQL (của Quân)
 ├── SCRUM_24_FIXES.md, PARSER_IMPORT.md  # Ghi chú tích hợp của Quân
-└── BACKEND_GUIDE.md, API_CONTRACT.md, HUONG_DAN_TEST.md
+└── BACKEND_GUIDE.md, API_CONTRACT.md, HUONG_DAN_TEST.md, SSO_MFA.md
 ```
 
 ## 3. Kiến trúc 3 tầng
@@ -92,27 +96,36 @@ PostgreSQL
 |---|---|---|
 | `matters` | Backend | `id`, `tenant_id`, `title`, `client_name`, `tax_types`, `tax_period`, `status` (`active`/`archived`) |
 | `research_history` | Backend | `question`, `material_facts`, `answer`, `citations`, `warnings`, **`research_result`** (6 phần), `review_status` |
-| `audit_logs` | Backend | Chỉ thêm: `actor`, `action` (`matter.create`, `history.create`, `history.export_docx`…), `resource_id` |
+| `audit_logs` | Backend | Chỉ thêm: `actor`, `action` (`auth.login`, `matter.view`, `history.review`, `user.update`, `access.grant`…), `resource_id`, `prev_hash` + `hash` (chuỗi chống sửa) |
+| `users` | Quản trị (API) | Tài khoản: `user_id`, `tenant_id`, `roles` ("admin,reviewer"), `password_hash`, `is_active` |
+| `matter_access` | Quản trị (API) | Ai được cấp quyền / phân công hồ sơ nào |
 | `legal_documents` | Importer (dữ liệu của Duyên) | `doc_code`, `doc_type`, `hierarchy_level`, `effective_date`, `expiry_date`, `version`, `source_url`, `preamble` (căn cứ / mở đầu), 3 trạng thái: `status` (pháp lý), `ocr_quality_status` (`RAW`/`VERIFIED`/`NEEDS_REVIEW`), `expert_review_status` (`PENDING`/`APPROVED`/`REJECTED`) |
 | `legal_chunks` | Importer | Điều/Khoản/Điểm, `citation_path`, `content`, `source_page`, `effective_date` riêng của đoạn, `ocr_quality_status`, `expert_review_status` |
 | `legal_document_tax_scopes` | Importer | Nhãn sắc thuế của văn bản (`VAT`/`CIT`/`PIT`) |
 
-Bảng tự tạo khi server khởi động (`create_all`), nhưng `create_all` **không sửa** bảng đã có. DB cũ → chạy `migrations/001` → `005` (xem `HUONG_DAN_TEST.md`). Đổi cột trong model thì phải thêm file migration mới và cập nhật `tests/test_migrations.py`.
+Bảng tự tạo khi server khởi động (`create_all`), nhưng `create_all` **không sửa** bảng đã có. DB cũ → chạy `migrations/001` → `009` (xem `HUONG_DAN_TEST.md`). Đổi cột trong model thì phải thêm file migration mới và cập nhật `tests/test_migrations.py`.
 
 ## 6. Xác thực và quyền
 
-- Token thử nghiệm cấu hình trong `AUTH_TOKENS`, mỗi token gắn 1 user + 1 tổ chức. Client **không** tự khai tổ chức.
-- Hồ sơ / lượt tra cứu của tổ chức khác → **404** (không 403, để người ngoài không biết hồ sơ có tồn tại).
+- **Đăng nhập** (SCRUM-55): `POST /api/v1/auth/login` → token ký HMAC, hết hạn sau `AUTH_TOKEN_MINUTES`. Tài khoản nằm trong bảng `users`; quản trị thêm / khóa / đổi vai trò / đặt lại mật khẩu ở `/api/v1/admin/users`. Khóa, đổi mật khẩu, đổi vai trò có hiệu lực ngay. Không có đăng ký.
+- **4 vai trò** (RFP SEC 01), một người có thể nhiều vai trò: `researcher`, `reviewer`, `admin`, `auditor`. Bảng quyền: `API_CONTRACT.md` mục 3.21.
+- **Quyền theo hồ sơ:** mỗi người chỉ thấy hồ sơ mình tạo hoặc được quản trị cấp quyền / phân công (bảng `matter_access`). Quản trị thấy thông tin mọi hồ sơ để phân công, đọc nội dung thì phải được cấp quyền. Không tự duyệt bản mình viết (mọi phiên bản trong chuỗi).
+- **Nhật ký** (RFP SEC 04): đăng nhập (cả sai), xem, tạo, sửa, duyệt, xuất file, đổi tài khoản, cấp / thu hồi quyền. Mỗi dòng nối chuỗi hash; `GET /api/v1/audit/verify` báo nếu có dòng bị sửa hoặc xóa.
+- Token cố định `AUTH_TOKENS` (mỗi token gắn 1 user + 1 tổ chức + 1 vai trò) vẫn dùng được cho test, CI. Client **không** tự khai tổ chức.
+- Hồ sơ / lượt tra cứu của tổ chức khác hoặc chưa được cấp quyền → **404** (không 403, để người ngoài không biết hồ sơ có tồn tại).
 - Hồ sơ đã lưu trữ: xem và xuất Word được; sửa, tra cứu, thêm lịch sử → **409**.
 - Nguồn luật dùng chung mọi tổ chức nhưng vẫn cần token. `/health` không cần token.
-- Chưa có: SSO/MFA, token hết hạn, phân vai trò. Sau này chỉ cần thay `get_current_user`.
+- Chưa có: SSO/MFA (thiết kế Keycloak trong `SSO_MFA.md`), khóa tài khoản sau nhiều lần đăng nhập sai.
 
 **Cấu hình** (`backend/.env`, copy từ `.env.example`; sửa xong phải chạy lại server):
 
 | Biến | Ý nghĩa |
 |---|---|
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL |
-| `AUTH_TOKENS` | `token:user_id:tenant_id`, ngăn cách bằng dấu phẩy, token ≥ 16 ký tự. Rỗng → mọi API 401; sai định dạng → server không chạy |
+| `AUTH_TOKENS` | `token:user_id:tenant_id[:vai trò]`, ngăn cách bằng dấu phẩy, token ≥ 16 ký tự. Sai định dạng → server không chạy |
+| `AUTH_USERS` | Tài khoản tạo sẵn lần đầu (ít nhất 1 quản trị): `tên:tenant:vai trò:mật khẩu đã băm`. Băm: `python -m scripts.hash_password`. Đã có trong DB thì không ghi đè |
+| `AUTH_SECRET` | Khóa ký token đăng nhập, ≥ 32 ký tự. Thiếu → đăng nhập báo 503 |
+| `AUTH_TOKEN_MINUTES` | Hạn token đăng nhập, mặc định 480 (8 giờ) |
 | `CORS_ORIGINS` | Địa chỉ frontend được gọi backend (mặc định `localhost:3000`) |
 | `APP_ENV` | `dev` / `staging` / `prod` |
 | `RESEARCH_ASSESSOR` | `module:hàm` bộ đánh giá căn cứ (An). Trống = không sinh câu trả lời |

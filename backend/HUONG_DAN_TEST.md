@@ -140,6 +140,22 @@ python -m scripts.import_legal_document --input snapshot_v1.0-scrum39.json --as-
 | Chọn lượt có trích dẫn tới văn bản **đã bị xóa** khỏi kho → Execute | **409** "Nguồn luật được trích dẫn không còn trong kho" |
 | Tạo hồ sơ thử → `DELETE /matters/{id}` → hỏi tiếp trên hồ sơ đó | **409** (hồ sơ đã lưu trữ chỉ được xem) |
 
+### Đăng nhập, 4 vai trò, quản trị (SCRUM-55)
+
+Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
+
+| Làm gì | Đúng khi |
+|---|---|
+| `POST /auth/login` đúng tên + mật khẩu | **200**, có `access_token`, `user.roles` |
+| Sai mật khẩu hoặc tên lạ | **401**, cùng một thông báo |
+| Quản trị `POST /admin/users` tạo nhân viên `researcher` → nhân viên đăng nhập | **200** |
+| Quản trị `PATCH /admin/users/{id}` `{"is_active": false}` → token của nhân viên gọi `/me` | **401** ngay |
+| Nhân viên mở hồ sơ của người khác | **404** → quản trị `PUT /admin/matters/{id}/access/{user}` → **200** |
+| Người tạo bản nháp tự bấm duyệt | **403** "Không được tự phê duyệt…" |
+| Quản trị chưa tự cấp quyền mà mở `/matters/{id}/history` | **404** (chỉ xem được thông tin hồ sơ) |
+| Quản trị `GET /audit`, `GET /audit/verify` | **200**, `verify.ok = true` |
+| Chuyên viên gọi `/admin/users` hoặc `/audit` | **403** |
+
 ## Bước 6 – Test tự động
 
 ```powershell
@@ -184,4 +200,7 @@ Get-Content backend\migrations\003_research_result.sql | docker compose exec -T 
 Get-Content backend\migrations\004_ocr_and_expert_review_status.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\005_tax_types_and_chunk_expiry.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\006_history_case_facts.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\007_history_review.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\008_history_versions.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\009_audit_hash_chain.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 ```

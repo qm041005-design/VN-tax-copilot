@@ -58,7 +58,8 @@ def old_db():
     Base.metadata.create_all(engine, tables=[Base.metadata.tables[t] for t in
                                              ("matters", "research_history", "audit_logs")])
     _run_sql("ALTER TABLE research_history DROP COLUMN research_result, DROP COLUMN clarification_scenario, "
-             "DROP COLUMN case_facts, DROP COLUMN reviewed_by, DROP COLUMN reviewed_at, DROP COLUMN review_note;")
+             "DROP COLUMN case_facts, DROP COLUMN reviewed_by, DROP COLUMN reviewed_at, DROP COLUMN review_note, DROP COLUMN previous_version_id, DROP COLUMN revision_note;")
+    _run_sql("ALTER TABLE audit_logs DROP COLUMN prev_hash, DROP COLUMN hash;")
     yield
     _drop_every_table()
 
@@ -66,14 +67,15 @@ def old_db():
 def test_migration_nang_cap_db_cu_khong_mat_du_lieu(old_db):
     assert [m.name for m in MIGRATIONS] == ["001_clause_number_text.sql", "002_legal_status_and_registry_columns.sql",
                                             "003_research_result.sql", "004_ocr_and_expert_review_status.sql",
-                                            "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql", "007_history_review.sql"]
+                                            "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql", "007_history_review.sql",
+                                            "008_history_versions.sql", "009_audit_hash_chain.sql"]
     for _ in range(2):  # chạy lại lần 2 không được lỗi
         for m in MIGRATIONS:
             _run_sql(m.read_text(encoding="utf-8"))
 
     # Schema sau migration khớp model hiện tại: đủ cột, đúng kiểu, đúng NULL
     insp = inspect(engine)
-    for table in ("legal_documents", "legal_chunks", "legal_document_tax_scopes", "research_history"):
+    for table in ("legal_documents", "legal_chunks", "legal_document_tax_scopes", "research_history", "audit_logs"):
         db_cols = {c["name"]: c for c in insp.get_columns(table)}
         for col in Base.metadata.tables[table].columns:
             assert col.name in db_cols, f"{table}.{col.name} chưa được migration thêm vào"
