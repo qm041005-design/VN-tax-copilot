@@ -154,6 +154,10 @@ Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
 | Người thẩm định bấm duyệt bản nháp chưa gửi | **409** "chưa được chuyên viên gửi thẩm định" |
 | Chuyên viên `POST .../history/{id}/submit` → sửa bản đó | submit **200** (`under_review`), sửa **409** |
 | Người tạo / người gửi bản nháp tự bấm duyệt | **403** "Không được tự phê duyệt…" |
+| Người gửi `POST .../history/{id}/withdraw` khi chưa ai duyệt → sửa bản đó | withdraw **200** (`draft`), sửa **201** |
+| Người khác rút lại, hoặc rút bản đã duyệt | **403** / **409** |
+| Người thẩm định `GET /reviews/pending` | **200**, chỉ bản chờ duyệt của hồ sơ được giao, số ở `X-Total-Count` |
+| Chuyên viên hoặc kiểm toán gọi `/reviews/pending` | **403** |
 | Người thẩm định hoặc quản trị tạo hồ sơ / tra cứu | **403** (chỉ chuyên viên) |
 | Kiểm toán hoặc quản trị tải Word / JSON | **403** |
 | Quản trị mở `/matters/{id}/history`, hoặc tự cấp quyền / tự thêm vai trò cho mình | **404** / **409** |
@@ -171,7 +175,7 @@ $env:TEST_DATABASE_URL = "postgresql://vntax_admin:vntax_secret@localhost:5432/v
 python -m pytest -q
 ```
 
-Đúng khi: `193 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `192 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
+Đúng khi: `195 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `194 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
 Lần đầu chưa có DB test: `docker compose exec db psql -U vntax_admin -d vntax_copilot -c "CREATE DATABASE vntax_test"`.
 ⚠️ **Không** trỏ `TEST_DATABASE_URL` vào `vntax_copilot` – test xóa sạch bảng.
 

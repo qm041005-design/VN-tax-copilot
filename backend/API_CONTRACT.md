@@ -67,6 +67,8 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | 25 | `GET /audit/verify` | Kiểm tra nhật ký có bị sửa / xóa dòng (chuỗi hash) | 200 |
 | 26 | `POST /matters/{id}/history/{history_id}/submit` | **Gửi thẩm định** bản nháp (chuyên viên), khóa sửa | 200 `HistoryItem` |
 | 27 | `POST /auth/logout` | **Đăng xuất**, mọi token của tài khoản hết hiệu lực | 204 |
+| 28 | `POST /matters/{id}/history/{history_id}/withdraw` | **Rút lại** bản đã gửi thẩm định (người gửi), về bản nháp | 200 `HistoryItem` |
+| 29 | `GET /reviews/pending` | **Hàng chờ thẩm định** của người thẩm định (số ở header `X-Total-Count`) | 200 `ReviewQueueItem[]` |
 
 Ghép với giao diện 3 cột: cột trái = 1, 2, 5; cột giữa = 6, 7, 8; cột phải (xem nguồn) = 10, 11.
 
@@ -396,7 +398,7 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 
 - `admin`: chỉ **nhật ký quản trị** của tổ chức (`auth.*`, `user.*`, `access.*`), không thấy nhật ký nghiệp vụ. `auditor`: **bắt buộc** `matter_id` của hồ sơ được cấp quyền (thiếu → 403, chưa được cấp → 404). Vai trò khác → 403.
 - Tham số: `matter_id` (log của hồ sơ và mọi lượt tra cứu trong đó), `action`, `actor`, `limit` (1–200, mặc định 50), `offset`. Mới nhất trước, tổng số ở header `X-Total-Count`.
-- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `auth.logout`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.submit`, `history.review`, `history.revise`, `history.export_docx`, `matter.export_json`. Không bao giờ ghi mật khẩu.
+- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `auth.logout`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.submit`, `history.withdraw`, `history.review`, `history.revise`, `history.export_docx`, `matter.export_json`. Không bao giờ ghi mật khẩu.
 - Mỗi dòng có `hash` (SHA-256 nối với dòng trước). `GET /audit/verify` (quản trị, kiểm toán) trả `{"ok": true, "checked": 120, "broken_at": null, "reason": null}`; nếu có dòng bị sửa hoặc xóa giữa chuỗi → `ok: false`, `broken_at` = id dòng hỏng đầu tiên.
 
 ### 3.21 Bảng quyền 4 vai trò (RFP SEC 01)
@@ -406,6 +408,8 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 | Thấy danh sách / thông tin hồ sơ | mình tạo + được cấp | được phân công | tất cả trong tổ chức (để phân công) | được cấp |
 | Đọc nội dung (lịch sử) | mình tạo + được cấp | được phân công | ❌ (không tự cấp được) | được cấp |
 | Tạo hồ sơ, tra cứu, sửa bản nháp, gửi thẩm định | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
+| Rút lại bản đã gửi | ✅ (chỉ người đã gửi) | ❌ 403 | ❌ 403 | ❌ 403 |
+| Hàng chờ thẩm định (`/reviews/pending`) | ❌ 403 | ✅ | chỉ khi có thêm `reviewer` | ❌ 403 |
 | Phê duyệt / từ chối (bản đã gửi) | ❌ 403 | ✅ (trừ bản mình soạn / sửa / gửi) | chỉ khi quản trị khác cấp thêm `reviewer` | ❌ 403 |
 | Xuất Word / JSON | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | Quản trị tài khoản, cấp quyền hồ sơ | ❌ | ❌ | ✅ (không tự nâng quyền, không tự cấp quyền hồ sơ) | ❌ |
@@ -415,13 +419,26 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 ### 3.22 Gửi thẩm định – `POST /matters/{id}/history/{history_id}/submit` → 200 `HistoryItem`
 
 Không body. Chuyên viên gửi bản nháp cho người thẩm định: `review_status` `draft` → `under_review`, lưu `submitted_by`, `submitted_at`, ghi nhật ký `history.submit`.
-- Đang `under_review` thì **khóa sửa** (`/revisions` → 409) cho tới khi được duyệt hoặc từ chối. Bị từ chối thì sửa ra bản mới rồi gửi lại.
+- Đang `under_review` thì **khóa sửa** (`/revisions` → 409) cho tới khi được duyệt, từ chối, hoặc người gửi **rút lại** (3.24). Bị từ chối thì sửa ra bản mới rồi gửi lại.
 - Không phải chuyên viên → 403; khác tổ chức / chưa được giao / sai hồ sơ → 404; hồ sơ lưu trữ, lượt không phải bản nháp có nội dung, đã gửi, đã thẩm định hoặc có bản mới → 409.
 - Frontend: nút **Gửi thẩm định** hiện khi `me.can_write` và `item.review_status === "draft"` và `research_result.status === "draft"`.
 
 ### 3.23 Đăng xuất – `POST /auth/logout` → 204
 
 Gửi kèm token đang dùng. Mọi token đăng nhập của tài khoản đó hết hiệu lực ngay (đăng nhập lại để lấy token mới). Token cố định `AUTH_TOKENS` không bị ảnh hưởng. Thiếu / sai token → 401.
+
+### 3.24 Rút lại bản đã gửi – `POST /matters/{id}/history/{history_id}/withdraw` → 200 `HistoryItem`
+
+Không body. Người đã gửi thẩm định rút bản về: `under_review` → `draft`, xóa `submitted_by`, `submitted_at`, mở khóa sửa, ghi nhật ký `history.withdraw`. Dùng khi gửi xong mới thấy sai mà người thẩm định chưa xử lý.
+- Bản không còn chờ thẩm định (đã duyệt, bị từ chối, chưa gửi) hoặc hồ sơ lưu trữ → 409; không phải chuyên viên hoặc không phải người đã gửi → 403; khác tổ chức / chưa được giao → 404.
+- Frontend: nút **Rút lại** hiện khi `item.review_status === "under_review"` và `item.submitted_by === me.user_id`.
+
+### 3.25 Hàng chờ thẩm định – `GET /reviews/pending?limit=20&offset=0` → 200 `ReviewQueueItem[]`
+
+Người thẩm định xem các bản đang chờ duyệt trong những hồ sơ mình được giao (hồ sơ chưa lưu trữ), cũ nhất lên đầu. Tổng số ở header `X-Total-Count`, dùng để hiện số trên menu.
+- Không có các bản do chính mình soạn hoặc gửi. Bản mà mình chỉ sửa ở phiên bản trước vẫn có thể hiện, bấm duyệt sẽ bị 403.
+- Chỉ có thông tin tóm tắt, không có nội dung trả lời. Muốn đọc thì mở `GET /matters/{matter_id}/history` (lượt đọc được ghi nhật ký).
+- Không có vai trò `reviewer` → 403.
 
 ---
 
@@ -471,6 +488,18 @@ export interface ResearchResult {
   clarification_questions: string[];
   warnings: string[];
 }
+export interface ReviewQueueItem {
+  id: string;              // id lượt tra cứu (history_id)
+  matter_id: string;
+  matter_title: string;
+  client_name: string;
+  question: string;
+  answer_version: number;
+  actor: string;           // người soạn
+  submitted_by: string | null;
+  submitted_at: string | null;
+}
+
 export interface HistoryItem {
   id: string; matter_id: string; actor: string; question: string;
   tax_type: TaxType | null; tax_period: string | null; research_as_of: string | null;

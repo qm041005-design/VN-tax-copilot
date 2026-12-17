@@ -234,6 +234,44 @@ def submit_history(db: Session, user: CurrentUser, item: ResearchHistory) -> Res
     return item
 
 
+def withdraw_history(db: Session, user: CurrentUser, item: ResearchHistory) -> ResearchHistory:
+    """Người đã gửi rút lại bản đang chờ thẩm định: under_review -> draft, mở khóa sửa.
+    Không phải người gửi -> PermissionError (403); đã được duyệt / từ chối / không còn chờ -> ValueError (409)."""
+    msg = "Chỉ rút lại được bản đang chờ thẩm định (bản này đã được duyệt, bị từ chối hoặc chưa gửi)"
+    if item.review_status != ReviewStatus.UNDER_REVIEW.value:
+        raise ValueError(msg)
+    if item.submitted_by != user.user_id:
+        raise PermissionError("Chỉ người đã gửi thẩm định mới rút lại được")
+    done = db.execute(update(ResearchHistory).where(
+        ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
+        ResearchHistory.review_status == ReviewStatus.UNDER_REVIEW.value,
+    ).values(review_status=ReviewStatus.DRAFT.value, submitted_by=None, submitted_at=None)).rowcount
+    if not done:
+        db.rollback()
+        raise ValueError(msg)
+    _audit(db, user, "history.withdraw", "research_history", item.id, {"matter_id": str(item.matter_id)})
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def list_review_queue(db: Session, user: CurrentUser, limit: int, offset: int) -> tuple[list[dict], int]:
+    """Các bản đang chờ thẩm định trong hồ sơ người thẩm định được giao (hồ sơ chưa lưu trữ), cũ nhất trước.
+    Bỏ các bản do chính người đó soạn hoặc gửi."""
+    # shortcut: chỉ loại người soạn / gửi của chính bản này; người sửa các phiên bản trước vẫn thấy, bấm duyệt sẽ bị 403
+    cond = (_visible(user) & (Matter.status == MatterStatus.ACTIVE.value)
+            & (ResearchHistory.review_status == ReviewStatus.UNDER_REVIEW.value)
+            & (ResearchHistory.actor != user.user_id)
+            & ((ResearchHistory.submitted_by.is_(None)) | (ResearchHistory.submitted_by != user.user_id)))
+    base = select(ResearchHistory, Matter).join(Matter, Matter.id == ResearchHistory.matter_id).where(
+        cond, ResearchHistory.tenant_id == user.tenant_id)
+    total = db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = db.execute(base.order_by(ResearchHistory.submitted_at.asc(), ResearchHistory.id).limit(limit).offset(offset)).all()
+    return [{"id": h.id, "matter_id": m.id, "matter_title": m.title, "client_name": m.client_name,
+             "question": h.question, "answer_version": h.answer_version, "actor": h.actor,
+             "submitted_by": h.submitted_by, "submitted_at": h.submitted_at} for h, m in rows], total
+
+
 def review_history(db: Session, user: CurrentUser, item: ResearchHistory, data: ReviewCreate) -> ResearchHistory:
     """Chuyên gia phê duyệt / từ chối 1 bản đang chờ thẩm định (RFP RES 08). Chỉ một lần; sai điều kiện -> ValueError (409).
     Người tạo / sửa / gửi bất kỳ phiên bản nào trong chuỗi không được tự duyệt -> PermissionError (403)."""

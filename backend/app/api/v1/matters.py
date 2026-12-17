@@ -147,6 +147,24 @@ def submit_history(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = De
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
+@router.post("/{matter_id}/history/{history_id}/withdraw", response_model=HistoryOut,
+             summary="Rút lại bản đã gửi thẩm định (về bản nháp, sửa được)")
+def withdraw_history(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = Depends(get_db),
+                     user: CurrentUser = Depends(get_current_user)):
+    """Không phải chuyên viên hoặc không phải người đã gửi -> 403; khác tenant / chưa được giao / sai hồ sơ -> 404;
+    hồ sơ lưu trữ, bản không còn chờ thẩm định (đã duyệt / từ chối / chưa gửi) -> 409."""
+    matter = _get_writable_or_error(db, user, matter_id)
+    item = svc.get_history(db, user, matter, history_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
+    try:
+        return svc.withdraw_history(db, user, item)
+    except PermissionError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
 @router.post("/{matter_id}/history/{history_id}/review", response_model=HistoryOut,
              summary="Chuyên gia phê duyệt / từ chối bản nháp")
 def review_history(matter_id: uuid.UUID, history_id: uuid.UUID, data: ReviewCreate, db: Session = Depends(get_db),

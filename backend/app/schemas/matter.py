@@ -190,6 +190,20 @@ class HistoryOut(BaseModel):
     created_at: datetime
 
 
+class ReviewQueueItem(BaseModel):
+    """Một bản đang chờ thẩm định trong hàng chờ của người thẩm định (không kèm nội dung trả lời;
+    mở GET /matters/{matter_id}/history để đọc, lượt đọc đó được ghi nhật ký)."""
+    id: uuid.UUID
+    matter_id: uuid.UUID
+    matter_title: str
+    client_name: str
+    question: str
+    answer_version: int
+    actor: str
+    submitted_by: str | None
+    submitted_at: datetime | None
+
+
 class RevisionCreate(BaseModel):
     """Body của POST /matters/{id}/history/{hid}/revisions: sửa 6 phần của bản nháp -> phiên bản mới, phải duyệt lại.
     sections giống research_result.sections: {"issue": [{"text": "...", "citation_ids": ["12"]}], ...} đủ 6 khóa."""

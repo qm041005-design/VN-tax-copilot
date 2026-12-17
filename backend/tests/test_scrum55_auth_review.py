@@ -280,3 +280,57 @@ def test_chuyen_vien_khong_thay_ho_so_cua_chuyen_vien_khac(client):
         grant(mid, uid)
         assert client.get(f"/api/v1/matters/{mid}", headers=hdr).status_code == 200
     assert mid in [m["id"] for m in client.get("/api/v1/matters", headers=A).json()["items"]]
+
+
+# ---------- Hàng chờ thẩm định, rút lại bản đã gửi ----------
+
+def test_hang_cho_tham_dinh_chi_hien_ban_duoc_giao_va_khong_phai_cua_minh(ai_wired):  # noqa: F811
+    client = ai_wired
+    queue = lambda h: client.get("/api/v1/reviews/pending", headers=h)  # noqa: E731
+    mid, hid = _draft(client)                                 # carol soạn + gửi, alice được giao
+    reviewer = _bearer(_login(client, "thamdinh", "matkhau-thamdinh"))
+    r = queue(reviewer)
+    assert r.status_code == 200 and r.json() == [] and r.headers["X-Total-Count"] == "0"   # chưa được giao
+    r = queue(A)
+    assert r.headers["X-Total-Count"] == "1"
+    item = r.json()[0]
+    assert item["id"] == hid and item["matter_title"] == "VAT máy tính" and item["client_name"] == "Công ty ABC"
+    assert item["submitted_by"] == "carol" and item["answer_version"] == 1 and "research_result" not in item
+    assert queue(C).status_code == 403 and queue(D).status_code == 403
+
+    mid2, hid2 = _draft(client, submit=False)                 # bản nháp chưa gửi không vào hàng chờ
+    assert queue(A).headers["X-Total-Count"] == "1"
+    assert client.post(f"/api/v1/matters/{mid2}/history/{hid2}/submit", headers=A).status_code == 200
+    assert [i["id"] for i in queue(A).json()] == [hid]       # alice tự gửi bản 2 -> không hiện cho alice
+    grant(mid2, "thamdinh")
+    assert [i["id"] for i in queue(reviewer).json()] == [hid2]
+    assert client.delete(f"/api/v1/matters/{mid2}", headers=C).status_code == 200
+    assert queue(reviewer).json() == []                       # hồ sơ đã lưu trữ không còn trong hàng chờ
+
+    assert client.post(f"/api/v1/matters/{mid}/history/{hid}/review", headers=A,
+                       json={"decision": "approved"}).status_code == 200
+    assert queue(A).json() == []                              # duyệt xong thì ra khỏi hàng chờ
+
+
+def test_rut_lai_ban_da_gui_ve_ban_nhap(ai_wired):  # noqa: F811
+    client = ai_wired
+    mid, hid = _draft(client)                                 # carol gửi
+    base = f"/api/v1/matters/{mid}/history/{hid}"
+    assert client.post(f"{base}/withdraw", headers=A).status_code == 403   # không phải người gửi
+    assert client.post(f"{base}/withdraw", headers=D).status_code == 403   # kiểm toán không ghi
+    r = client.post(f"{base}/withdraw", headers=C)
+    assert r.status_code == 200, r.text
+    assert r.json()["review_status"] == "draft" and r.json()["submitted_by"] is None
+    assert client.post(f"{base}/withdraw", headers=C).status_code == 409   # không còn chờ
+    assert client.post(f"{base}/review", headers=A, json={"decision": "approved"}).status_code == 409  # chưa gửi lại
+    assert client.get("/api/v1/reviews/pending", headers=A).json() == []
+
+    sections, _ = _sections(client, mid, hid)                 # rút về rồi thì sửa được
+    v2 = client.post(f"{base}/revisions", headers=C, json={"sections": sections, "note": "Sửa lỗi chính tả"})
+    assert v2.status_code == 201, v2.text
+    v2url = f"/api/v1/matters/{mid}/history/{v2.json()['id']}"
+    assert client.post(f"{v2url}/submit", headers=C).status_code == 200
+    assert client.post(f"{v2url}/review", headers=A, json={"decision": "approved"}).status_code == 200
+    assert client.post(f"{v2url}/withdraw", headers=C).status_code == 409  # đã duyệt thì không rút được
+    with SessionLocal() as db:
+        assert db.query(AuditLog).filter_by(action="history.withdraw", resource_id=hid).count() == 1
