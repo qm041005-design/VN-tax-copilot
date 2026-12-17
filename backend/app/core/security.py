@@ -52,7 +52,11 @@ class CurrentUser:
 
     @property
     def can_write(self) -> bool:
-        return any(r in self.roles for r in ("researcher", "reviewer", "admin"))
+        return "researcher" in self.roles  # bảng phân quyền Q02/Q04/Q06: chỉ chuyên viên tạo hồ sơ, hỏi, sửa, gửi duyệt
+
+    @property
+    def can_export(self) -> bool:
+        return "researcher" in self.roles or "reviewer" in self.roles  # Q11: quản trị, kiểm toán không xuất
 
     @property
     def can_review(self) -> bool:
@@ -65,7 +69,8 @@ class CurrentUser:
     def as_dict(self) -> dict:
         """Thông tin trả cho frontend (GET /me, đăng nhập): hiện tên, vai trò, bật/tắt nút theo quyền."""
         return {"user_id": self.user_id, "tenant_id": self.tenant_id, "role": self.role, "roles": list(self.roles),
-                "can_write": self.can_write, "can_review": self.can_review, "is_admin": self.is_admin}
+                "can_write": self.can_write, "can_review": self.can_review, "can_export": self.can_export,
+                "is_admin": self.is_admin}
 
 
 def parse_roles(value: str | list[str]) -> tuple[str, ...]:
@@ -112,9 +117,9 @@ def login_enabled() -> bool:
     return len(settings.auth_secret) >= 32
 
 
-def _signature(payload: str, hashed_password: str) -> str:
-    # Khóa ký gồm cả mật khẩu đã băm: đổi mật khẩu thì mọi token cũ của người đó hết hiệu lực
-    key = (settings.auth_secret + hashed_password).encode()
+def _signature(payload: str, user: User) -> str:
+    # Khóa ký gồm mật khẩu đã băm + token_version: đổi mật khẩu hoặc đăng xuất thì mọi token cũ của người đó hết hiệu lực
+    key = f"{settings.auth_secret}{user.password_hash}.{user.token_version or 0}".encode()
     return _b64(hmac.new(key, payload.encode(), hashlib.sha256).digest())
 
 
@@ -122,7 +127,7 @@ def issue_token(user: User) -> tuple[str, int]:
     """Token đăng nhập = <nội dung base64>.<chữ ký HMAC-SHA256>; trả (token, hạn dùng dạng Unix time)."""
     expires = int(time.time()) + settings.auth_token_minutes * 60
     payload = _b64(json.dumps({"sub": user.user_id, "exp": expires}, separators=(",", ":")).encode())
-    return f"{payload}.{_signature(payload, user.password_hash)}", expires
+    return f"{payload}.{_signature(payload, user)}", expires
 
 
 def _user_from_login_token(db: Session, token: str) -> CurrentUser | None:
@@ -137,7 +142,7 @@ def _user_from_login_token(db: Session, token: str) -> CurrentUser | None:
     sub = data.get("sub") if isinstance(data, dict) else None
     user = db.get(User, sub) if isinstance(sub, str) and len(sub) <= 64 else None
     if (user is None or not user.is_active
-            or not hmac.compare_digest(sig.encode(), _signature(payload, user.password_hash).encode())
+            or not hmac.compare_digest(sig.encode(), _signature(payload, user).encode())
             or type(data.get("exp")) is not int or data["exp"] < time.time()):
         return None
     return current_from(user)
@@ -150,7 +155,7 @@ def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(_bearer
         # compare_digest: so sánh thời gian hằng, tránh đoán token qua thời gian phản hồi
         for token, (user_id, tenant_id, role) in _TOKENS.items():
             if secrets.compare_digest(token.encode(), cred.credentials.encode()):
-                return CurrentUser(user_id=user_id, tenant_id=tenant_id, roles=(role,))
+                return CurrentUser(user_id=user_id, tenant_id=tenant_id, roles=parse_roles(role.replace("+", ",")))
         user = _user_from_login_token(db, cred.credentials)
         if user is not None:
             return user
@@ -159,9 +164,14 @@ def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(_bearer
 
 
 def require_writer(user: CurrentUser) -> None:
-    """auditor chỉ được xem; mọi thao tác ghi (tạo/sửa hồ sơ, tra cứu, phê duyệt) -> 403."""
+    """Chỉ chuyên viên (researcher) tạo / sửa hồ sơ, tra cứu, sửa bản nháp, gửi thẩm định; vai trò khác -> 403."""
     if not user.can_write:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Vai trò kiểm toán chỉ được xem, không được thay đổi dữ liệu")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên viên thuế được tạo, sửa hoặc gửi nội dung hồ sơ")
+
+
+def require_exporter(user: CurrentUser) -> None:
+    if not user.can_export:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên viên và người thẩm định được xuất báo cáo")
 
 
 def require_admin(user: CurrentUser) -> None:
@@ -173,5 +183,6 @@ def seed_users(db: Session) -> None:
     """Tạo sẵn tài khoản khai trong AUTH_USERS nếu DB chưa có (quản trị đầu tiên). Không ghi đè tài khoản đã có."""
     for user_id, (tenant_id, role, hashed) in settings.auth_user_map.items():
         if db.get(User, user_id) is None:
-            db.add(User(user_id=user_id, tenant_id=tenant_id, roles=role, password_hash=hashed))
+            db.add(User(user_id=user_id, tenant_id=tenant_id, roles=",".join(parse_roles(role.replace("+", ","))),
+                        password_hash=hashed))
     db.commit()

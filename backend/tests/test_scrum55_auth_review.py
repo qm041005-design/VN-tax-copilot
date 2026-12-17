@@ -33,7 +33,8 @@ def test_dang_nhap_dung_nhan_token_dung_duoc_va_ghi_audit(client):
     body = r.json()
     assert body["token_type"] == "bearer" and body["expires_at"]
     assert body["user"] == {"user_id": "chuyenvien", "tenant_id": "thtax", "role": "researcher",
-                            "roles": ["researcher"], "can_write": True, "can_review": False, "is_admin": False}
+                            "roles": ["researcher"], "can_write": True, "can_review": False, "can_export": True,
+                            "is_admin": False}
     assert client.get("/api/v1/me", headers=_bearer(r)).json()["user_id"] == "chuyenvien"
     mid = client.post("/api/v1/matters", json={"title": "VAT", "client_name": "ABC"}, headers=_bearer(r)).json()["id"]
     assert client.get(f"/api/v1/matters/{mid}", headers=_bearer(r)).status_code == 200
@@ -98,6 +99,7 @@ def test_nguoi_tao_ban_nhap_khong_tu_phe_duyet(ai_wired):  # noqa: F811
     assert r.json()["research_result"]["status"] == "draft", r.text
     hid = r.json()["history"]["id"]
     grant(mid, "thamdinh")
+    assert client.post(f"/api/v1/matters/{mid}/history/{hid}/submit", headers=A).status_code == 200
     url = f"/api/v1/matters/{mid}/history/{hid}/review"
     r = client.post(url, headers=A, json={"decision": "approved"})
     assert r.status_code == 403 and "tự phê duyệt" in r.json()["detail"]
@@ -133,6 +135,7 @@ def test_sua_ban_da_duyet_tao_phien_ban_moi_phai_duyet_lai(ai_wired):  # noqa: F
 
     old = next(h for h in client.get(f"/api/v1/matters/{mid}/history", headers=A).json() if h["id"] == v1)
     assert old["review_status"] == "superseded" and old["reviewed_by"] == "alice"  # nội dung + người duyệt cũ còn nguyên
+    assert old["submitted_by"] == "carol" and old["submitted_at"]
     # Bản cũ không duyệt / sửa tiếp được nữa
     assert client.post(f"/api/v1/matters/{mid}/history/{v1}/review", headers=A,
                        json={"decision": "approved"}).status_code == 409
@@ -145,7 +148,12 @@ def test_sua_ban_da_duyet_tao_phien_ban_moi_phai_duyet_lai(ai_wired):  # noqa: F
     assert "DỰ THẢO - CHƯA ĐƯỢC" in text and "Phiên bản: 2" in text and "Lý do sửa: Bổ sung kết luận" in text
     assert "Người sửa: carol" in text
 
-    # Bản mới duyệt được bởi người không viết phiên bản nào
+    # Bản mới phải gửi thẩm định lại; đang chờ duyệt thì khóa sửa; người không viết / gửi phiên bản nào mới duyệt được
+    v2url = f"/api/v1/matters/{mid}/history/{v2['id']}"
+    assert client.post(f"{v2url}/review", headers=A, json={"decision": "approved"}).status_code == 409  # chưa gửi
+    assert client.post(f"{v2url}/submit", headers=C).status_code == 200
+    assert client.post(f"{v2url}/submit", headers=C).status_code == 409                                # gửi 2 lần
+    assert client.post(f"{v2url}/revisions", headers=C, json={"sections": sections, "note": "x"}).status_code == 409
     r = client.post(f"/api/v1/matters/{mid}/history/{v2['id']}/review", headers=A, json={"decision": "approved"})
     assert r.status_code == 200, r.text
     text, _ = _word(client, mid, v2["id"])
@@ -156,25 +164,60 @@ def test_sua_ban_da_duyet_tao_phien_ban_moi_phai_duyet_lai(ai_wired):  # noqa: F
 
 def test_ai_viet_mot_phien_ban_deu_khong_duoc_duyet_ban_do(ai_wired):  # noqa: F811
     client = ai_wired
-    mid, v1 = _draft(client)                                  # carol viết v1
+    mid, v1 = _draft(client, submit=False)                    # carol viết v1
     sections, _ = _sections(client, mid, v1)
     v2 = client.post(f"/api/v1/matters/{mid}/history/{v1}/revisions", headers=A,
                      json={"sections": sections, "note": "alice sửa"}).json()["id"]
+    assert client.post(f"/api/v1/matters/{mid}/history/{v2}/submit", headers=C).status_code == 200
     assert client.post(f"/api/v1/matters/{mid}/history/{v2}/review", headers=A,
                        json={"decision": "approved"}).status_code == 403   # alice sửa v2
-    grant(mid, "thamdinh")
+    grant(mid, "chuyenvien")
+    cv = _bearer(_login(client, "chuyenvien", "matkhau-chuyenvien"))
     reviewer = _bearer(_login(client, "thamdinh", "matkhau-thamdinh"))
-    v3 = client.post(f"/api/v1/matters/{mid}/history/{v2}/revisions", headers=reviewer,
-                     json={"sections": sections, "note": "thẩm định viên sửa"}).json()
+    grant(mid, "thamdinh")
+    assert client.post(f"/api/v1/matters/{mid}/history/{v2}/revisions", headers=reviewer,
+                       json={"sections": sections, "note": "x"}).status_code == 403   # thẩm định không sửa (Q06)
+    client.post(f"/api/v1/matters/{mid}/history/{v2}/review", headers=reviewer, json={"decision": "rejected", "note": "Sửa lại"})
+    v3 = client.post(f"/api/v1/matters/{mid}/history/{v2}/revisions", headers=cv,
+                     json={"sections": sections, "note": "chuyên viên khác sửa"}).json()
     assert v3["answer_version"] == 3
+    assert client.post(f"/api/v1/matters/{mid}/history/{v3['id']}/submit", headers=cv).status_code == 200
     # alice chỉ viết v2 nhưng v3 dựa trên v2 -> vẫn không được duyệt v3
     assert client.post(f"/api/v1/matters/{mid}/history/{v3['id']}/review", headers=A,
                        json={"decision": "approved"}).status_code == 403
 
 
+def test_nguoi_gui_tham_dinh_cung_khong_duoc_duyet(ai_wired):  # noqa: F811
+    client = ai_wired
+    mid, hid = _draft(client, submit=False)                   # carol viết, alice (chuyên viên + thẩm định) gửi
+    base = f"/api/v1/matters/{mid}/history/{hid}"
+    assert client.post(f"{base}/review", headers=A, json={"decision": "approved"}).status_code == 409  # chưa gửi
+    grant(mid, "thamdinh")
+    reviewer = _bearer(_login(client, "thamdinh", "matkhau-thamdinh"))
+    assert client.post(f"{base}/submit", headers=reviewer).status_code == 403   # chỉ chuyên viên gửi (Q07)
+    assert client.post(f"{base}/submit", headers=A).status_code == 200
+    r = client.post(f"{base}/review", headers=A, json={"decision": "approved"})
+    assert r.status_code == 403 and "gửi" in r.json()["detail"]
+    assert client.post(f"{base}/review", headers=reviewer, json={"decision": "approved"}).status_code == 200
+    with SessionLocal() as db:
+        assert db.query(AuditLog).filter_by(action="history.submit", resource_id=hid).count() == 1
+
+
+def test_dang_xuat_lam_token_cu_het_hieu_luc(client):
+    tok = _bearer(_login(client, "chuyenvien", "matkhau-chuyenvien"))
+    other = _bearer(_login(client, "chuyenvien", "matkhau-chuyenvien"))      # phiên ở máy khác
+    assert client.post("/api/v1/auth/logout", headers=tok).status_code == 204
+    assert client.get("/api/v1/me", headers=tok).status_code == 401
+    assert client.get("/api/v1/me", headers=other).status_code == 401
+    assert client.get("/api/v1/me", headers=_bearer(_login(client, "chuyenvien", "matkhau-chuyenvien"))).status_code == 200
+    assert client.post("/api/v1/auth/logout").status_code == 401
+    with SessionLocal() as db:
+        assert db.query(AuditLog).filter_by(action="auth.logout", actor="chuyenvien").count() == 1
+
+
 def test_ban_sua_sai_hoac_sai_quyen_bi_chan(ai_wired):  # noqa: F811
     client = ai_wired
-    mid, v1 = _draft(client)
+    mid, v1 = _draft(client, submit=False)
     url = f"/api/v1/matters/{mid}/history/{v1}/revisions"
     sections, sid = _sections(client, mid, v1)
 

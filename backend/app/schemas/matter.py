@@ -179,6 +179,8 @@ class HistoryOut(BaseModel):
     warnings: list[str]
     research_result: dict | None = None
     review_status: str
+    submitted_by: str | None = None
+    submitted_at: datetime | None = None
     reviewed_by: str | None = None
     reviewed_at: datetime | None = None
     review_note: str | None = None

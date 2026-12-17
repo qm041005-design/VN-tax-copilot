@@ -73,8 +73,9 @@ def test_quan_tri_khong_tu_khoa_minh_va_khong_sua_to_chuc_khac(client):
     adm = _admin(client)
     assert client.patch("/api/v1/admin/users/quantri", headers=adm, json={"is_active": False}).status_code == 409
     assert client.patch("/api/v1/admin/users/quantri", headers=adm, json={"roles": ["reviewer"]}).status_code == 409
-    r = client.patch("/api/v1/admin/users/quantri", headers=adm, json={"roles": ["admin", "reviewer"]})
-    assert r.status_code == 200 and r.json()["roles"] == ["reviewer", "admin"]
+    # không tự nâng quyền (KT10); gửi lại đúng vai trò cũ thì không sao
+    assert client.patch("/api/v1/admin/users/quantri", headers=adm, json={"roles": ["admin", "reviewer"]}).status_code == 409
+    assert client.patch("/api/v1/admin/users/quantri", headers=adm, json={"roles": ["admin"]}).status_code == 200
     with SessionLocal() as db:
         db.add(User(user_id="nguoingoai", tenant_id="cong-ty-khac", roles="admin", password_hash="x"))
         db.commit()
@@ -87,15 +88,21 @@ def test_quan_tri_khong_duyet_neu_thieu_vai_tro_reviewer(ai_wired):  # noqa: F81
     mid, hid = _draft(client)
     adm = _admin(client)
     url = f"/api/v1/matters/{mid}/history/{hid}/review"
-    # Quản trị thấy thông tin hồ sơ để phân công, nhưng chưa tự cấp quyền thì không đọc / duyệt nội dung
+    # Quản trị thấy thông tin hồ sơ để phân công, nhưng không đọc / xuất / duyệt nội dung (bảng phân quyền Q03, Q11, KT10)
     assert client.get(f"/api/v1/matters/{mid}", headers=adm).status_code == 200
     assert client.get(f"/api/v1/matters/{mid}/history", headers=adm).status_code == 404
-    assert client.get(f"/api/v1/matters/{mid}/history/{hid}/export", headers=adm).status_code == 404
-    assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 404
-    client.put(f"/api/v1/admin/matters/{mid}/access/quantri", headers=adm)      # tự cấp quyền: có log access.grant
-    assert client.get(f"/api/v1/matters/{mid}/history", headers=adm).status_code == 200
+    assert client.get(f"/api/v1/matters/{mid}/history/{hid}/export", headers=adm).status_code == 403
     assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 403   # thiếu reviewer
-    client.patch("/api/v1/admin/users/quantri", headers=adm, json={"roles": ["admin", "reviewer"]})
+    base = f"/api/v1/admin/matters/{mid}/access"
+    assert client.put(f"{base}/quantri", headers=adm).status_code == 409        # không tự cấp quyền cho mình
+    client.post("/api/v1/admin/users", headers=adm, json={"user_id": "quantri2", "display_name": "QT2",
+                                                         "roles": ["admin"], "password": "mat-khau-qt2"})
+    adm2 = _login(client, "quantri2", "mat-khau-qt2")
+    assert client.put(f"{base}/quantri", headers=adm2).status_code == 409       # tài khoản chỉ có vai trò quản trị
+    # quản trị khác cấp thêm vai trò thẩm định rồi phân công -> duyệt được như một người thẩm định
+    assert client.patch("/api/v1/admin/users/quantri", headers=adm2, json={"roles": ["admin", "reviewer"]}).status_code == 200
+    assert client.put(f"{base}/quantri", headers=adm2).status_code == 200
+    assert client.get(f"/api/v1/matters/{mid}/history", headers=adm).status_code == 200
     assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 200
 
 
@@ -136,7 +143,8 @@ def test_nhat_ky_cho_quan_tri_va_kiem_toan(ai_wired):  # noqa: F811
     assert {"matter.create", "history.create", "history.export_docx"} <= acts and "user.create" not in acts
     r = client.get("/api/v1/audit?limit=200", headers=adm)
     acts = {l["action"] for l in r.json()}
-    assert {"auth.login", "auth.login_failed", "history.export_docx"} <= acts and int(r.headers["X-Total-Count"]) >= 5
+    # quản trị chỉ xem nhật ký quản trị, không xem nhật ký nghiệp vụ (Q16)
+    assert {"auth.login", "auth.login_failed"} <= acts and not any(a.startswith(("history.", "matter.")) for a in acts)
     only = client.get("/api/v1/audit?action=auth.login_failed", headers=adm).json()
     assert only and {l["actor"] for l in only} == {"chuyenvien"}
     assert client.get("/api/v1/audit", headers=B).status_code == 403

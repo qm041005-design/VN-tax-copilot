@@ -17,8 +17,8 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or "sqlite:///.
 os.environ["APP_ENV"] = "dev"
 os.environ["CORS_ORIGINS"] = "http://localhost:3000"
 # Token khớp tests/helpers.py: token của <user> là "test-token-<user>-local"
-# alice = reviewer (được phê duyệt), bob = researcher ở tenant khác, carol = researcher, dave = auditor (chỉ xem)
-os.environ["AUTH_TOKENS"] = ("test-token-alice-local:alice:thtax:reviewer,test-token-bob-local:bob:other,"
+# alice = chuyên viên + thẩm định, bob = researcher ở tenant khác, carol = researcher, dave = auditor (chỉ xem)
+os.environ["AUTH_TOKENS"] = ("test-token-alice-local:alice:thtax:researcher+reviewer,test-token-bob-local:bob:other,"
                              "test-token-carol-local:carol:thtax:researcher,test-token-dave-local:dave:thtax:auditor")
 # Tài khoản đăng nhập (SCRUM-55): mật khẩu test "matkhau-<tên>"; băm sẵn bằng pbkdf2 giống scripts/hash_password.py
 import hashlib  # noqa: E402

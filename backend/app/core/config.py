@@ -71,13 +71,14 @@ class Settings(BaseSettings):
 
     @property
     def auth_token_map(self) -> dict[str, tuple[str, str, str]]:
-        """AUTH_TOKENS -> {token: (user_id, tenant_id, role)}. Sai định dạng / token ngắn / vai trò lạ -> lỗi khi khởi động."""
+        """AUTH_TOKENS -> {token: (user_id, tenant_id, vai trò)}; nhiều vai trò nối bằng '+', vd researcher+reviewer.
+        Sai định dạng / token ngắn / vai trò lạ -> lỗi khi khởi động."""
         result = {}
         for item in filter(None, (i.strip() for i in self.auth_tokens.split(","))):
             parts = [p.strip() for p in item.split(":")]
             if len(parts) == 3:
                 parts.append("researcher")
-            if len(parts) != 4 or not all(parts) or len(parts[0]) < 16 or parts[3] not in ROLES:
+            if len(parts) != 4 or not all(parts) or len(parts[0]) < 16 or not set(parts[3].split("+")) <= set(ROLES):
                 raise ValueError(f"AUTH_TOKENS sai định dạng ở mục bắt đầu bằng '{item[:4]}…'")
             result[parts[0]] = (parts[1], parts[2], parts[3])
         return result
@@ -89,7 +90,7 @@ class Settings(BaseSettings):
         for item in filter(None, (i.strip() for i in self.auth_users.split(","))):
             parts = [p.strip() for p in item.split(":")]
             hashed = parts[3].split(".") if len(parts) == 4 else []
-            if (len(parts) != 4 or not all(parts) or parts[2] not in ROLES or len(hashed) != 4
+            if (len(parts) != 4 or not all(parts) or not set(parts[2].split("+")) <= set(ROLES) or len(hashed) != 4
                     or hashed[0] != "pbkdf2_sha256" or not hashed[1].isdigit() or int(hashed[1]) < 100_000
                     or not all(len(h) >= 32 and set(h) <= set("0123456789abcdef") for h in hashed[2:])):
                 raise ValueError(f"AUTH_USERS sai định dạng ở mục bắt đầu bằng '{item[:4]}…'")

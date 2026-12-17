@@ -18,7 +18,8 @@ C = auth("carol", "thtax")  # chuyên viên tra cứu; alice (reviewer) duyệt 
 GOODS = {"goods_description": "Máy tính xách tay", "transaction_type": "Bán trong nước", "transaction_date": "2026-03"}
 
 
-def _draft(client):
+def _draft(client, submit=True):
+    """carol tạo hồ sơ, tra cứu ra bản nháp, (mặc định) gửi thẩm định; alice được phân công thẩm định."""
     mid = client.post("/api/v1/matters", json={"title": "VAT máy tính", "client_name": "Công ty ABC",
                                                "tax_period": "2026"}, headers=C).json()["id"]
     r = client.post("/api/v1/research", headers=C, json={
@@ -26,7 +27,10 @@ def _draft(client):
         "material_facts": "Bán máy tính trong nước", "case_facts": GOODS})
     assert r.status_code == 201 and r.json()["research_result"]["status"] == "draft", r.text
     grant(mid, "alice")  # alice (reviewer) được phân công thẩm định hồ sơ của carol
-    return mid, r.json()["history"]["id"]
+    hid = r.json()["history"]["id"]
+    if submit:
+        assert client.post(f"/api/v1/matters/{mid}/history/{hid}/submit", headers=C).status_code == 200
+    return mid, hid
 
 
 def _word(client, mid, hid):
@@ -84,7 +88,7 @@ def test_phe_duyet_kiem_tra_quyen_va_trang_thai(ai_wired):  # noqa: F811
     url = f"/api/v1/matters/{mid}/history/{hid}/review"
     ok = {"decision": "approved"}
     assert client.post(url, json=ok).status_code == 401                       # chưa đăng nhập
-    assert client.post(url, headers=B, json=ok).status_code == 404            # tổ chức khác
+    assert client.post(url, headers=B, json=ok).status_code == 403            # bob không phải reviewer
     other = client.post("/api/v1/matters", json={"title": "khác", "client_name": "c"}, headers=A).json()["id"]
     assert client.post(f"/api/v1/matters/{other}/history/{hid}/review", headers=A, json=ok).status_code == 404
     # lượt không phải bản nháp (lưu tay, không có kết quả 6 phần) -> 409

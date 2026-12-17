@@ -14,12 +14,12 @@
    - các API khác **không đổi**: phân quyền, cấp quyền hồ sơ, nhật ký giữ nguyên.
    - Cần thêm thư viện kiểm JWT (vd `PyJWT[crypto]`).
 
-## Ước lượng
+## Phân việc
 
-| Việc | Ai | Thời gian |
-|---|---|---|
-| Keycloak trong compose + realm + MFA OTP | Phúc | ~1 ngày |
-| Backend nhận JWT Keycloak + test | Luân | ~0,5–1 ngày |
-| Nút đăng nhập SSO trên giao diện | Phước | ~0,5 ngày |
+| Việc | Ai |
+|---|---|
+| Keycloak trong compose + realm + MFA OTP | Phúc |
+| Backend nhận JWT Keycloak + test | Luân |
+| Nút đăng nhập SSO trên giao diện | Phước |
 
 Nếu không kịp trước demo: dùng tài khoản demo (mật khẩu) và ghi rõ SSO/MFA là phần còn thiếu, đã có thiết kế ở trên.

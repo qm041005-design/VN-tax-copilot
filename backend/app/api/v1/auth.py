@@ -3,18 +3,20 @@ app/api/v1/auth.py  –  ĐĂNG NHẬP TÀI KHOẢN DEMO (SCRUM-55)
 ==========================================================
 POST /api/v1/auth/login  {"username", "password"}  ->  token có hạn + thông tin người dùng (giống GET /me).
 Frontend lưu token, gửi kèm mọi request:  Authorization: Bearer <access_token>.
-Gặp 401 (hết hạn, đổi mật khẩu, bị khóa tài khoản) -> quay lại màn hình đăng nhập. Đăng xuất = xóa token ở trình duyệt.
+POST /api/v1/auth/logout  ->  204; mọi token đăng nhập của người đó hết hiệu lực ngay (cả máy khác).
+Gặp 401 (hết hạn, đổi mật khẩu, bị khóa, đã đăng xuất) -> quay lại màn hình đăng nhập.
 Không có đăng ký: tài khoản do quản trị tạo ở /api/v1/admin/users (RFP SEC 01, sau này thêm SSO + MFA).
 """
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import authenticate, current_from, issue_token, login_enabled
+from app.core.security import CurrentUser, authenticate, current_from, get_current_user, issue_token, login_enabled
+from app.models import User
 from app.services import matter_service as svc
 
 router = APIRouter(prefix="/auth", tags=["Auth (Đăng nhập)"])
@@ -43,3 +45,13 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     svc.log_login(db, user)
     return {"access_token": token, "token_type": "bearer",
             "expires_at": datetime.fromtimestamp(expires, timezone.utc).isoformat(), "user": user.as_dict()}
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Đăng xuất, vô hiệu mọi token của tài khoản")
+def logout(db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
+    """Tăng token_version: token đang dùng (kể cả ở máy khác) trả 401 từ request sau. Token cố định AUTH_TOKENS không bị ảnh hưởng."""
+    account = db.get(User, user.user_id)
+    if account is not None and account.tenant_id == user.tenant_id:
+        account.token_version = (account.token_version or 0) + 1
+        svc.log_logout(db, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

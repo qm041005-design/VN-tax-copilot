@@ -28,10 +28,10 @@ def test_doc_vai_tro_trong_auth_tokens():
 def test_me_tra_vai_tro(client):
     assert client.get("/api/v1/me").status_code == 401
     assert client.get("/api/v1/me", headers=A).json() == {
-        "user_id": "alice", "tenant_id": "thtax", "role": "reviewer", "roles": ["reviewer"],
-        "can_write": True, "can_review": True, "is_admin": False}
+        "user_id": "alice", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher", "reviewer"],
+        "can_write": True, "can_review": True, "can_export": True, "is_admin": False}
     me = client.get("/api/v1/me", headers=D).json()
-    assert me["role"] == "auditor" and not me["can_write"] and not me["can_review"]
+    assert me["role"] == "auditor" and not me["can_write"] and not me["can_review"] and not me["can_export"]
 
 
 def test_chi_reviewer_duoc_phe_duyet_auditor_chi_xem(ai_wired):  # noqa: F811
@@ -41,11 +41,11 @@ def test_chi_reviewer_duoc_phe_duyet_auditor_chi_xem(ai_wired):  # noqa: F811
     url = f"/api/v1/matters/{mid}/history/{hid}/review"
     assert client.post(url, headers=C, json={"decision": "approved"}).status_code == 403   # researcher
     assert client.post(url, headers=D, json={"decision": "approved"}).status_code == 403   # auditor
-    assert client.post(url, headers=B, json={"decision": "approved"}).status_code == 404   # tenant khác
+    assert client.post(url, headers=B, json={"decision": "approved"}).status_code == 403   # không phải reviewer
 
-    # auditor xem được hồ sơ, lịch sử, Word; không tạo / sửa / tra cứu / lưu trữ được
+    # auditor xem được hồ sơ, lịch sử; không xuất, không tạo / sửa / tra cứu / lưu trữ được (bảng phân quyền Q11)
     assert client.get(f"/api/v1/matters/{mid}/history", headers=D).status_code == 200
-    assert client.get(f"/api/v1/matters/{mid}/history/{hid}/export", headers=D).status_code == 200
+    assert client.get(f"/api/v1/matters/{mid}/history/{hid}/export", headers=D).status_code == 403
     assert client.post("/api/v1/matters", headers=D, json={"title": "x", "client_name": "y"}).status_code == 403
     assert client.patch(f"/api/v1/matters/{mid}", headers=D, json={"title": "z"}).status_code == 403
     assert client.delete(f"/api/v1/matters/{mid}", headers=D).status_code == 403
@@ -65,17 +65,18 @@ def test_luu_lich_su_thu_cong_khong_nhan_ket_qua_gia(client):
 def test_xuat_json_ho_so_co_audit_va_chan_tenant_khac(ai_wired):  # noqa: F811
     client = ai_wired
     mid, hid = _draft(client)
-    assert client.get(f"/api/v1/matters/{mid}/export", headers=D).status_code == 404  # chưa được cấp quyền
+    assert client.get(f"/api/v1/matters/{mid}/export", headers=A).status_code == 200  # reviewer được giao
     grant(mid, "dave")
-    assert client.get(f"/api/v1/matters/{mid}/export", headers=B).status_code == 404
-    r = client.get(f"/api/v1/matters/{mid}/export", headers=D)
+    assert client.get(f"/api/v1/matters/{mid}/export", headers=D).status_code == 403  # kiểm toán không xuất
+    assert client.get(f"/api/v1/matters/{mid}/export", headers=B).status_code == 404  # tổ chức khác
+    r = client.get(f"/api/v1/matters/{mid}/export", headers=C)
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
     body = json.loads(r.content)
     assert body["matter"]["id"] == mid and body["history_total"] == 1 and not body["history_truncated"]
     assert body["history"][0]["id"] == hid and body["history"][0]["research_result"]["status"] == "draft"
-    assert body["exported_by"] == "dave"
+    assert body["exported_by"] == "carol"
     with SessionLocal() as db:
-        assert db.query(AuditLog).filter_by(action="matter.export_json", resource_id=mid).count() == 1
+        assert db.query(AuditLog).filter_by(action="matter.export_json", resource_id=mid).count() == 2
 
 
 def test_ma_request_va_trang_thai_ai(ai_wired):  # noqa: F811

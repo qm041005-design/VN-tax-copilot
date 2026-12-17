@@ -151,9 +151,15 @@ Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
 | Quản trị `POST /admin/users` tạo nhân viên `researcher` → nhân viên đăng nhập | **200** |
 | Quản trị `PATCH /admin/users/{id}` `{"is_active": false}` → token của nhân viên gọi `/me` | **401** ngay |
 | Nhân viên mở hồ sơ của người khác | **404** → quản trị `PUT /admin/matters/{id}/access/{user}` → **200** |
-| Người tạo bản nháp tự bấm duyệt | **403** "Không được tự phê duyệt…" |
-| Quản trị chưa tự cấp quyền mà mở `/matters/{id}/history` | **404** (chỉ xem được thông tin hồ sơ) |
-| Quản trị `GET /audit`, `GET /audit/verify` | **200**, `verify.ok = true` |
+| Người thẩm định bấm duyệt bản nháp chưa gửi | **409** "chưa được chuyên viên gửi thẩm định" |
+| Chuyên viên `POST .../history/{id}/submit` → sửa bản đó | submit **200** (`under_review`), sửa **409** |
+| Người tạo / người gửi bản nháp tự bấm duyệt | **403** "Không được tự phê duyệt…" |
+| Người thẩm định hoặc quản trị tạo hồ sơ / tra cứu | **403** (chỉ chuyên viên) |
+| Kiểm toán hoặc quản trị tải Word / JSON | **403** |
+| Quản trị mở `/matters/{id}/history`, hoặc tự cấp quyền / tự thêm vai trò cho mình | **404** / **409** |
+| `POST /auth/logout` → gọi `/me` bằng token cũ | **204**, rồi **401** |
+| Quản trị `GET /audit` | **200**, chỉ có `auth.*`, `user.*`, `access.*` |
+| Quản trị `GET /audit/verify` | **200**, `ok = true` |
 | Chuyên viên gọi `/admin/users` hoặc `/audit` | **403** |
 
 ## Bước 6 – Test tự động
@@ -165,7 +171,7 @@ $env:TEST_DATABASE_URL = "postgresql://vntax_admin:vntax_secret@localhost:5432/v
 python -m pytest -q
 ```
 
-Đúng khi: `113 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `112 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
+Đúng khi: `193 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `192 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
 Lần đầu chưa có DB test: `docker compose exec db psql -U vntax_admin -d vntax_copilot -c "CREATE DATABASE vntax_test"`.
 ⚠️ **Không** trỏ `TEST_DATABASE_URL` vào `vntax_copilot` – test xóa sạch bảng.
 
@@ -190,7 +196,7 @@ Tắt backend/frontend: `Ctrl+C`. Tắt DB: `docker compose stop`.
 | `No module named 'ai_engine'` hoặc `'app'` | Chưa gõ `$env:PYTHONPATH = ".."`, hoặc không đứng trong thư mục `backend` |
 | `docker compose` báo thiếu `POSTGRES_USER` | Chưa có `.env` ở thư mục gốc → bước 0 |
 | Lỗi kết nối Docker / `dockerDesktopLinuxEngine` | Docker Desktop chưa bật |
-| `column ... does not exist` | DB tạo từ bản cũ → chạy 6 lệnh migration bên dưới |
+| `column ... does not exist` | DB tạo từ bản cũ → chạy các lệnh migration bên dưới |
 
 Migration (từ thư mục gốc, chạy lại nhiều lần vẫn an toàn, không mất dữ liệu):
 ```powershell
@@ -203,4 +209,5 @@ Get-Content backend\migrations\006_history_case_facts.sql | docker compose exec 
 Get-Content backend\migrations\007_history_review.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\008_history_versions.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\009_audit_hash_chain.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\010_submit_and_logout.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 ```

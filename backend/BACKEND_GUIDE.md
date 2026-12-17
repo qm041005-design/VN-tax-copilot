@@ -60,7 +60,7 @@ backend/
 │       ├── matters.py               #   hồ sơ, lịch sử, duyệt, sửa bản nháp, xuất Word / JSON
 │       ├── research.py              #   tra cứu
 │       └── sources.py               #   nguồn luật
-├── migrations/                      # SQL nâng cấp DB cũ (001 → 009)
+├── migrations/                      # SQL nâng cấp DB cũ (001 → 010)
 ├── scripts/                         # import_legal_document, export_bm25_retrieval, smoke_public_source, hash_password
 ├── tests/                           # pytest
 ├── evidence/                        # Bằng chứng smoke test trên PostgreSQL (của Quân)
@@ -103,13 +103,15 @@ PostgreSQL
 | `legal_chunks` | Importer | Điều/Khoản/Điểm, `citation_path`, `content`, `source_page`, `effective_date` riêng của đoạn, `ocr_quality_status`, `expert_review_status` |
 | `legal_document_tax_scopes` | Importer | Nhãn sắc thuế của văn bản (`VAT`/`CIT`/`PIT`) |
 
-Bảng tự tạo khi server khởi động (`create_all`), nhưng `create_all` **không sửa** bảng đã có. DB cũ → chạy `migrations/001` → `009` (xem `HUONG_DAN_TEST.md`). Đổi cột trong model thì phải thêm file migration mới và cập nhật `tests/test_migrations.py`.
+Bảng tự tạo khi server khởi động (`create_all`), nhưng `create_all` **không sửa** bảng đã có. DB cũ → chạy `migrations/001` → `010` (xem `HUONG_DAN_TEST.md`). Đổi cột trong model thì phải thêm file migration mới và cập nhật `tests/test_migrations.py`.
 
 ## 6. Xác thực và quyền
 
 - **Đăng nhập** (SCRUM-55): `POST /api/v1/auth/login` → token ký HMAC, hết hạn sau `AUTH_TOKEN_MINUTES`. Tài khoản nằm trong bảng `users`; quản trị thêm / khóa / đổi vai trò / đặt lại mật khẩu ở `/api/v1/admin/users`. Khóa, đổi mật khẩu, đổi vai trò có hiệu lực ngay. Không có đăng ký.
 - **4 vai trò** (RFP SEC 01), một người có thể nhiều vai trò: `researcher`, `reviewer`, `admin`, `auditor`. Bảng quyền: `API_CONTRACT.md` mục 3.21.
-- **Quyền theo hồ sơ:** mỗi người chỉ thấy hồ sơ mình tạo hoặc được quản trị cấp quyền / phân công (bảng `matter_access`). Quản trị thấy thông tin mọi hồ sơ để phân công, đọc nội dung thì phải được cấp quyền. Không tự duyệt bản mình viết (mọi phiên bản trong chuỗi).
+- **Quyền theo hồ sơ:** mỗi người chỉ thấy hồ sơ mình tạo hoặc được quản trị cấp quyền / phân công (bảng `matter_access`). Quản trị thấy thông tin mọi hồ sơ để phân công nhưng không đọc nội dung, không tự cấp quyền hay tự đổi vai trò của mình.
+- **Vòng thẩm định:** chuyên viên tra cứu ra `draft` → `POST .../submit` thành `under_review` (khóa sửa) → người thẩm định duyệt / từ chối. Sửa tạo phiên bản mới, phải gửi lại. Ai soạn, sửa hoặc gửi bất kỳ phiên bản nào trong chuỗi đều không được duyệt.
+- **Chỉ chuyên viên ghi** (tạo hồ sơ, tra cứu, sửa, gửi); xuất Word / JSON chỉ chuyên viên và thẩm định. Đăng xuất (`POST /auth/logout`) tăng `users.token_version` nên mọi token cũ của người đó hết hiệu lực.
 - **Nhật ký** (RFP SEC 04): đăng nhập (cả sai), xem, tạo, sửa, duyệt, xuất file, đổi tài khoản, cấp / thu hồi quyền. Mỗi dòng nối chuỗi hash; `GET /api/v1/audit/verify` báo nếu có dòng bị sửa hoặc xóa.
 - Token cố định `AUTH_TOKENS` (mỗi token gắn 1 user + 1 tổ chức + 1 vai trò) vẫn dùng được cho test, CI. Client **không** tự khai tổ chức.
 - Hồ sơ / lượt tra cứu của tổ chức khác hoặc chưa được cấp quyền → **404** (không 403, để người ngoài không biết hồ sơ có tồn tại).

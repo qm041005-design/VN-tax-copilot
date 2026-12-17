@@ -197,6 +197,11 @@ def log_view(db: Session, user: CurrentUser, matter: Matter, what: str) -> None:
     db.commit()
 
 
+def log_logout(db: Session, user: CurrentUser) -> None:
+    _audit(db, user, "auth.logout", "user", user.user_id)
+    db.commit()
+
+
 def log_login_failed(db: Session, username: str) -> None:
     """Đăng nhập sai (RFP OPS 01: theo dõi truy cập bị từ chối). Tên lạ không có tổ chức -> ghi tenant "-"."""
     account = db.get(User, username)
@@ -211,22 +216,42 @@ def log_matter_export(db: Session, user: CurrentUser, matter: Matter, count: int
     db.commit()
 
 
+def submit_history(db: Session, user: CurrentUser, item: ResearchHistory) -> ResearchHistory:
+    """Gửi thẩm định (RFP Phụ lục A): draft -> under_review, khóa sửa cho tới khi được duyệt / từ chối.
+    Không phải bản nháp có nội dung / đã gửi / đã thẩm định / đã có bản mới -> ValueError (409)."""
+    if (item.research_result or {}).get("status") != "draft":
+        raise ValueError("Chỉ gửi thẩm định được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời không có gì để duyệt)")
+    done = db.execute(update(ResearchHistory).where(
+        ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
+        ResearchHistory.review_status == ReviewStatus.DRAFT.value,
+    ).values(review_status=ReviewStatus.UNDER_REVIEW.value, submitted_by=user.user_id, submitted_at=utcnow())).rowcount
+    if not done:
+        db.rollback()
+        raise ValueError("Chỉ gửi được bản đang là nháp (bản này đã gửi, đã thẩm định hoặc đã có phiên bản mới)")
+    _audit(db, user, "history.submit", "research_history", item.id, {"matter_id": str(item.matter_id)})
+    db.commit()
+    db.refresh(item)
+    return item
+
+
 def review_history(db: Session, user: CurrentUser, item: ResearchHistory, data: ReviewCreate) -> ResearchHistory:
-    """Chuyên gia phê duyệt / từ chối 1 bản nháp (RFP RES 08). Chỉ một lần; sai điều kiện -> ValueError (409).
-    Người tạo / người sửa ra bản này không được tự duyệt -> PermissionError (403). Quyền reviewer kiểm ở endpoint."""
+    """Chuyên gia phê duyệt / từ chối 1 bản đang chờ thẩm định (RFP RES 08). Chỉ một lần; sai điều kiện -> ValueError (409).
+    Người tạo / sửa / gửi bất kỳ phiên bản nào trong chuỗi không được tự duyệt -> PermissionError (403)."""
     if (item.research_result or {}).get("status") != "draft":
         raise ValueError("Chỉ thẩm định được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời không có gì để duyệt)")
-    authors, cur = set(), item  # nguyên tắc 4 mắt: ai viết bất kỳ phiên bản nào trong chuỗi cũng không tự duyệt
+    authors, cur = set(), item  # nguyên tắc 4 mắt: ai soạn, sửa hoặc gửi bất kỳ phiên bản nào cũng không tự duyệt
     while cur is not None:
-        authors.add(cur.actor)
+        authors |= {cur.actor, cur.submitted_by}
         cur = db.get(ResearchHistory, cur.previous_version_id) if cur.previous_version_id else None
     if user.user_id in authors:
-        raise PermissionError("Không được tự phê duyệt bản do chính mình tạo hoặc sửa; nhờ chuyên gia khác thẩm định")
+        raise PermissionError("Không được tự phê duyệt bản do chính mình soạn, sửa hoặc gửi; nhờ chuyên gia khác thẩm định")
+    if item.review_status == ReviewStatus.DRAFT.value:
+        raise ValueError("Bản nháp chưa được chuyên viên gửi thẩm định")
     note = redact_text(data.note).text if data.note else None
     # UPDATE có điều kiện: hai người bấm cùng lúc thì chỉ một người thành công
     done = db.execute(update(ResearchHistory).where(
         ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
-        ResearchHistory.review_status.in_([ReviewStatus.DRAFT.value, ReviewStatus.UNDER_REVIEW.value]),
+        ResearchHistory.review_status == ReviewStatus.UNDER_REVIEW.value,
     ).values(review_status=data.decision, reviewed_by=user.user_id, reviewed_at=utcnow(), review_note=note)).rowcount
     if not done:
         db.rollback()
@@ -249,6 +274,8 @@ def revise_history(db: Session, user: CurrentUser, item: ResearchHistory, data: 
     Không phải bản nháp có nội dung / đã có bản mới hơn -> ValueError (409)."""
     if (item.research_result or {}).get("status") != "draft":
         raise ValueError("Chỉ sửa được bản nháp có nội dung (lượt hỏi lại / từ chối trả lời thì hãy tra cứu lại)")
+    if item.review_status == ReviewStatus.UNDER_REVIEW.value:
+        raise ValueError("Bản đang chờ thẩm định nên bị khóa sửa; chờ người thẩm định duyệt hoặc từ chối")
     payload = {"status": "draft", "sections": data.sections, "clarification_questions": [],
                "warnings": item.research_result.get("warnings", [])}  # cảnh báo hệ thống giữ nguyên, người sửa không xóa được
     try:
@@ -258,7 +285,7 @@ def revise_history(db: Session, user: CurrentUser, item: ResearchHistory, data: 
     # UPDATE có điều kiện: hai người sửa cùng lúc thì chỉ một người thành công, không rẽ nhánh phiên bản
     done = db.execute(update(ResearchHistory).where(
         ResearchHistory.id == item.id, ResearchHistory.tenant_id == user.tenant_id,
-        ResearchHistory.review_status != ReviewStatus.SUPERSEDED.value,
+        ResearchHistory.review_status.notin_([ReviewStatus.SUPERSEDED.value, ReviewStatus.UNDER_REVIEW.value]),
     ).values(review_status=ReviewStatus.SUPERSEDED.value)).rowcount
     if not done:
         db.rollback()

@@ -77,7 +77,10 @@ def list_access(matter_id: uuid.UUID, db: Session = Depends(get_db), admin: Curr
 def grant_access(matter_id: uuid.UUID, user_id: str, db: Session = Depends(get_db),
                  admin: CurrentUser = Depends(_admin)):
     matter = _matter_or_404(db, admin, matter_id)
-    return adm.grant_access(db, admin, matter, _user_or_404(db, admin, user_id))
+    try:
+        return adm.grant_access(db, admin, matter, _user_or_404(db, admin, user_id))
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 @router.delete("/admin/matters/{matter_id}/access/{user_id}", status_code=status.HTTP_204_NO_CONTENT,
@@ -102,12 +105,16 @@ def list_audit(response: Response, matter_id: uuid.UUID | None = None, action: s
                actor: str | None = Query(None, max_length=64), limit: int = Query(50, ge=1, le=200),
                offset: int = Query(0, ge=0), db: Session = Depends(get_db),
                user: CurrentUser = Depends(get_current_user)):
-    """Quản trị xem toàn tổ chức. Kiểm toán phải chọn hồ sơ được cấp quyền (matter_id). Tổng số ở header X-Total-Count."""
+    """Quản trị: nhật ký quản trị của tổ chức (đăng nhập, tài khoản, cấp quyền). Kiểm toán: nhật ký nghiệp vụ của hồ sơ
+    được cấp quyền (bắt buộc matter_id). Tổng số ở header X-Total-Count."""
     if not user.is_admin and "auditor" not in user.roles:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ quản trị và kiểm toán được xem nhật ký")
     if not user.is_admin and matter_id is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Kiểm toán chỉ xem nhật ký của hồ sơ được cấp quyền (truyền matter_id)")
-    matter = _matter_or_404(db, user, matter_id) if matter_id else None
-    items, total = adm.list_audit(db, user, matter, action, actor, limit, offset)
+    as_auditor = "auditor" in user.roles and matter_id is not None
+    matter = (svc.get_matter(db, user, matter_id) if as_auditor else _matter_or_404(db, user, matter_id)) if matter_id else None
+    if matter is None and matter_id is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy hồ sơ vụ việc")
+    items, total = adm.list_audit(db, user, matter, action, actor, limit, offset, admin_only=not as_auditor)
     response.headers["X-Total-Count"] = str(total)
     return items

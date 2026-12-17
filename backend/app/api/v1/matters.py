@@ -34,7 +34,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import CurrentUser, get_current_user, require_writer
+from app.core.security import CurrentUser, get_current_user, require_exporter, require_writer
 from app.models import MatterStatus
 from app.models.base_mixins import utcnow
 from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
@@ -131,15 +131,33 @@ def list_history(matter_id: uuid.UUID, response: Response, limit: int = Query(de
     return [HistoryOut.model_validate(i) for i in items]
 
 
+@router.post("/{matter_id}/history/{history_id}/submit", response_model=HistoryOut,
+             summary="Chuyên viên gửi bản nháp để thẩm định (khóa sửa)")
+def submit_history(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = Depends(get_db),
+                   user: CurrentUser = Depends(get_current_user)):
+    """Không phải chuyên viên -> 403; khác tenant / chưa được giao / sai hồ sơ -> 404;
+    hồ sơ lưu trữ, không phải bản nháp có nội dung, đã gửi / thẩm định / có phiên bản mới -> 409."""
+    matter = _get_writable_or_error(db, user, matter_id)
+    item = svc.get_history(db, user, matter, history_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
+    try:
+        return svc.submit_history(db, user, item)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
 @router.post("/{matter_id}/history/{history_id}/review", response_model=HistoryOut,
              summary="Chuyên gia phê duyệt / từ chối bản nháp")
 def review_history(matter_id: uuid.UUID, history_id: uuid.UUID, data: ReviewCreate, db: Session = Depends(get_db),
                    user: CurrentUser = Depends(get_current_user)):
-    """Không có vai trò reviewer hoặc tự duyệt bản của mình -> 403; chưa được phân công hồ sơ / khác tenant / sai hồ sơ -> 404;
-    hồ sơ lưu trữ, không phải bản nháp, đã thẩm định hoặc đã có phiên bản mới -> 409."""
-    matter = _get_writable_or_error(db, user, matter_id)
+    """Không có vai trò reviewer hoặc tự duyệt bản mình soạn / sửa / gửi -> 403; chưa được phân công / khác tenant / sai hồ sơ -> 404;
+    hồ sơ lưu trữ, chưa gửi thẩm định, đã thẩm định hoặc đã có phiên bản mới -> 409."""
     if not user.can_review:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên gia thẩm định (reviewer) được phê duyệt")
+    matter = _get_or_404(db, user, matter_id)
+    if matter.status == MatterStatus.ARCHIVED.value:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Hồ sơ đã lưu trữ, chỉ được xem")
     item = svc.get_history(db, user, matter, history_id)
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
@@ -184,10 +202,12 @@ DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingm
 def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = Depends(get_db),
                         user: CurrentUser = Depends(get_current_user)):
     """
-    Kiểm tra quyền TRƯỚC khi xuất: hồ sơ khác tenant / lượt tra cứu không thuộc hồ sơ -> 404.
+    Kiểm tra quyền TRƯỚC khi xuất: quản trị / kiểm toán -> 403; hồ sơ khác tenant / chưa được giao / sai hồ sơ -> 404.
+    Bản chưa duyệt vẫn xuất được để làm việc nhưng file in rõ "DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT".
     Dùng module của Quân: prepare_backend_export (đối chiếu kết quả 6 phần với nguyên văn nguồn)
     -> export_research_docx. Lượt tra cứu chưa có kết quả 6 phần (lưu trước tính năng này) -> 409.
     """
+    require_exporter(user)
     matter = _get_or_404(db, user, matter_id)
     item = svc.get_history(db, user, matter, history_id)
     if item is None:
@@ -225,7 +245,8 @@ EXPORT_LIMIT = 1000  # shortcut: xuất tối đa 1.000 lượt/hồ sơ trong 1
 @router.get("/{matter_id}/export", summary="Xuất hồ sơ và toàn bộ lịch sử tra cứu dạng JSON")
 def export_matter_json(matter_id: uuid.UUID, db: Session = Depends(get_db),
                        user: CurrentUser = Depends(get_current_user)):
-    """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Khác tenant -> 404; có ghi audit."""
+    """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Quản trị / kiểm toán -> 403; khác tenant -> 404; có ghi audit."""
+    require_exporter(user)
     matter = _get_or_404(db, user, matter_id)
     items, total = svc.list_history(db, user, matter, EXPORT_LIMIT, 0)
     svc.log_matter_export(db, user, matter, len(items))

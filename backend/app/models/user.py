@@ -5,12 +5,12 @@ users          : tài khoản do quản trị tạo trên trang quản trị (kh
                  roles = chuỗi vai trò cách nhau dấu phẩy, vd "admin,reviewer" (admin muốn duyệt thì cấp thêm reviewer).
                  is_active = False -> khóa: không đăng nhập được, token đang dùng mất hiệu lực ngay.
 matter_access  : ai được xem hồ sơ nào ngoài người tạo (quản trị cấp quyền / phân công thẩm định).
-Bảng mới nên create_all tự tạo lúc khởi động, không cần file migration.
+Bảng mới nên create_all tự tạo lúc khởi động; cột token_version thêm sau -> migration 010.
 """
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Uuid
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -26,6 +26,7 @@ class User(Base):
     roles: Mapped[str] = mapped_column(String(64))
     password_hash: Mapped[str] = mapped_column(String(256))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # tăng khi đăng xuất -> token cũ hết hiệu lực
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 

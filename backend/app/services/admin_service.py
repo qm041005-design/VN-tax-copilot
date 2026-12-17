@@ -4,7 +4,7 @@ app/services/admin_service.py  –  QUẢN TRỊ TÀI KHOẢN, QUYỀN HỒ SƠ,
 Mọi thay đổi tài khoản và quyền đều ghi audit (user.create, user.update, access.grant, access.revoke).
 Không bao giờ ghi mật khẩu vào log, chỉ ghi "đã đặt lại mật khẩu".
 """
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.security import CurrentUser, hash_password
@@ -38,11 +38,12 @@ def create_user(db: Session, admin: CurrentUser, data: UserCreate) -> User:
 
 def update_user(db: Session, admin: CurrentUser, user: User, data: UserUpdate) -> User:
     """Đổi tên hiển thị / vai trò / khóa-mở / đặt lại mật khẩu. Có hiệu lực ngay ở request sau của người đó.
-    Quản trị không tự khóa mình hay tự bỏ vai trò admin (tránh tổ chức không còn ai quản trị) -> ValueError (409)."""
+    Quản trị không tự khóa mình, không tự đổi vai trò của mình (không tự nâng quyền, không làm tổ chức mất quản trị)
+    -> ValueError (409)."""
     changes = data.model_dump(exclude_unset=True)
-    if user.user_id == admin.user_id and (changes.get("is_active") is False
-                                          or (changes.get("roles") is not None and "admin" not in changes["roles"])):
-        raise ValueError("Không tự khóa hoặc tự bỏ quyền quản trị của chính mình")
+    if user.user_id == admin.user_id and (changes.get("is_active") is False or (
+            changes.get("roles") is not None and set(changes["roles"]) != set(user.roles.split(",")))):
+        raise ValueError("Không tự khóa hoặc tự đổi vai trò của chính mình; nhờ quản trị viên khác")
     detail = {}
     if changes.get("roles") is not None and ",".join(changes["roles"]) != user.roles:
         detail["roles"] = {"before": user.roles.split(","), "after": changes["roles"]}
@@ -69,7 +70,12 @@ def list_access(db: Session, matter: Matter) -> list[MatterAccess]:
 
 
 def grant_access(db: Session, admin: CurrentUser, matter: Matter, user: User) -> MatterAccess:
-    """Cấp quyền xem hồ sơ / phân công thẩm định. Cấp lại cho người đã có quyền -> trả bản cũ, không ghi thêm."""
+    """Cấp quyền xem hồ sơ / phân công thẩm định. Cấp lại cho người đã có quyền -> trả bản cũ, không ghi thêm.
+    Không tự cấp cho mình, không cấp cho tài khoản chỉ có vai trò quản trị (quyền quản trị không cho đọc nội dung) -> ValueError."""
+    if user.user_id == admin.user_id:
+        raise ValueError("Không tự cấp quyền hồ sơ cho chính mình; nhờ quản trị viên khác")
+    if not set(user.roles.split(",")) & {"researcher", "reviewer", "auditor"}:
+        raise ValueError("Tài khoản chỉ có vai trò quản trị, không được cấp quyền đọc nội dung hồ sơ")
     row = db.get(MatterAccess, (matter.id, user.user_id))
     if row is None:
         row = MatterAccess(matter_id=matter.id, user_id=user.user_id, tenant_id=admin.tenant_id,
@@ -91,10 +97,16 @@ def revoke_access(db: Session, admin: CurrentUser, matter: Matter, user_id: str)
     return True
 
 
+ADMIN_EVENTS = ("auth.", "user.", "access.")  # nhật ký quản trị: đăng nhập / xuất, tài khoản, cấp / thu hồi quyền
+
+
 def list_audit(db: Session, user: CurrentUser, matter: Matter | None, action: str | None, actor: str | None,
-               limit: int, offset: int) -> tuple[list[AuditLog], int]:
-    """Nhật ký của tổ chức, mới nhất trước. Có matter -> chỉ log của hồ sơ đó và các lượt tra cứu trong hồ sơ."""
+               limit: int, offset: int, *, admin_only: bool = False) -> tuple[list[AuditLog], int]:
+    """Nhật ký của tổ chức, mới nhất trước. Có matter -> chỉ log của hồ sơ đó và các lượt tra cứu trong hồ sơ.
+    admin_only -> chỉ sự kiện quản trị (bảng phân quyền Q16: quản trị không xem nhật ký nghiệp vụ)."""
     stmt = select(AuditLog).where(AuditLog.tenant_id == user.tenant_id)
+    if admin_only:
+        stmt = stmt.where(or_(*(AuditLog.action.startswith(p) for p in ADMIN_EVENTS)))
     if matter is not None:
         ids = [str(matter.id)] + [str(i) for i in db.scalars(
             select(ResearchHistory.id).where(ResearchHistory.matter_id == matter.id))]

@@ -12,7 +12,7 @@ Swagger luôn khớp code: http://localhost:8000/docs.
 |---|---|
 | Địa chỉ gốc | `http://localhost:8000/api/v1` (riêng `/health` nằm ngoài `/api/v1`) |
 | Định dạng | JSON UTF-8, trừ API xuất Word trả file `.docx` |
-| Xác thực | Mọi API (trừ `/health`) cần header `Authorization: Bearer <token>`. Token thử nghiệm: `dev-token-alice-0001` (tổ chức `thtax`, vai trò reviewer), `dev-token-bob-0002` (tổ chức `other`) – cấu hình ở `AUTH_TOKENS` trong `backend/.env`, dạng `token:user:tenant[:vai trò]` |
+| Xác thực | Mọi API (trừ `/health`) cần header `Authorization: Bearer <token>`. Token thử nghiệm: `dev-token-alice-0001` (tổ chức `thtax`, vai trò researcher), `dev-token-bob-0002` (tổ chức `other`) – cấu hình ở `AUTH_TOKENS` trong `backend/.env`, dạng `token:user:tenant[:vai trò]`, nhiều vai trò nối bằng `+` (vd `researcher+reviewer`) |
 | Vai trò | `researcher` (mặc định): tra cứu, quản lý hồ sơ. `reviewer`/`admin`: thêm quyền phê duyệt. `auditor`: chỉ xem và xuất, mọi thao tác ghi → 403. Hỏi vai trò qua `GET /me` |
 | Mã request | Mỗi response có header `X-Request-ID` (client gửi kèm được, 8–64 ký tự `A-Za-z0-9._-`); mọi dòng audit ghi kèm mã này |
 | Tổ chức (tenant) | Lấy từ token, **client không gửi**. Mỗi người chỉ thấy hồ sơ của tổ chức mình |
@@ -29,9 +29,9 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | Mã | Khi nào | Ví dụ `detail` | Frontend nên |
 |---|---|---|---|
 | 401 | Thiếu / sai token | `"Chưa đăng nhập hoặc token không hợp lệ"` | Báo cấu hình token |
-| 403 | Vai trò không đủ quyền (auditor ghi dữ liệu, researcher phê duyệt) | `"Chỉ chuyên gia thẩm định (reviewer) được phê duyệt"` | Ẩn/khóa nút tương ứng |
+| 403 | Vai trò không đủ quyền (không phải chuyên viên mà ghi dữ liệu, chuyên viên phê duyệt, kiểm toán / quản trị xuất file) | `"Chỉ chuyên gia thẩm định (reviewer) được phê duyệt"` | Ẩn/khóa nút tương ứng |
 | 404 | Hồ sơ / lượt tra cứu / nguồn không có **hoặc thuộc tổ chức khác** | `"Không tìm thấy hồ sơ vụ việc"` | Báo không tìm thấy, về danh sách |
-| 409 | Ghi vào hồ sơ đã lưu trữ; xuất Word lượt không xuất được | `"Hồ sơ đã lưu trữ, chỉ được xem"` | Hiện `detail` |
+| 409 | Ghi vào hồ sơ đã lưu trữ; xuất Word lượt không xuất được; sai bước thẩm định (duyệt khi chưa gửi, sửa khi đang chờ duyệt) | `"Hồ sơ đã lưu trữ, chỉ được xem"` | Hiện `detail` |
 | 422 | Dữ liệu gửi lên sai | `"Kỳ thuế cần dạng YYYY, YYYY-MM hoặc YYYY-Q1..Q4."` hoặc mảng `[{"loc": ["body","title"], "msg": "..."}]` | Chuỗi: hiện luôn. Mảng: nối các `msg` |
 
 ---
@@ -52,7 +52,7 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | 10 | `GET /sources/search` | Tìm đoạn luật | 200 `SourceHit[]` |
 | 11 | `GET /sources/{source_id}` | Nguyên văn 1 đoạn luật | 200 `SourceDetail` |
 | 12 | `GET /health` | Kiểm tra server, DB, AI đã bật chưa | 200 |
-| 13 | `POST /matters/{id}/history/{history_id}/review` | **Phê duyệt / từ chối** bản nháp (reviewer, admin; không tự duyệt bản mình viết) | 200 `HistoryItem` |
+| 13 | `POST /matters/{id}/history/{history_id}/review` | **Phê duyệt / từ chối** bản đã gửi thẩm định (reviewer; không tự duyệt bản mình soạn, sửa hoặc gửi) | 200 `HistoryItem` |
 | 14 | `GET /matters/{id}/export` | Xuất hồ sơ + toàn bộ lịch sử dạng JSON | 200 file `.json` |
 | 15 | `GET /me` | Người đang đăng nhập, vai trò, `can_review` | 200 |
 | 16 | `POST /auth/login` | **Đăng nhập**, nhận token có hạn (không cần token) | 200 |
@@ -65,6 +65,8 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | 23 | `DELETE /admin/matters/{id}/access/{user_id}` | **Quản trị:** thu hồi quyền | 204 |
 | 24 | `GET /audit` | Nhật ký hoạt động (quản trị; kiểm toán theo hồ sơ) | 200 `AuditEntry[]` |
 | 25 | `GET /audit/verify` | Kiểm tra nhật ký có bị sửa / xóa dòng (chuỗi hash) | 200 |
+| 26 | `POST /matters/{id}/history/{history_id}/submit` | **Gửi thẩm định** bản nháp (chuyên viên), khóa sửa | 200 `HistoryItem` |
+| 27 | `POST /auth/logout` | **Đăng xuất**, mọi token của tài khoản hết hiệu lực | 204 |
 
 Ghép với giao diện 3 cột: cột trái = 1, 2, 5; cột giữa = 6, 7, 8; cột phải (xem nguồn) = 10, 11.
 
@@ -335,21 +337,22 @@ DB lỗi → `"status": "degraded", "database": false`. `ai_enabled` = server đ
 
 ### 3.13 Phê duyệt – `POST /matters/{id}/history/{history_id}/review` → 200 `HistoryItem`
 
-Body `{"decision": "approved" | "rejected", "note": "..."}`; từ chối bắt buộc có `note`. Chỉ người có vai trò `reviewer` **và** được phân công hồ sơ (thiếu vai trò → 403, chưa được phân công → 404). `admin` muốn duyệt phải được cấp thêm `reviewer`, chỉ lượt có `research_result.status = "draft"` và chưa thẩm định (khác → 409). Trả lượt tra cứu với `review_status`, `reviewed_by`, `reviewed_at`, `review_note`; file Word đổi nhãn theo. Frontend chỉ bật nút khi `GET /me` trả `can_review: true`.
+Body `{"decision": "approved" | "rejected", "note": "..."}`; từ chối bắt buộc có `note`. Chỉ người có vai trò `reviewer` **và** được phân công hồ sơ (thiếu vai trò → 403, chưa được phân công → 404). `admin` muốn duyệt phải được quản trị khác cấp thêm `reviewer`. Chỉ duyệt được lượt `review_status = "under_review"` (đã gửi ở mục 3.22); bản nháp chưa gửi → 409 `"Bản nháp chưa được chuyên viên gửi thẩm định"`, đã thẩm định / có bản mới → 409. Trả lượt tra cứu với `review_status`, `reviewed_by`, `reviewed_at`, `review_note`; file Word đổi nhãn theo. Frontend chỉ bật nút khi `GET /me` trả `can_review: true`.
 
-**Không tự duyệt (SCRUM-55):** người đã viết bất kỳ phiên bản nào của lượt này (tra cứu ra bản gốc hoặc sửa) bấm duyệt → 403 `"Không được tự phê duyệt bản do chính mình tạo hoặc sửa…"`. Frontend nên ẩn nút khi `item.actor === me.user_id`. Lượt đã `superseded` (có bản mới hơn) → 409.
+**Không tự duyệt (SCRUM-55):** người đã soạn, sửa hoặc gửi thẩm định bất kỳ phiên bản nào của lượt này bấm duyệt → 403 `"Không được tự phê duyệt bản do chính mình soạn, sửa hoặc gửi…"`. Frontend nên ẩn nút khi `item.actor === me.user_id` hoặc `item.submitted_by === me.user_id`. Lượt đã `superseded` (có bản mới hơn) → 409.
 
 ### 3.14 Xuất JSON – `GET /matters/{id}/export` → 200 file `.json`
 
-`{"format": "vntax-matter-export/1", "exported_by", "exported_at", "history_total", "history_truncated", "matter": Matter, "history": HistoryItem[]}`. Tối đa 1.000 lượt, mới nhất trước (`history_truncated: true` nếu nhiều hơn). Có ghi audit `matter.export_json`. Auditor dùng được.
+`{"format": "vntax-matter-export/1", "exported_by", "exported_at", "history_total", "history_truncated", "matter": Matter, "history": HistoryItem[]}`. Tối đa 1.000 lượt, mới nhất trước (`history_truncated: true` nếu nhiều hơn). Có ghi audit `matter.export_json`. Chỉ chuyên viên và người thẩm định (quản trị, kiểm toán → 403).
 
 ### 3.15 Người dùng – `GET /me` → 200
 
 ```json
-{ "user_id": "alice", "tenant_id": "thtax", "role": "reviewer", "roles": ["reviewer"],
-  "can_write": true, "can_review": true, "is_admin": false }
+{ "user_id": "alice", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher"],
+  "can_write": true, "can_review": false, "can_export": true, "is_admin": false }
 ```
 Một người có thể nhiều vai trò (`roles`); `role` là vai trò đầu tiên, để hiển thị. Hiện menu **Quản trị** khi `is_admin: true`.
+`can_write` = được tạo hồ sơ, tra cứu, sửa, gửi thẩm định (chỉ chuyên viên). `can_export` = được tải Word / JSON (chuyên viên, thẩm định).
 
 ### 3.16 Đăng nhập – `POST /auth/login` → 200
 
@@ -357,21 +360,21 @@ Body `{"username": "chuyenvien", "password": "..."}`. Trả:
 ```json
 { "access_token": "eyJzdWIi....abc", "token_type": "bearer", "expires_at": "2026-12-16T02:00:00+00:00",
   "user": { "user_id": "chuyenvien", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher"],
-            "can_write": true, "can_review": false, "is_admin": false } }
+            "can_write": true, "can_review": false, "can_export": true, "is_admin": false } }
 ```
 - Sai tên hoặc mật khẩu → 401 `"Sai tên đăng nhập hoặc mật khẩu"` (không nói sai cái nào).
 - Frontend lưu `access_token` (sessionStorage), gửi `Authorization: Bearer <access_token>` như token cũ. `user` giống `GET /me`.
-- Token hết hạn sau `AUTH_TOKEN_MINUTES` (mặc định 8 giờ); hết hạn / bị đặt lại mật khẩu / bị khóa → mọi API trả 401 → quay về màn hình đăng nhập. Đổi vai trò có hiệu lực ngay (gọi lại `GET /me` để cập nhật nút).
-- Đăng xuất: xóa token ở trình duyệt (không cần API). Không có đăng ký: tài khoản do quản trị tạo (mục 3.18). Đăng nhập sai được ghi nhật ký `auth.login_failed`.
+- Token hết hạn sau `AUTH_TOKEN_MINUTES` (mặc định 8 giờ); hết hạn / đăng xuất / bị đặt lại mật khẩu / bị khóa → mọi API trả 401 → quay về màn hình đăng nhập. Đổi vai trò có hiệu lực ngay (gọi lại `GET /me` để cập nhật nút).
+- Đăng xuất: `POST /auth/logout` (gửi kèm token) → 204, rồi xóa token ở trình duyệt. Mọi token của tài khoản đó (cả ở máy khác) trả 401 từ request sau; ghi nhật ký `auth.logout`. Không có đăng ký: tài khoản do quản trị tạo (mục 3.18). Đăng nhập sai được ghi nhật ký `auth.login_failed`.
 - Token cố định `AUTH_TOKENS` vẫn dùng được (test, CI).
 
 ### 3.17 Sửa bản nháp – `POST /matters/{id}/history/{history_id}/revisions` → 201 `HistoryItem`
 
 Body `{"sections": {6 phần như research_result.sections}, "note": "lý do sửa"}` (`note` bắt buộc).
-- Tạo **lượt mới**: `answer_version` + 1, `previous_version_id` = lượt cũ, `revision_note`, `actor` = người sửa, `review_status = "draft"` (phải duyệt lại, kể cả khi bản cũ đã duyệt).
+- Tạo **lượt mới**: `answer_version` + 1, `previous_version_id` = lượt cũ, `revision_note`, `actor` = người sửa, `review_status = "draft"` (phải gửi và duyệt lại, kể cả khi bản cũ đã duyệt).
 - Lượt cũ giữ nguyên nội dung, chuyển `review_status = "superseded"`; xuất Word bản cũ có nhãn "ĐÃ CÓ PHIÊN BẢN MỚI THAY THẾ".
 - Chỉ trích được nguồn mà lượt cũ đã có trong `citations`; muốn thêm căn cứ mới thì tra cứu lại. Mục `authority`/`analysis` bắt buộc có trích dẫn.
-- 403 auditor; 404 khác tổ chức; 409 hồ sơ lưu trữ / lượt không phải bản nháp có nội dung / đã có bản mới hơn; 422 sai cấu trúc hoặc trích nguồn lạ.
+- Chỉ chuyên viên (khác → 403); 404 khác tổ chức; 409 hồ sơ lưu trữ / lượt không phải bản nháp có nội dung / **đang chờ thẩm định** / đã có bản mới hơn; 422 sai cấu trúc hoặc trích nguồn lạ.
 
 ### 3.18 Quản trị tài khoản – chỉ `admin` (khác → 403)
 
@@ -379,34 +382,46 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 - `POST /admin/users` body `{"user_id": "nguyenvana", "display_name": "Nguyễn Văn A", "roles": ["researcher"], "password": "mật khẩu tạm ≥ 8 ký tự"}` → 201.
   `user_id` 3–64 ký tự `a-z 0-9 . _ -`. Trùng tên → 409. Vai trò lạ / rỗng → 422.
 - `PATCH /admin/users/{user_id}` body gồm trường nào muốn đổi: `display_name`, `roles`, `is_active` (`false` = khóa, `true` = mở khóa), `password` (đặt lại).
-  Có hiệu lực ngay: khóa / đặt lại mật khẩu → token đang dùng của người đó 401. Quản trị tự khóa mình hoặc tự bỏ vai trò `admin` → 409. Tổ chức khác → 404.
+  Có hiệu lực ngay: khóa / đặt lại mật khẩu → token đang dùng của người đó 401. Quản trị tự khóa mình hoặc tự đổi vai trò của mình (kể cả tự thêm `reviewer`) → 409, nhờ quản trị khác. Tổ chức khác → 404.
 - Không có xóa tài khoản: dùng khóa, để nhật ký vẫn còn tên người làm.
 
 ### 3.19 Cấp quyền hồ sơ / phân công thẩm định – chỉ `admin`
 
 - `GET /admin/matters/{id}/access` → `MatterAccess[]` (người được cấp, không gồm người tạo hồ sơ).
-- `PUT /admin/matters/{id}/access/{user_id}` → 200 `MatterAccess`. Cấp lại người đã có → 200, không tạo trùng. Tài khoản không có → 404.
+- `PUT /admin/matters/{id}/access/{user_id}` → 200 `MatterAccess`. Cấp lại người đã có → 200, không tạo trùng. Tài khoản không có → 404. Tự cấp cho mình, hoặc cấp cho tài khoản chỉ có vai trò `admin` → 409 (quản trị không đọc nội dung hồ sơ).
 - `DELETE /admin/matters/{id}/access/{user_id}` → 204; người đó mất quyền ngay. Chưa được cấp → 404.
 - Phân công thẩm định = cấp quyền hồ sơ cho người có vai trò `reviewer`.
 
 ### 3.20 Nhật ký hoạt động – `GET /audit` → 200 `AuditEntry[]` (RFP SEC 04)
 
-- `admin`: toàn tổ chức. `auditor`: **bắt buộc** `matter_id` của hồ sơ được cấp quyền (thiếu → 403, chưa được cấp → 404). Vai trò khác → 403.
+- `admin`: chỉ **nhật ký quản trị** của tổ chức (`auth.*`, `user.*`, `access.*`), không thấy nhật ký nghiệp vụ. `auditor`: **bắt buộc** `matter_id` của hồ sơ được cấp quyền (thiếu → 403, chưa được cấp → 404). Vai trò khác → 403.
 - Tham số: `matter_id` (log của hồ sơ và mọi lượt tra cứu trong đó), `action`, `actor`, `limit` (1–200, mặc định 50), `offset`. Mới nhất trước, tổng số ở header `X-Total-Count`.
-- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.review`, `history.revise`, `history.export_docx`, `matter.export_json`. Không bao giờ ghi mật khẩu.
+- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `auth.logout`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.submit`, `history.review`, `history.revise`, `history.export_docx`, `matter.export_json`. Không bao giờ ghi mật khẩu.
 - Mỗi dòng có `hash` (SHA-256 nối với dòng trước). `GET /audit/verify` (quản trị, kiểm toán) trả `{"ok": true, "checked": 120, "broken_at": null, "reason": null}`; nếu có dòng bị sửa hoặc xóa giữa chuỗi → `ok: false`, `broken_at` = id dòng hỏng đầu tiên.
 
 ### 3.21 Bảng quyền 4 vai trò (RFP SEC 01)
 
 | Việc | researcher | reviewer | admin | auditor |
 |---|---|---|---|---|
-| Thấy danh sách / thông tin hồ sơ | mình tạo + được cấp | mình tạo + được phân công | tất cả trong tổ chức | được cấp |
-| Đọc nội dung (lịch sử, Word, JSON) | mình tạo + được cấp | mình tạo + được phân công | chỉ hồ sơ được cấp (tự cấp được, có log) | được cấp |
-| Tạo hồ sơ, tra cứu, sửa bản nháp | ✅ | ✅ | ✅ | ❌ 403 |
-| Phê duyệt / từ chối | ❌ 403 | ✅ (trừ bản mình viết) | chỉ khi có thêm `reviewer` | ❌ 403 |
-| Quản trị tài khoản, cấp quyền hồ sơ | ❌ | ❌ | ✅ | ❌ |
-| Xem nhật ký | ❌ | ❌ | toàn tổ chức | theo hồ sơ được cấp |
+| Thấy danh sách / thông tin hồ sơ | mình tạo + được cấp | được phân công | tất cả trong tổ chức (để phân công) | được cấp |
+| Đọc nội dung (lịch sử) | mình tạo + được cấp | được phân công | ❌ (không tự cấp được) | được cấp |
+| Tạo hồ sơ, tra cứu, sửa bản nháp, gửi thẩm định | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
+| Phê duyệt / từ chối (bản đã gửi) | ❌ 403 | ✅ (trừ bản mình soạn / sửa / gửi) | chỉ khi quản trị khác cấp thêm `reviewer` | ❌ 403 |
+| Xuất Word / JSON | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| Quản trị tài khoản, cấp quyền hồ sơ | ❌ | ❌ | ✅ (không tự nâng quyền, không tự cấp quyền hồ sơ) | ❌ |
+| Xem nhật ký | ❌ | ❌ | nhật ký quản trị | nhật ký nghiệp vụ theo hồ sơ được cấp |
 | Kiểm tra nhật ký bị sửa (`/audit/verify`) | ❌ | ❌ | ✅ | ✅ |
+
+### 3.22 Gửi thẩm định – `POST /matters/{id}/history/{history_id}/submit` → 200 `HistoryItem`
+
+Không body. Chuyên viên gửi bản nháp cho người thẩm định: `review_status` `draft` → `under_review`, lưu `submitted_by`, `submitted_at`, ghi nhật ký `history.submit`.
+- Đang `under_review` thì **khóa sửa** (`/revisions` → 409) cho tới khi được duyệt hoặc từ chối. Bị từ chối thì sửa ra bản mới rồi gửi lại.
+- Không phải chuyên viên → 403; khác tổ chức / chưa được giao / sai hồ sơ → 404; hồ sơ lưu trữ, lượt không phải bản nháp có nội dung, đã gửi, đã thẩm định hoặc có bản mới → 409.
+- Frontend: nút **Gửi thẩm định** hiện khi `me.can_write` và `item.review_status === "draft"` và `research_result.status === "draft"`.
+
+### 3.23 Đăng xuất – `POST /auth/logout` → 204
+
+Gửi kèm token đang dùng. Mọi token đăng nhập của tài khoản đó hết hiệu lực ngay (đăng nhập lại để lấy token mới). Token cố định `AUTH_TOKENS` không bị ảnh hưởng. Thiếu / sai token → 401.
 
 ---
 
@@ -425,7 +440,7 @@ export interface Matter {
 export interface MatterList { items: Matter[]; total: number; limit: number; offset: number; }
 export type Role = "researcher" | "reviewer" | "admin" | "auditor";
 export interface Me { user_id: string; tenant_id: string; role: Role; roles: Role[];
-  can_write: boolean; can_review: boolean; is_admin: boolean; }
+  can_write: boolean; can_review: boolean; can_export: boolean; is_admin: boolean; }
 export interface AdminUser { user_id: string; tenant_id: string; display_name: string; roles: Role[];
   is_active: boolean; created_at: string; updated_at: string; }
 export interface MatterAccess { matter_id: string; user_id: string; granted_by: string; created_at: string; }
@@ -462,7 +477,9 @@ export interface HistoryItem {
   material_facts: string | null; answer: string | null; citations: Citation[]; warnings: string[];
   clarification_scenario: "goods_rate" | "residency" | null; case_facts: Record<string, string> | null;
   research_result: ResearchResult | null;
-  review_status: "draft" | "approved" | "rejected" | "superseded" | string; answer_version: number;
+  review_status: "draft" | "under_review" | "approved" | "rejected" | "superseded" | string; answer_version: number;
+  submitted_by: string | null; submitted_at: string | null; reviewed_by: string | null; reviewed_at: string | null;
+  review_note: string | null;
   previous_version_id: string | null; revision_note: string | null; created_at: string;
 }
 export interface ResearchRequest {
