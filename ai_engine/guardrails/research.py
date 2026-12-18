@@ -11,6 +11,7 @@ from .pipeline import prepare_research
 from .redaction import redact_text
 from .contract import validate_output
 from .clarification import clarification_questions
+from .intent import LOOKUP, classify_intent
 from .provider_errors import SafeProviderError
 import hashlib
 import json
@@ -106,11 +107,14 @@ def run_guarded_research(
 
     if not isinstance(query, str) or not query.strip():
         return finish("clarify", "empty_query", questions=("Bạn cần tra cứu vấn đề thuế nào?",))
-    domain_questions = clarification_questions(query, context.scenario, context.case_facts)
+    # SCRUM-54: câu hỏi tra cứu điều luật thuần túy không cần dữ kiện tình huống.
+    lookup = classify_intent(query, scenario=context.scenario, case_facts=context.case_facts,
+                             material_facts=context.material_facts) == LOOKUP
+    domain_questions = () if lookup else clarification_questions(query, context.scenario, context.case_facts)
     missing = list(domain_questions)
     if context.require_tax_period and not (context.tax_period or "").strip():
         missing.append("Bạn cần áp dụng cho kỳ thuế hoặc năm nào?")
-    if not domain_questions and context.require_material_facts and not (context.material_facts or "").strip() and not context.case_facts:
+    if not domain_questions and not lookup and context.require_material_facts and not (context.material_facts or "").strip() and not context.case_facts:
         missing.append("Vui lòng bổ sung tình huống, giao dịch và đối tượng áp dụng.")
     if missing:
         return finish("clarify", "missing_context", questions=tuple(missing))
