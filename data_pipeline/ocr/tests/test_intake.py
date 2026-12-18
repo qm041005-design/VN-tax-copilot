@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+from pathlib import Path
 
 import fitz
 import pytest
@@ -9,6 +10,7 @@ from PIL import Image, ImageDraw
 
 from data_pipeline.ocr.intake import (OPERATOR, annotate, apply_review, assess, export_normalized,
                                       has_table_scan, run, select_pages)
+from data_pipeline.ocr.review_unreviewed_pages import compare_text
 
 BODY = "Dieu 1. Pham vi dieu chinh cua van ban nay quy dinh ve nguoi nop thue va can cu tinh thue. " * 4
 
@@ -141,6 +143,159 @@ def test_min_pages_quota_and_coverage_reporting(tmp_path):
     summary, _, _ = do_run(tmp_path, pdf_dir, manifest, min_pages=20)
     assert summary["tong_trang_da_xu_ly"] >= 20 and summary["dat_toi_thieu_trang"]
     assert summary["dat_du_10_van_ban"] is False                   # mới 1 văn bản: phải nói rõ là chưa đủ
+
+
+def test_scrum58_review_queue_tracks_verified_sources():
+    repo_root = Path(__file__).resolve().parents[3]
+    queue_path = repo_root / "data_pipeline" / "evidence" / "scrum58_review_queue_v1.csv"
+    review_path = repo_root / "data_pipeline" / "evidence" / "scrum48_page_review_v1.csv"
+    rows = list(csv.DictReader(queue_path.open(encoding="utf-8")))
+    reviews = {
+        (row["source_id"], int(row["pdf_page"])): row
+        for row in csv.DictReader(review_path.open(encoding="utf-8"))
+    }
+
+    assert len(rows) == 10
+    assert {row["question_id"] for row in rows} == {"Q1", "Q2", "Q3"}
+    for row in rows:
+        assert row["review_status"] == "verified"
+        assert row["stable_id"].startswith(("48/2024/QH15::", "109/2025/QH15::"))
+        page = int(row["source_page"])
+        review = reviews[(row["document"], page)]
+        document_path = (
+            repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+            / "documents" / f"{row['document']}.json"
+        )
+        document = json.loads(document_path.read_text(encoding="utf-8"))
+        page_record = next(item for item in document["ocr_pages"] if item["page"] == page)
+        assert page_record["quality_status"] == "verified_ok"
+        assert page_record["manual_review"]["result"] == "ok"
+        current_hash = hashlib.sha256(page_record["text"].encode("utf-8")).hexdigest()
+        assert current_hash == review["current_text_sha256"]
+
+    corrected_page = json.loads(
+        (repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+         / "documents" / "LUAT109_2025.json").read_text(encoding="utf-8")
+    )
+    page_15_text = next(page["text"] for page in corrected_page["ocr_pages"] if page["page"] == 15)
+    assert "kỳ tính thuế năm 2026" in page_15_text
+    assert "kỳ tính thuê năm 2026" not in page_15_text
+
+    sample_path = (
+        repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+        / "review_v1.1_44_pages.csv"
+    )
+    low_confidence_path = (
+        repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+        / "review_low_confidence" / "review.csv"
+    )
+    sample_pages = {
+        (row["source_id"], int(row["pdf_page"]))
+        for row in csv.DictReader(sample_path.open(encoding="utf-8-sig"))
+    }
+    low_confidence_pages = {
+        (row["source_id"], int(row["pdf_page"]))
+        for row in csv.DictReader(low_confidence_path.open(encoding="utf-8-sig"))
+    }
+    follow_up_pages = {
+        (row["source_id"], int(row["pdf_page"]))
+        for row in reviews.values()
+    }
+    reviewed_pages = sample_pages | low_confidence_pages | follow_up_pages
+    assert len(reviewed_pages) == 52
+    assert 571 - len(reviewed_pages) == 519
+    automated_path = (
+        repo_root / "data_pipeline" / "evidence" / "scrum58_automated_ocr_recheck_v1.csv"
+    )
+    automated_rows = list(csv.DictReader(automated_path.open(encoding="utf-8")))
+    assert len(automated_rows) == 519
+    assert all(row["assigned_reviewer"] == "Nguyen Gia Quy" for row in automated_rows)
+    pending_count = 0
+    for path in (repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+                 / "documents").glob("*.json"):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        for page in document["ocr_pages"]:
+            if page["quality_status"] == "pending_human_review":
+                pending_count += 1
+                assert page["manual_review"]["status"] == "pending"
+                assert page["manual_review"]["assigned_to"] == "Nguyen Gia Quy"
+    assert pending_count == 519
+
+
+def test_second_pass_ocr_flags_numeric_differences():
+    assert compare_text("Thuế suất 0% năm 2026.", "Thuế suất 0% năm 2026", 95)["status"] == "match"
+    result = compare_text("Thuế suất 0% năm 2026", "Thuế suất 5% năm 2026", 95)
+    assert result["status"] == "difference"
+    assert not result["numbers_match"]
+
+
+def test_scrum58_visual_corrections_keep_pages_pending():
+    repo_root = Path(__file__).resolve().parents[3]
+    corrected_pages = {
+        ("LUAT67_2025", 7): (
+            ("Các khoản chi được trừ", "b6) Khoản chi", "bất khả kháng"),
+            ("Các khoản chỉ được trừ", "bó) Khoản chi"),
+        ),
+        ("TT26_2015", 2): (
+            ("Sửa đổi, bổ sung", "nhập khẩu", "bồ tạt"),
+            ("Sửa đỗi", "nhập khâu"),
+        ),
+        ("TT111_2013", 34): (
+            ("đối với cá nhân", "9 triệu đồng/tháng, 108 triệu đồng/năm",
+             "3,6 triệu đồng/tháng", "15/11/2014"),
+            ("đối voi cá nhân", "15/1 1/2014"),
+        ),
+        ("ND123_2020", 13): (
+            ("phần mềm tính tiền", "khách hàng", "cuối ngày cơ sở y tế",
+             "ĐƠN BÁN TÀI SẢN CÔNG"),
+            ("phần mêm", "khách hang", "cuối gầy"),
+        ),
+        ("ND123_2020", 113): (
+            ("7 = 4 x 5", "8 = 7 x 6", "9 = 7 + 8"),
+            ("HOA DON GIA TRI GIA TANG",),
+        ),
+    }
+
+    for (document_name, page_number), (expected, obsolete) in corrected_pages.items():
+        path = (
+            repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+            / "documents" / f"{document_name}.json"
+        )
+        document = json.loads(path.read_text(encoding="utf-8"))
+        page = next(item for item in document["ocr_pages"] if item["page"] == page_number)
+        for phrase in expected:
+            assert phrase in page["text"]
+        for phrase in obsolete:
+            assert phrase not in page["text"]
+        assert page["quality_status"] == "pending_human_review"
+        assert page["manual_review"] == {
+            "status": "pending",
+            "assigned_to": "Nguyen Gia Quy",
+            "result": None,
+        }
+
+    recheck_path = (
+        repo_root / "data_pipeline" / "evidence" / "scrum58_automated_ocr_recheck_v1.csv"
+    )
+    recheck_rows = {
+        (row["source_id"], int(row["pdf_page"])): row
+        for row in csv.DictReader(recheck_path.open(encoding="utf-8"))
+    }
+    expected_differences = set(corrected_pages)
+    assert {
+        key for key, row in recheck_rows.items()
+        if row["crosscheck_status"] == "difference"
+    } == expected_differences
+    for document_name, page_number in expected_differences:
+        path = (
+            repo_root / "data_pipeline" / "evidence" / "scrum39_handoff_v1.1"
+            / "documents" / f"{document_name}.json"
+        )
+        document = json.loads(path.read_text(encoding="utf-8"))
+        page = next(item for item in document["ocr_pages"] if item["page"] == page_number)
+        assert recheck_rows[(document_name, page_number)]["original_text_sha256"] == (
+            hashlib.sha256(page["text"].encode("utf-8")).hexdigest()
+        )
 
 
 # ---- đối chiếu thủ công ------------------------------------------------------
