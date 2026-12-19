@@ -42,9 +42,6 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
       AUTH_TOKENS: "${AUTH_TOKENS:?Set local test AUTH_TOKENS}"
-      AUTH_USERS: "${AUTH_USERS:-}"
-      AUTH_SECRET: "${AUTH_SECRET:-}"
-      AUTH_TOKEN_MINUTES: "${AUTH_TOKEN_MINUTES:-480}"
       APP_ENV: "${APP_ENV:-dev}"
       CORS_ORIGINS: "${CORS_ORIGINS:?Set CORS_ORIGINS}"
       RESEARCH_ASSESSOR: "${RESEARCH_ASSESSOR:-}"
