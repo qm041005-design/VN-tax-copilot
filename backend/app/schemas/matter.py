@@ -16,9 +16,11 @@ Frontend (bạn số 9) có thể dựa vào các schema này để định ngh�
 import uuid
 from datetime import datetime
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+
+from app.services.legal_metadata import period_bounds
 
 
 class TaxType(str, Enum):
@@ -28,6 +30,18 @@ class TaxType(str, Enum):
     PIT = "PIT"  # Thuế TNCN
 
 
+# Dữ kiện bổ sung khi hỏi làm rõ (khớp ai_engine/guardrails/clarification.py và frontend CaseFacts)
+ClarificationScenario = Literal["goods_rate", "residency"]
+CASE_FACT_KEYS = {"goods_description", "transaction_type", "transaction_date",
+                  "presence_period", "accommodation", "foreign_residency"}
+
+
+def check_case_facts(values):
+    if values and (set(values) - CASE_FACT_KEYS or any(len(v) > 2000 for v in values.values())):
+        raise ValueError("case_facts contains unknown or oversized fields")
+    return values
+
+
 # Chuỗi bắt buộc có nội dung: pydantic BỎ khoảng trắng đầu/cuối TRƯỚC, rồi mới kiểm tra độ dài.
 # -> "   " thành "" và bị từ chối (422); "  Hồ sơ A " được lưu là "Hồ sơ A".
 # (Chỉ min_length=1 thì chuỗi toàn dấu cách vẫn lọt qua.) 255 khớp String(255) của cột DB.
@@ -35,6 +49,14 @@ NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 
 # ----------------------------- MATTER -----------------------------
+def valid_period(v):
+    """Kỳ thuế sai định dạng làm hỏng mọi lượt tra cứu của hồ sơ -> chặn ngay khi lưu (YYYY, YYYY-MM, YYYY-Qn)."""
+    if v:
+        period_bounds(v)  # ValueError -> 422
+        v = v.strip()
+    return v
+
+
 class MatterCreate(BaseModel):
     """Body của POST /api/v1/matters (tạo hồ sơ)."""
     title: NonBlankStr = Field(examples=["Khấu trừ VAT đầu vào quý 1/2026"])
@@ -42,6 +64,8 @@ class MatterCreate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] = Field(default_factory=list)
     tax_period: str | None = Field(default=None, max_length=32, examples=["2026"])
+
+    _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
 
 class MatterUpdate(BaseModel):
@@ -58,6 +82,8 @@ class MatterUpdate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] | None = None
     tax_period: str | None = Field(default=None, max_length=32)
+
+    _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
     @field_validator("title", "client_name", "tax_types")
     @classmethod
@@ -116,9 +142,14 @@ class HistoryCreate(BaseModel):
     tax_period: str | None = Field(default=None, max_length=32)   # bỏ trống -> tự lấy kỳ thuế của hồ sơ
     research_as_of: str | None = Field(default=None, max_length=32)  # cột DB String(32): quá dài -> 422 thay vì 500
     material_facts: str | None = None
+    clarification_scenario: ClarificationScenario | None = None
+    case_facts: dict[str, str] | None = None
     answer: str | None = None
     citations: list[Citation] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    research_result: dict | None = None  # chỉ API /research điền (kết quả 6 phần của guardrails)
+
+    _facts = field_validator("case_facts")(lambda cls, v: check_case_facts(v))
 
     @field_validator("question")
     @classmethod
@@ -141,9 +172,61 @@ class HistoryOut(BaseModel):
     tax_period: str | None
     research_as_of: str | None
     material_facts: str | None
+    clarification_scenario: str | None = None
+    case_facts: dict[str, str] | None = None
     answer: str | None
     citations: list[dict]
     warnings: list[str]
+    research_result: dict | None = None
     review_status: str
+    submitted_by: str | None = None
+    submitted_at: datetime | None = None
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    review_note: str | None = None
     answer_version: int
+    previous_version_id: uuid.UUID | None = None
+    revision_note: str | None = None
     created_at: datetime
+
+
+class ReviewQueueItem(BaseModel):
+    """Một bản đang chờ thẩm định trong hàng chờ của người thẩm định (không kèm nội dung trả lời;
+    mở GET /matters/{matter_id}/history để đọc, lượt đọc đó được ghi nhật ký)."""
+    id: uuid.UUID
+    matter_id: uuid.UUID
+    matter_title: str
+    client_name: str
+    question: str
+    answer_version: int
+    actor: str
+    submitted_by: str | None
+    submitted_at: datetime | None
+
+
+class RevisionCreate(BaseModel):
+    """Body của POST /matters/{id}/history/{hid}/revisions: sửa 6 phần của bản nháp -> phiên bản mới, phải duyệt lại.
+    sections giống research_result.sections: {"issue": [{"text": "...", "citation_ids": ["12"]}], ...} đủ 6 khóa."""
+    sections: dict
+    note: str = Field(min_length=1, max_length=2000, examples=["Bổ sung điều kiện áp dụng 0% theo ý kiến chuyên gia"])
+
+    @field_validator("note")
+    @classmethod
+    def note_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Sửa bản nháp phải ghi lý do (note)")
+        return v.strip()
+
+
+class ReviewCreate(BaseModel):
+    """Body của POST /matters/{id}/history/{hid}/review: chuyên gia phê duyệt hoặc từ chối bản nháp."""
+    decision: Literal["approved", "rejected"]
+    note: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def reject_needs_reason(self):
+        if self.note is not None:
+            self.note = self.note.strip() or None
+        if self.decision == "rejected" and not self.note:
+            raise ValueError("Từ chối phải ghi lý do (note)")
+        return self

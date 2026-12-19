@@ -17,6 +17,9 @@ Lưu ý bảo mật:
 """
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
+ROLES = ("researcher", "reviewer", "admin", "auditor")
+
 class Settings(BaseSettings):
     # Thông tin hiển thị trên trang Swagger (/docs)
     app_name: str = "VN Tax Research Copilot API"
@@ -37,10 +40,26 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     # --- Xác thực tối thiểu (môi trường thử nghiệm) ---
-    # Danh sách token cố định, mỗi mục dạng  <token>:<user_id>:<tenant_id>, ngăn cách bằng dấu phẩy.
-    #   AUTH_TOKENS=tok-alice-xxxx:alice:thtax,tok-bob-yyyy:bob:other
+    # Danh sách token cố định, mỗi mục dạng  <token>:<user_id>:<tenant_id>[:<vai trò>], ngăn cách bằng dấu phẩy.
+    #   AUTH_TOKENS=tok-alice-xxxx:alice:thtax:reviewer,tok-bob-yyyy:bob:other
+    # Vai trò (RFP SEC 01): researcher (mặc định) | reviewer | admin | auditor (chỉ xem).
     # Rỗng = không ai gọi được API (an toàn mặc định). Token phải >= 16 ký tự.
     auth_tokens: str = ""
+
+    # --- Đăng nhập tài khoản demo (SCRUM-55) ---
+    # Mỗi mục  <tên đăng nhập>:<tenant_id>:<vai trò>:<mật khẩu đã băm>, ngăn cách bằng dấu phẩy.
+    #   Băm mật khẩu (không lưu mật khẩu gốc):  python -m scripts.hash_password
+    # AUTH_SECRET: chuỗi ngẫu nhiên >= 32 ký tự để ký token đăng nhập; đổi chuỗi này = mọi phiên đang mở hết hiệu lực.
+    auth_users: str = ""
+    auth_secret: str = ""
+    auth_token_minutes: int = 480  # token hết hạn sau 8 giờ, phải đăng nhập lại
+
+    # --- Nối AI cho /research (prompt tuần 4 của Quân + guardrails của An) ---
+    # Đường dẫn "module:hàm" do nhóm AI cung cấp, chỉ cấu hình ở server. Bỏ trống = không gọi model (an toàn mặc định).
+    #   RESEARCH_ASSESSOR  : assess(SafeResearchInput) -> list[EvidenceAssessment]   (bộ đánh giá căn cứ của An)
+    #   RESEARCH_COMPLETION: complete(messages) -> JSON text | dict                 (hàm gọi model; key/model tự đọc env)
+    research_assessor: str = ""
+    research_completion: str = ""
 
     # env_file: đọc file .env; extra="ignore": bỏ qua biến lạ để không báo lỗi
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -51,14 +70,33 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
-    def auth_token_map(self) -> dict[str, tuple[str, str]]:
-        """AUTH_TOKENS -> {token: (user_id, tenant_id)}. Mục sai định dạng / token ngắn -> lỗi khi khởi động."""
+    def auth_token_map(self) -> dict[str, tuple[str, str, str]]:
+        """AUTH_TOKENS -> {token: (user_id, tenant_id, vai trò)}; nhiều vai trò nối bằng '+', vd researcher+reviewer.
+        Sai định dạng / token ngắn / vai trò lạ -> lỗi khi khởi động."""
         result = {}
         for item in filter(None, (i.strip() for i in self.auth_tokens.split(","))):
             parts = [p.strip() for p in item.split(":")]
-            if len(parts) != 3 or not all(parts) or len(parts[0]) < 16:
+            if len(parts) == 3:
+                parts.append("researcher")
+            if len(parts) != 4 or not all(parts) or len(parts[0]) < 16 or not set(parts[3].split("+")) <= set(ROLES):
                 raise ValueError(f"AUTH_TOKENS sai định dạng ở mục bắt đầu bằng '{item[:4]}…'")
-            result[parts[0]] = (parts[1], parts[2])
+            result[parts[0]] = (parts[1], parts[2], parts[3])
+        return result
+
+    @property
+    def auth_user_map(self) -> dict[str, tuple[str, str, str]]:
+        """AUTH_USERS -> {tên đăng nhập: (tenant_id, role, mật khẩu đã băm)}. Sai định dạng / thiếu AUTH_SECRET -> lỗi khi khởi động."""
+        result = {}
+        for item in filter(None, (i.strip() for i in self.auth_users.split(","))):
+            parts = [p.strip() for p in item.split(":")]
+            hashed = parts[3].split(".") if len(parts) == 4 else []
+            if (len(parts) != 4 or not all(parts) or not set(parts[2].split("+")) <= set(ROLES) or len(hashed) != 4
+                    or hashed[0] != "pbkdf2_sha256" or not hashed[1].isdigit() or int(hashed[1]) < 100_000
+                    or not all(len(h) >= 32 and set(h) <= set("0123456789abcdef") for h in hashed[2:])):
+                raise ValueError(f"AUTH_USERS sai định dạng ở mục bắt đầu bằng '{item[:4]}…'")
+            result[parts[0]] = (parts[1], parts[2], parts[3])
+        if result and len(self.auth_secret) < 32:
+            raise ValueError("Có AUTH_USERS thì AUTH_SECRET phải dài ít nhất 32 ký tự")
         return result
 
 
