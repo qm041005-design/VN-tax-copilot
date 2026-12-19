@@ -13,7 +13,7 @@ from .contract import validate_output
 from .clarification import clarification_questions
 from .intent import LOOKUP, classify_intent
 from .grounding import grounding_problem, section_warnings
-from .provider_errors import SafeProviderError, public_message
+from .provider_errors import InvalidModelOutput, SafeProviderError, public_message
 import hashlib
 import json
 
@@ -208,6 +208,8 @@ def run_guarded_research(
         return finish("draft", "validated_source_ids", answer=answer, citation_ids=ids, payload=payload)
     except SafeProviderError as exc:
         return finish("abstain", exc.code, public_message(exc.code))
+    except InvalidModelOutput:
+        return finish("abstain", "invalid_citations_or_output", "Thiếu căn cứ hoặc cấu trúc sáu phần hợp lệ.")
     except Exception:
         # Provider exceptions may embed prompts/PII; do not propagate their messages.
         return finish("abstain", "guardrail_or_provider_error", "Không thể hoàn tất kiểm tra an toàn; chưa phát hành câu trả lời.")

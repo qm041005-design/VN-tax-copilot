@@ -26,6 +26,12 @@ def public_message(code):
     return PUBLIC_MESSAGES.get(code, DEFAULT_MESSAGE)
 
 
+class InvalidModelOutput(ValueError):
+    """Phản hồi của mô hình sai cấu trúc sáu phần/trích dẫn (sau các lần sửa nếu có). Không mang nội dung."""
+    def __init__(self):
+        super().__init__("invalid model output")
+
+
 class SafeProviderError(Exception):
     def __init__(self, code, *, retryable=None, retry_after=None):
         self.code = code if code in CODES else "provider_http"
