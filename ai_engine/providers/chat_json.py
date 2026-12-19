@@ -6,6 +6,7 @@ using other protocols need another adapter. Never log request/response bodies.
 import json
 import math
 import os
+import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -13,6 +14,7 @@ import httpx
 from dotenv import dotenv_values
 
 from ai_engine.guardrails.provider_errors import SafeProviderError
+from .audit import MODEL_NAME, estimate_cost, record
 
 MAX_REQUEST_BYTES = 256_000
 MAX_RESPONSE_BYTES = 1_000_000
@@ -75,8 +77,28 @@ class ChatJSON:
     def __init__(self, config, *, transport=None):
         self.config = config
         self.transport = transport  # httpx.MockTransport in tests; no live fallback.
+        self.last_metadata = {}
+
+    def _capture(self, envelope):
+        """Chỉ giữ allowlist: tên mô hình do máy chủ báo và số token (không nội dung)."""
+        metadata = {}
+        model = envelope.get("model")
+        if isinstance(model, str) and MODEL_NAME.fullmatch(model) and self.config.api_key not in model:
+            metadata["model_version"] = model
+        usage = envelope.get("usage")
+        if isinstance(usage, dict):
+            for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                if type(usage.get(key)) is int and usage[key] >= 0:
+                    metadata[key] = usage[key]
+            for parent, child, name in (("completion_tokens_details", "reasoning_tokens", "reasoning_tokens"),
+                                        ("prompt_tokens_details", "cached_tokens", "cached_tokens")):
+                details = usage.get(parent)
+                if isinstance(details, dict) and type(details.get(child)) is int and details[child] >= 0:
+                    metadata[name] = details[child]
+        return metadata
 
     def __call__(self, messages):
+        self.last_metadata = {}
         if not isinstance(messages, list) or not messages or any(
             not isinstance(m, dict) or set(m) != {"role", "content"} or
             m["role"] not in ("system", "user", "assistant") or not isinstance(m["content"], str)
@@ -109,6 +131,8 @@ class ChatJSON:
                             raise SafeProviderError("provider_limit")
                         chunks.append(chunk)
                     envelope = json_object(b"".join(chunks))
+            # Ghi token ngay khi có phản hồi: lượt bị cắt/sai định dạng vẫn tốn chi phí.
+            self.last_metadata = self._capture(envelope)
             choices = envelope.get("choices")
             if not isinstance(choices, list) or len(choices) != 1:
                 raise ValueError("choice required")
@@ -118,6 +142,7 @@ class ChatJSON:
             message = choice["message"]
             if message.get("refusal") or message.get("tool_calls"):
                 raise ValueError("unsupported output")
+            self.last_metadata["finish_reason"] = "stop"
             return json_object(message["content"])
         except SafeProviderError:
             raise
@@ -130,5 +155,29 @@ class ChatJSON:
 
 
 def complete(messages):
-    """RESEARCH_COMPLETION=ai_engine.providers.chat_json:complete"""
-    return ChatJSON(ChatConfig.from_env())(messages)
+    """RESEARCH_COMPLETION=ai_engine.providers.chat_json:complete
+
+    Mỗi lần gọi ghi một sự kiện telemetry (token, thời gian, mã lỗi) vào audit_scope của yêu cầu.
+    """
+    from ai_engine.guardrails.llm_assessor import PROMPT  # nhập muộn để tránh vòng phụ thuộc
+    event = {"provider": "chat_completions",
+             "stage": "assessor" if messages and isinstance(messages[0], dict) and messages[0].get("content") == PROMPT else "generator"}
+    started = time.monotonic()
+    provider = None
+    try:
+        config = ChatConfig.from_env()
+        event["requested_model"] = config.model
+        event["endpoint_host"] = urlsplit(config.url).hostname
+        provider = ChatJSON(config)
+        result = provider(messages)
+        event["result"] = "json_received"
+        return result
+    except SafeProviderError as error:
+        event["error_code"] = error.code
+        raise
+    finally:
+        if provider is not None:
+            event.update(provider.last_metadata)
+        event["duration_ms"] = round((time.monotonic() - started) * 1000)
+        event.update(estimate_cost(event.get("prompt_tokens"), event.get("completion_tokens")) or {})
+        record(event)

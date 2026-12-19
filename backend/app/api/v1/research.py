@@ -11,7 +11,7 @@ Không tìm thấy nguồn -> từ chối trả lời (abstention), ghi cảnh b
 import importlib
 import hashlib
 
-from ai_engine.providers.gemini import audit_scope
+from ai_engine.providers.audit import audit_scope, summarize_events
 from ai_engine.guardrails.llm_assessor import PROMPT as ASSESSOR_PROMPT
 from ai_engine.synthesis.prompt_templates import PROMPT_VERSION
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -93,6 +93,7 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
                        "assessment_records": list(result.assessment_records),
                        "generator_prompt_version": PROMPT_VERSION,
                        "assessor_prompt_sha256": hashlib.sha256(ASSESSOR_PROMPT.encode()).hexdigest(),
-                       "provider_events": provider_events})
+                       "provider_events": provider_events,
+                       "provider_summary": summarize_events(provider_events)})
     return ResearchResponse(history=HistoryOut.model_validate(history), sources=hits,
                             research_result=contract)
