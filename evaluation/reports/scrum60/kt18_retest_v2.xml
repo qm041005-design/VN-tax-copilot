@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.539" timestamp="2026-12-19T18:07:28.125068+07:00" hostname="LAPTOP-A7L9LC07"><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt18_resubmit_same_version" time="0.447" /></testsuite></testsuites>
