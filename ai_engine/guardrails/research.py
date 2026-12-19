@@ -13,7 +13,7 @@ from .contract import validate_output
 from .clarification import clarification_questions
 from .intent import LOOKUP, classify_intent
 from .grounding import grounding_problem, section_warnings
-from .provider_errors import SafeProviderError
+from .provider_errors import SafeProviderError, public_message
 import hashlib
 import json
 
@@ -207,7 +207,7 @@ def run_guarded_research(
         payload["warnings"].append("Bản dự thảo AI; cần chuyên gia kiểm tra nội dung và căn cứ.")
         return finish("draft", "validated_source_ids", answer=answer, citation_ids=ids, payload=payload)
     except SafeProviderError as exc:
-        return finish("abstain", exc.code, "Dịch vụ AI chưa hoàn tất xử lý an toàn; vui lòng thử lại hoặc liên hệ quản trị.")
+        return finish("abstain", exc.code, public_message(exc.code))
     except Exception:
         # Provider exceptions may embed prompts/PII; do not propagate their messages.
         return finish("abstain", "guardrail_or_provider_error", "Không thể hoàn tất kiểm tra an toàn; chưa phát hành câu trả lời.")

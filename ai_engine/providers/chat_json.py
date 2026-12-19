@@ -6,6 +6,7 @@ using other protocols need another adapter. Never log request/response bodies.
 import json
 import math
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
@@ -15,9 +16,12 @@ from dotenv import dotenv_values
 
 from ai_engine.guardrails.provider_errors import SafeProviderError
 from .audit import MODEL_NAME, estimate_cost, record
+from .retry import call_with_retries
 
 MAX_REQUEST_BYTES = 256_000
 MAX_RESPONSE_BYTES = 1_000_000
+MAX_ERROR_BODY_BYTES = 4096
+QUOTA_CODES = frozenset({"insufficient_quota", "billing_hard_limit_reached", "billing_not_active"})
 
 
 def json_object(text):
@@ -46,6 +50,8 @@ class ChatConfig:
     api_key: str = field(repr=False)
     timeout: float = 30.0
     max_tokens: int = 4096
+    max_retries: int = 1          # chỉ cho lỗi tạm thời (429/5xx/mạng); 0 = tắt
+    retry_backoff: float = 1.0    # giây, nhân đôi mỗi lần
 
     def __post_init__(self):
         try:
@@ -53,7 +59,9 @@ class ChatConfig:
             valid = (parts.scheme == "https" and parts.hostname and not parts.username and not parts.password
                      and not parts.query and not parts.fragment and self.model.strip() and self.api_key.strip()
                      and math.isfinite(self.timeout) and 0 < self.timeout <= 120
-                     and type(self.max_tokens) is int and 1 <= self.max_tokens <= 16384)
+                     and type(self.max_tokens) is int and 1 <= self.max_tokens <= 16384
+                     and type(self.max_retries) is int and 0 <= self.max_retries <= 3
+                     and math.isfinite(self.retry_backoff) and 0 <= self.retry_backoff <= 10)
         except (ValueError, TypeError, AttributeError):
             valid = False
         if not valid:
@@ -68,9 +76,37 @@ class ChatConfig:
         try:
             return cls(str(env.get("RESEARCH_AI_URL") or ""), str(env.get("RESEARCH_AI_MODEL") or ""),
                        str(env.get("RESEARCH_AI_API_KEY") or ""), float(env.get("RESEARCH_AI_TIMEOUT", "30")),
-                       int(env.get("RESEARCH_AI_MAX_TOKENS", "4096")))
+                       int(env.get("RESEARCH_AI_MAX_TOKENS", "4096")),
+                       int(env.get("RESEARCH_AI_MAX_RETRIES", "1")), float(env.get("RESEARCH_AI_RETRY_BACKOFF", "1")))
         except (ValueError, TypeError):
             raise SafeProviderError("provider_configuration") from None
+
+
+def _retry_after(response):
+    """Chỉ nhận Retry-After dạng số giây (<= 60); bỏ qua dạng ngày."""
+    value = response.headers.get("retry-after", "")
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,4}", value.strip()):
+        return min(float(value.strip()), 60.0)
+    return None
+
+
+def _rate_limit_error(response):
+    """429: phân biệt hết hạn mức/billing (không thử lại) với quá tải tạm thời (thử lại)."""
+    retry_after = _retry_after(response)
+    try:
+        body, size = [], 0
+        for chunk in response.iter_bytes():
+            body.append(chunk)
+            size += len(chunk)
+            if size > MAX_ERROR_BODY_BYTES:
+                break
+        error = json.loads(b"".join(body)).get("error")
+        label = (error.get("code") or error.get("type")) if isinstance(error, dict) else None
+        if isinstance(label, str) and label in QUOTA_CODES:
+            return SafeProviderError("provider_quota")
+    except (ValueError, TypeError, AttributeError, httpx.HTTPError):
+        pass  # thân lỗi không dùng được: coi là quá tải tạm thời; không bao giờ giữ lại nội dung
+    return SafeProviderError("provider_rate_limit", retry_after=retry_after)
 
 
 class ChatJSON:
@@ -121,7 +157,9 @@ class ChatJSON:
                     if code in (401, 403):
                         raise SafeProviderError("provider_auth")
                     if code == 429:
-                        raise SafeProviderError("provider_rate_limit")
+                        raise _rate_limit_error(response)
+                    if 500 <= code < 600:
+                        raise SafeProviderError("provider_http", retryable=True, retry_after=_retry_after(response))
                     if not 200 <= code < 300:
                         raise SafeProviderError("provider_http")
                     chunks, size = [], 0
@@ -169,11 +207,13 @@ def complete(messages):
         event["requested_model"] = config.model
         event["endpoint_host"] = urlsplit(config.url).hostname
         provider = ChatJSON(config)
-        result = provider(messages)
+        result, event["attempts"] = call_with_retries(lambda: provider(messages), max_retries=config.max_retries,
+                                                       backoff=config.retry_backoff)
         event["result"] = "json_received"
         return result
     except SafeProviderError as error:
         event["error_code"] = error.code
+        event["attempts"] = error.attempts
         raise
     finally:
         if provider is not None:
