@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.746" timestamp="2026-12-19T18:04:04.328713+07:00" hostname="LAPTOP-A7L9LC07"><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt18_resubmit_same_version" time="0.425"><failure message="KeyError: 'version'">ai_wired = &lt;starlette.testclient.TestClient object at 0x000001B30E5D7F50&gt;
+
+    def test_kt18_resubmit_same_version(ai_wired):
+        """Withdraw V1 and resubmit without creating another version."""
+        client = ai_wired
+        mid, hid = _draft(client)
+        base = _base(mid, hid)
+
+        sections, _ = _sections(client, mid, hid)
+
+        locked = client.post(
+            f"{base}/revisions",
+            headers=C,
+            json={"sections": sections, "note": "Test locked version"},
+        )
+        assert locked.status_code == 409, locked.text
+
+        before = client.get(
+            f"/api/v1/matters/{mid}/history", headers=C
+        )
+        assert before.status_code == 200
+
+        withdrawn = client.post(f"{base}/withdraw", headers=C)
+        assert withdrawn.status_code == 200, withdrawn.text
+        assert withdrawn.json()["id"] == hid
+        assert withdrawn.json()["review_status"] == "draft"
+        assert withdrawn.json()["submitted_by"] is None
+
+        resubmitted = client.post(f"{base}/submit", headers=C)
+        assert resubmitted.status_code == 200, resubmitted.text
+        assert resubmitted.json()["id"] == hid
+        assert resubmitted.json()["review_status"] == "under_review"
+
+        after = client.get(
+            f"/api/v1/matters/{mid}/history", headers=C
+        )
+        assert after.status_code == 200
+        assert len(after.json()) == len(before.json())
+
+        withdrawn_again = client.post(
+            f"{base}/withdraw", headers=C
+        )
+        assert withdrawn_again.status_code == 200
+
+        revised = client.post(
+            f"{base}/revisions",
+            headers=C,
+            json={"sections": sections, "note": "Cap nhat V2"},
+        )
+        assert revised.status_code == 201, revised.text
+
+        v2 = revised.json()
+        assert v2["id"] != hid
+        assert v2["previous_version_id"] == hid
+&gt;       assert v2["version"] == withdrawn.json()["version"] + 1
+E       KeyError: 'version'
+
+backend\tests\test_scrum60_review_export.py:342: KeyError</failure></testcase></testsuite></testsuites>

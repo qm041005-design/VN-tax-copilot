@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="2.543" timestamp="2026-12-19T18:01:44.961924+07:00" hostname="LAPTOP-A7L9LC07"><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt18_resubmit_same_version" time="0.434"><failure message="KeyError: 'version'">ai_wired = &lt;starlette.testclient.TestClient object at 0x000002EBAEB2FE60&gt;
+
+    def test_kt18_resubmit_same_version(ai_wired):
+        """Withdraw V1 and resubmit without creating another version."""
+        client = ai_wired
+        mid, hid = _draft(client)
+        base = _base(mid, hid)
+
+        sections, _ = _sections(client, mid, hid)
+
+        locked = client.post(
+            f"{base}/revisions",
+            headers=C,
+            json={"sections": sections, "note": "Test locked version"},
+        )
+        assert locked.status_code == 409, locked.text
+
+        before = client.get(
+            f"/api/v1/matters/{mid}/history", headers=C
+        )
+        assert before.status_code == 200
+
+        withdrawn = client.post(f"{base}/withdraw", headers=C)
+        assert withdrawn.status_code == 200, withdrawn.text
+        assert withdrawn.json()["id"] == hid
+        assert withdrawn.json()["review_status"] == "draft"
+        assert withdrawn.json()["submitted_by"] is None
+
+        resubmitted = client.post(f"{base}/submit", headers=C)
+        assert resubmitted.status_code == 200, resubmitted.text
+        assert resubmitted.json()["id"] == hid
+        assert resubmitted.json()["review_status"] == "under_review"
+
+        after = client.get(
+            f"/api/v1/matters/{mid}/history", headers=C
+        )
+        assert after.status_code == 200
+        assert len(after.json()) == len(before.json())
+
+        withdrawn_again = client.post(
+            f"{base}/withdraw", headers=C
+        )
+        assert withdrawn_again.status_code == 200
+
+        revised = client.post(
+            f"{base}/revisions",
+            headers=C,
+            json={"sections": sections, "note": "Cap nhat V2"},
+        )
+        assert revised.status_code == 201, revised.text
+
+        v2 = revised.json()
+        assert v2["id"] != hid
+        assert v2["previous_version_id"] == hid
+&gt;       assert v2["version"] == withdrawn.json()["version"] + 1
+E       KeyError: 'version'
+
+backend\tests\test_scrum60_review_export.py:87: KeyError</failure></testcase><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt19_cannot_approve_obsolete_version" time="0.392" /><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt22_internal_word_warning[draft-D\u1ef0 TH\u1ea2O]" time="0.353" /><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt22_internal_word_warning[under_review-D\u1ef0 TH\u1ea2O]" time="0.349" /><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt22_internal_word_warning[rejected-CHUY\xcaN GIA \u0110\xc3 T\u1eea CH\u1ed0I]" time="0.364" /><testcase classname="backend.tests.test_scrum60_review_export" name="test_kt22_approved_word_label" time="0.355" /></testsuite></testsuites>
