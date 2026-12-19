@@ -3,30 +3,16 @@ import json
 import os
 import re
 import time
-from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 import httpx
 from dotenv import dotenv_values
 
+from .audit import audit_scope, estimate_cost, record  # noqa: F401  (audit_scope vẫn xuất ra từ module này)
 from .chat_json import ChatConfig, MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, json_object
 from ai_engine.guardrails.provider_errors import SafeProviderError
 
 HOST = 'https://generativelanguage.googleapis.com/v1beta/models/'
-_AUDIT = ContextVar('gemini_request_audit', default=None)
-
-
-@contextmanager
-def audit_scope():
-    events = []
-    token = _AUDIT.set(events)
-    try:
-        yield events
-    finally:
-        _AUDIT.reset(token)
-
-
 MODEL = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z')
 
 
@@ -164,6 +150,5 @@ def complete(messages):
         raise
     finally:
         event['duration_ms'] = round((time.monotonic() - started) * 1000)
-        events = _AUDIT.get()
-        if events is not None:
-            events.append(event)
+        event.update(estimate_cost(event.get('promptTokenCount'), event.get('candidatesTokenCount')) or {})
+        record(event)

@@ -73,23 +73,26 @@ def build_guarded_messages(safe_input):
                           facts=safe_input.material_facts, tax_period=safe_input.tax_period)
 
 
-def make_guarded_generator(complete):
+def make_guarded_generator(complete, *, repair_attempts=None):
     """Adapt a server-owned complete(messages) callable to An's generator.
 
     complete returns JSON text or a dict, not an SDK response envelope. Configure
     provider/model/timeouts outside this module. Call through run_guarded_research
     only: this adapter neither authorizes sources nor replaces the assessor.
     Exceptions propagate to the guardrails' sanitized failure boundary.
+    SCRUM-54: repair_attempts (default RESEARCH_AI_REPAIR_RETRIES, 0 = off) retries a malformed
+    structure with a repair hint; exhausted -> InvalidModelOutput (ValueError subclass).
     """
     if not callable(complete):
         raise TypeError("complete must be callable")
 
     def generate(safe_input):
         from ai_engine.guardrails.contract import validate_output
+        from ai_engine.guardrails.repair import generate_with_repair
 
         messages = build_guarded_messages(safe_input)
         allowed_ids = tuple(p['passage_id'] for p in safe_input.passages)
-        return validate_output(complete(messages), allowed_ids)
+        return generate_with_repair(complete, messages, allowed_ids, validate_output, attempts=repair_attempts)
 
     return generate
 
