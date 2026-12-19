@@ -103,6 +103,16 @@ def get_matter(db: Session, user: CurrentUser, matter_id: uuid.UUID, content: bo
     return db.scalar(select(Matter).where(Matter.id == matter_id, _visible(user, content)))
 
 
+def can_export(db: Session, user: CurrentUser, matter: Matter, flag: str) -> bool:
+    """Q11 / Q11b: xuất báo cáo (flag="can_export") hay xuất JSON ("can_export_json") cần quyền cấp riêng trên đúng
+    hồ sơ, cho cả 4 vai trò. Kiểm tra lại mỗi lần tải nên thu hồi quyền là chặn ngay, kể cả liên kết cũ (KT12, KT24).
+    shortcut: người tạo hồ sơ mặc định có cả hai quyền xuất trên hồ sơ của mình; công ty muốn chặt hơn thì bỏ dòng đó."""
+    if matter.created_by == user.user_id:
+        return True
+    row = db.get(MatterAccess, (matter.id, user.user_id))
+    return bool(row and row.tenant_id == user.tenant_id and getattr(row, flag))
+
+
 def update_matter(db: Session, user: CurrentUser, matter: Matter, data: MatterUpdate) -> Matter:
     """Sửa hồ sơ. Chỉ cập nhật các trường client thực sự gửi lên (exclude_unset=True)."""
     changes = data.model_dump(exclude_unset=True)

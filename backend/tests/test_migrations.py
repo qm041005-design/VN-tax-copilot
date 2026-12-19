@@ -69,7 +69,7 @@ def test_migration_nang_cap_db_cu_khong_mat_du_lieu(old_db):
                                             "003_research_result.sql", "004_ocr_and_expert_review_status.sql",
                                             "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql", "007_history_review.sql",
                                             "008_history_versions.sql", "009_audit_hash_chain.sql",
-                                            "010_submit_and_logout.sql"]
+                                            "010_submit_and_logout.sql", "011_access_export_flags.sql"]
     for _ in range(2):  # chạy lại lần 2 không được lỗi
         for m in MIGRATIONS:
             _run_sql(m.read_text(encoding="utf-8"))

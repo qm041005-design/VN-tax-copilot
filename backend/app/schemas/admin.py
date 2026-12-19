@@ -44,11 +44,19 @@ class UserOut(BaseModel):
         return v.split(",") if isinstance(v, str) else v
 
 
+class AccessGrant(BaseModel):
+    """Bỏ trống trường nào thì giữ nguyên giá trị cũ (cấp mới thì là false)."""
+    can_export: bool | None = None
+    can_export_json: bool | None = None
+
+
 class AccessOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     matter_id: uuid.UUID
     user_id: str
     granted_by: str
+    can_export: bool
+    can_export_json: bool
     created_at: datetime
 
 

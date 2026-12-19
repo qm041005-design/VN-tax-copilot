@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.security import CurrentUser, hash_password
 from app.models import AuditLog, Matter, MatterAccess, ResearchHistory, User
 from app.models.audit import audit_digest
-from app.schemas.admin import UserCreate, UserUpdate
+from app.schemas.admin import AccessGrant, UserCreate, UserUpdate
 from app.services.matter_service import _audit
 
 
@@ -69,21 +69,33 @@ def list_access(db: Session, matter: Matter) -> list[MatterAccess]:
                            .order_by(MatterAccess.created_at)))
 
 
-def grant_access(db: Session, admin: CurrentUser, matter: Matter, user: User) -> MatterAccess:
-    """Cấp quyền xem hồ sơ / phân công thẩm định. Cấp lại cho người đã có quyền -> trả bản cũ, không ghi thêm.
-    Không tự cấp cho mình, không cấp cho tài khoản chỉ có vai trò quản trị (quyền quản trị không cho đọc nội dung) -> ValueError."""
+FLAGS = ("can_export", "can_export_json")
+
+
+def grant_access(db: Session, admin: CurrentUser, matter: Matter, user: User,
+                 data: AccessGrant | None = None) -> MatterAccess:
+    """Cấp quyền đọc hồ sơ / phân công, kèm quyền xuất báo cáo, xuất JSON tách riêng (Q15). Cấp lại để đổi cờ xuất;
+    không đổi gì thì không ghi thêm log. Không tự cấp cho mình -> ValueError. Quản trị được cấp quyền đọc cho
+    quản trị khác (KT17, KT21), nhưng vẫn không sửa hay duyệt được vì thiếu vai trò chuyên viên / thẩm định."""
     if user.user_id == admin.user_id:
         raise ValueError("Không tự cấp quyền hồ sơ cho chính mình; nhờ quản trị viên khác")
-    if not set(user.roles.split(",")) & {"researcher", "reviewer", "auditor"}:
-        raise ValueError("Tài khoản chỉ có vai trò quản trị, không được cấp quyền đọc nội dung hồ sơ")
+    wanted = (data or AccessGrant()).model_dump(exclude_none=True)
     row = db.get(MatterAccess, (matter.id, user.user_id))
     if row is None:
         row = MatterAccess(matter_id=matter.id, user_id=user.user_id, tenant_id=admin.tenant_id,
-                           granted_by=admin.user_id)
+                           granted_by=admin.user_id, **{f: wanted.get(f, False) for f in FLAGS})
         db.add(row)
-        _audit(db, admin, "access.grant", "matter", matter.id, {"user_id": user.user_id})
-        db.commit()
-        db.refresh(row)
+        _audit(db, admin, "access.grant", "matter", matter.id,
+               {"user_id": user.user_id, **{f: getattr(row, f) for f in FLAGS}})
+    else:
+        changed = {f: {"before": getattr(row, f), "after": v} for f, v in wanted.items() if getattr(row, f) != v}
+        if not changed:
+            return row
+        for f, v in changed.items():
+            setattr(row, f, v["after"])
+        _audit(db, admin, "access.grant", "matter", matter.id, {"user_id": user.user_id, **changed})
+    db.commit()
+    db.refresh(row)
     return row
 
 

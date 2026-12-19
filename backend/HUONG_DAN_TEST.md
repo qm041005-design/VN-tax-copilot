@@ -159,8 +159,11 @@ Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
 | Người thẩm định `GET /reviews/pending` | **200**, chỉ bản chờ duyệt của hồ sơ được giao, số ở `X-Total-Count` |
 | Chuyên viên hoặc kiểm toán gọi `/reviews/pending` | **403** |
 | Người thẩm định hoặc quản trị tạo hồ sơ / tra cứu | **403** (chỉ chuyên viên) |
-| Kiểm toán hoặc quản trị tải Word / JSON | **403** |
-| Quản trị mở `/matters/{id}/history`, hoặc tự cấp quyền / tự thêm vai trò cho mình | **404** / **409** |
+| Người được cấp quyền đọc (chưa có quyền xuất) tải Word / JSON | **403** |
+| Quản trị `PUT .../access/{user}` `{"can_export": true}` → tải Word / JSON | Word **200**, JSON vẫn **403** |
+| Thêm `{"can_export_json": true}` → tải JSON; rồi `{"can_export": false}` → tải Word | JSON **200**; Word **403**, vẫn mở được hồ sơ |
+| Tải Word bản chưa duyệt | **200**, file đóng dấu "DỰ THẢO", chân trang ghi không gửi khách hàng |
+| Quản trị mở `/matters/{id}/history` khi chưa được cấp, hoặc tự cấp quyền / tự thêm vai trò cho mình | **404** / **409** |
 | `POST /auth/logout` → gọi `/me` bằng token cũ | **204**, rồi **401** |
 | Quản trị `GET /audit` | **200**, chỉ có `auth.*`, `user.*`, `access.*` |
 | Quản trị `GET /audit/verify` | **200**, `ok = true` |

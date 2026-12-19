@@ -4,12 +4,13 @@ tests/test_scrum44_roles.py  –  VAI TRÒ (SEC 01), CHẶN KẾT QUẢ GIẢ, X
 alice = reviewer, carol = researcher (cùng tenant thtax), dave = auditor (chỉ xem), bob = tenant khác.
 """
 import json
+import uuid
 
 import pytest
 
 from app.core.config import Settings
 from app.core.database import SessionLocal
-from app.models import AuditLog
+from app.models import AuditLog, MatterAccess
 from tests.helpers import auth, grant
 from tests.test_ai_integration import ai_wired  # noqa: F401  (fixture)
 from tests.test_scrum44_review import _draft
@@ -29,9 +30,9 @@ def test_me_tra_vai_tro(client):
     assert client.get("/api/v1/me").status_code == 401
     assert client.get("/api/v1/me", headers=A).json() == {
         "user_id": "alice", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher", "reviewer"],
-        "can_write": True, "can_review": True, "can_export": True, "is_admin": False}
+        "can_write": True, "can_review": True, "is_admin": False}
     me = client.get("/api/v1/me", headers=D).json()
-    assert me["role"] == "auditor" and not me["can_write"] and not me["can_review"] and not me["can_export"]
+    assert me["role"] == "auditor" and not me["can_write"] and not me["can_review"]
 
 
 def test_chi_reviewer_duoc_phe_duyet_auditor_chi_xem(ai_wired):  # noqa: F811
@@ -65,9 +66,14 @@ def test_luu_lich_su_thu_cong_khong_nhan_ket_qua_gia(client):
 def test_xuat_json_ho_so_co_audit_va_chan_tenant_khac(ai_wired):  # noqa: F811
     client = ai_wired
     mid, hid = _draft(client)
-    assert client.get(f"/api/v1/matters/{mid}/export", headers=A).status_code == 200  # reviewer được giao
+    url = f"/api/v1/matters/{mid}/export"
+    assert client.get(url, headers=A).status_code == 403  # quyền xuất báo cáo không bao gồm JSON (Q11b)
+    with SessionLocal() as db:
+        db.get(MatterAccess, (uuid.UUID(mid), "alice")).can_export_json = True
+        db.commit()
+    assert client.get(url, headers=A).status_code == 200  # cấp riêng quyền JSON
     grant(mid, "dave")
-    assert client.get(f"/api/v1/matters/{mid}/export", headers=D).status_code == 403  # kiểm toán không xuất
+    assert client.get(url, headers=D).status_code == 403  # kiểm toán mới có quyền đọc, chưa có quyền xuất
     assert client.get(f"/api/v1/matters/{mid}/export", headers=B).status_code == 404  # tổ chức khác
     r = client.get(f"/api/v1/matters/{mid}/export", headers=C)
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")

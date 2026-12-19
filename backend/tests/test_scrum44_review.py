@@ -26,7 +26,7 @@ def _draft(client, submit=True):
         "matter_id": mid, "question": "Mức thuế suất 10% áp dụng cho hàng hóa nào?", "tax_type": "VAT",
         "material_facts": "Bán máy tính trong nước", "case_facts": GOODS})
     assert r.status_code == 201 and r.json()["research_result"]["status"] == "draft", r.text
-    grant(mid, "alice")  # alice (reviewer) được phân công thẩm định hồ sơ của carol
+    grant(mid, "alice", can_export=True)  # alice (reviewer) được phân công thẩm định + xuất báo cáo hồ sơ của carol
     hid = r.json()["history"]["id"]
     if submit:
         assert client.post(f"/api/v1/matters/{mid}/history/{hid}/submit", headers=C).status_code == 200

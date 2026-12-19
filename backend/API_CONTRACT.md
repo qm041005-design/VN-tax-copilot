@@ -13,7 +13,7 @@ Swagger luôn khớp code: http://localhost:8000/docs.
 | Địa chỉ gốc | `http://localhost:8000/api/v1` (riêng `/health` nằm ngoài `/api/v1`) |
 | Định dạng | JSON UTF-8, trừ API xuất Word trả file `.docx` |
 | Xác thực | Mọi API (trừ `/health`) cần header `Authorization: Bearer <token>`. Token thử nghiệm: `dev-token-alice-0001` (tổ chức `thtax`, vai trò researcher), `dev-token-bob-0002` (tổ chức `other`) – cấu hình ở `AUTH_TOKENS` trong `backend/.env`, dạng `token:user:tenant[:vai trò]`, nhiều vai trò nối bằng `+` (vd `researcher+reviewer`) |
-| Vai trò | `researcher` (mặc định): tra cứu, quản lý hồ sơ. `reviewer`/`admin`: thêm quyền phê duyệt. `auditor`: chỉ xem và xuất, mọi thao tác ghi → 403. Hỏi vai trò qua `GET /me` |
+| Vai trò | `researcher` (mặc định): tra cứu, quản lý hồ sơ. `reviewer`/`admin`: thêm quyền phê duyệt. `auditor`: chỉ xem, mọi thao tác ghi → 403. Tải Word / JSON: mọi vai trò, nhưng phải được cấp riêng trên từng hồ sơ (3.19). Hỏi vai trò qua `GET /me` |
 | Mã request | Mỗi response có header `X-Request-ID` (client gửi kèm được, 8–64 ký tự `A-Za-z0-9._-`); mọi dòng audit ghi kèm mã này |
 | Tổ chức (tenant) | Lấy từ token, **client không gửi**. Mỗi người chỉ thấy hồ sơ của tổ chức mình |
 | ID | Hồ sơ, lượt tra cứu: UUID. Đoạn luật (`source_id`): chuỗi số, vd `"1"` |
@@ -29,7 +29,7 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | Mã | Khi nào | Ví dụ `detail` | Frontend nên |
 |---|---|---|---|
 | 401 | Thiếu / sai token | `"Chưa đăng nhập hoặc token không hợp lệ"` | Báo cấu hình token |
-| 403 | Vai trò không đủ quyền (không phải chuyên viên mà ghi dữ liệu, chuyên viên phê duyệt, kiểm toán / quản trị xuất file) | `"Chỉ chuyên gia thẩm định (reviewer) được phê duyệt"` | Ẩn/khóa nút tương ứng |
+| 403 | Vai trò không đủ quyền (không phải chuyên viên mà ghi dữ liệu, chuyên viên phê duyệt, xuất file khi hồ sơ chưa cấp quyền xuất) | `"Chỉ chuyên gia thẩm định (reviewer) được phê duyệt"` | Ẩn/khóa nút tương ứng |
 | 404 | Hồ sơ / lượt tra cứu / nguồn không có **hoặc thuộc tổ chức khác** | `"Không tìm thấy hồ sơ vụ việc"` | Báo không tìm thấy, về danh sách |
 | 409 | Ghi vào hồ sơ đã lưu trữ; xuất Word lượt không xuất được; sai bước thẩm định (duyệt khi chưa gửi, sửa khi đang chờ duyệt) | `"Hồ sơ đã lưu trữ, chỉ được xem"` | Hiện `detail` |
 | 422 | Dữ liệu gửi lên sai | `"Kỳ thuế cần dạng YYYY, YYYY-MM hoặc YYYY-Q1..Q4."` hoặc mảng `[{"loc": ["body","title"], "msg": "..."}]` | Chuỗi: hiện luôn. Mảng: nối các `msg` |
@@ -248,13 +248,15 @@ Trả file Word của **một lượt tra cứu**, dùng module xuất báo cáo
 
 - Content-Type: `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
 - Header: `Content-Disposition: attachment; filename="bao-cao-<history_id>.docx"`
-- File có tiêu đề "DỰ THẢO – CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT", 6 phần, câu hỏi cần làm rõ và danh sách nguồn có link.
+- Bản chưa duyệt vẫn tải được để đọc, soát lại, nhưng file đóng dấu "DỰ THẢO – CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT", chân trang ghi không gửi khách hàng. Chỉ bản đã duyệt là tệp chính thức (KT22). File có 6 phần, câu hỏi cần làm rõ và danh sách nguồn có link.
+- Cần quyền đọc hồ sơ **và** quyền xuất báo cáo (`can_export`) trên đúng hồ sơ đó (Q11). Người tạo hồ sơ mặc định có quyền xuất hồ sơ của mình. Kiểm tra lại mỗi lần tải, nên bị thu hồi là chặn ngay.
 - Mỗi lần xuất ghi audit log `history.export_docx`.
 
 | Mã | Khi nào |
 |---|---|
 | 401 | Thiếu token |
-| 404 | Hồ sơ khác tổ chức, hoặc `history_id` không thuộc hồ sơ này (kiểm tra **trước** khi tạo file) |
+| 403 | Đọc được hồ sơ nhưng chưa được cấp quyền xuất báo cáo (`"Chưa được cấp quyền xuất báo cáo cho hồ sơ này"`) |
+| 404 | Hồ sơ khác tổ chức, chưa có quyền đọc, hoặc `history_id` không thuộc hồ sơ này (kiểm tra **trước** khi tạo file) |
 | 409 | Lượt cũ chưa có `research_result` (`"Lượt tra cứu chưa có kết quả 6 phần, hãy tra cứu lại để xuất"`); nguồn được trích dẫn đã bị xóa khỏi kho |
 | 422 | Dữ liệu không qua kiểm tra của module Word, vd nguồn không có link `http(s)` |
 
@@ -345,16 +347,16 @@ Body `{"decision": "approved" | "rejected", "note": "..."}`; từ chối bắt b
 
 ### 3.14 Xuất JSON – `GET /matters/{id}/export` → 200 file `.json`
 
-`{"format": "vntax-matter-export/1", "exported_by", "exported_at", "history_total", "history_truncated", "matter": Matter, "history": HistoryItem[]}`. Tối đa 1.000 lượt, mới nhất trước (`history_truncated: true` nếu nhiều hơn). Có ghi audit `matter.export_json`. Chỉ chuyên viên và người thẩm định (quản trị, kiểm toán → 403).
+`{"format": "vntax-matter-export/1", "exported_by", "exported_at", "history_total", "history_truncated", "matter": Matter, "history": HistoryItem[]}`. Tối đa 1.000 lượt, mới nhất trước (`history_truncated: true` nếu nhiều hơn). Có ghi audit `matter.export_json`. Cần quyền đọc và quyền xuất JSON riêng (`can_export_json`) trên hồ sơ; quyền xuất báo cáo không bao gồm JSON (Q11b). Thiếu → 403, chưa có quyền đọc → 404.
 
 ### 3.15 Người dùng – `GET /me` → 200
 
 ```json
 { "user_id": "alice", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher"],
-  "can_write": true, "can_review": false, "can_export": true, "is_admin": false }
+  "can_write": true, "can_review": false, "is_admin": false }
 ```
 Một người có thể nhiều vai trò (`roles`); `role` là vai trò đầu tiên, để hiển thị. Hiện menu **Quản trị** khi `is_admin: true`.
-`can_write` = được tạo hồ sơ, tra cứu, sửa, gửi thẩm định (chỉ chuyên viên). `can_export` = được tải Word / JSON (chuyên viên, thẩm định).
+`can_write` = được tạo hồ sơ, tra cứu, sửa, gửi thẩm định (chỉ chuyên viên). Quyền tải Word / JSON không nằm ở đây vì cấp theo từng hồ sơ: frontend cứ hiện nút, API trả 403 thì báo "Chưa được cấp quyền xuất".
 
 ### 3.16 Đăng nhập – `POST /auth/login` → 200
 
@@ -362,7 +364,7 @@ Body `{"username": "chuyenvien", "password": "..."}`. Trả:
 ```json
 { "access_token": "eyJzdWIi....abc", "token_type": "bearer", "expires_at": "2026-12-16T02:00:00+00:00",
   "user": { "user_id": "chuyenvien", "tenant_id": "thtax", "role": "researcher", "roles": ["researcher"],
-            "can_write": true, "can_review": false, "can_export": true, "is_admin": false } }
+            "can_write": true, "can_review": false, "is_admin": false } }
 ```
 - Sai tên hoặc mật khẩu → 401 `"Sai tên đăng nhập hoặc mật khẩu"` (không nói sai cái nào).
 - Frontend lưu `access_token` (sessionStorage), gửi `Authorization: Bearer <access_token>` như token cũ. `user` giống `GET /me`.
@@ -390,7 +392,9 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 ### 3.19 Cấp quyền hồ sơ / phân công thẩm định – chỉ `admin`
 
 - `GET /admin/matters/{id}/access` → `MatterAccess[]` (người được cấp, không gồm người tạo hồ sơ).
-- `PUT /admin/matters/{id}/access/{user_id}` → 200 `MatterAccess`. Cấp lại người đã có → 200, không tạo trùng. Tài khoản không có → 404. Tự cấp cho mình, hoặc cấp cho tài khoản chỉ có vai trò `admin` → 409 (quản trị không đọc nội dung hồ sơ).
+- `PUT /admin/matters/{id}/access/{user_id}` → 200 `MatterAccess`. Body (không bắt buộc) `{"can_export": true, "can_export_json": false}`: quyền đọc, xuất báo cáo, xuất JSON tách riêng (Q15). Cấp mới mà bỏ trống → chỉ có quyền đọc. Cấp lại để đổi cờ, trường bỏ trống giữ nguyên; log `access.grant` ghi `before` / `after`. Tài khoản không có → 404. Tự cấp cho mình → 409.
+- Quản trị được cấp quyền đọc / xuất cho quản trị khác (KT17, KT21), nhưng vẫn không sửa hay duyệt được nếu thiếu vai trò `researcher` / `reviewer`.
+- Thu hồi riêng quyền xuất: `PUT` với `{"can_export": false}` (vẫn đọc được). Thu hồi hết: `DELETE`.
 - `DELETE /admin/matters/{id}/access/{user_id}` → 204; người đó mất quyền ngay. Chưa được cấp → 404.
 - Phân công thẩm định = cấp quyền hồ sơ cho người có vai trò `reviewer`.
 
@@ -457,10 +461,11 @@ export interface Matter {
 export interface MatterList { items: Matter[]; total: number; limit: number; offset: number; }
 export type Role = "researcher" | "reviewer" | "admin" | "auditor";
 export interface Me { user_id: string; tenant_id: string; role: Role; roles: Role[];
-  can_write: boolean; can_review: boolean; can_export: boolean; is_admin: boolean; }
+  can_write: boolean; can_review: boolean; is_admin: boolean; }
 export interface AdminUser { user_id: string; tenant_id: string; display_name: string; roles: Role[];
   is_active: boolean; created_at: string; updated_at: string; }
-export interface MatterAccess { matter_id: string; user_id: string; granted_by: string; created_at: string; }
+export interface MatterAccess { matter_id: string; user_id: string; granted_by: string;
+  can_export: boolean; can_export_json: boolean; created_at: string; }
 export interface AuditEntry { id: string; actor: string; action: string; resource_type: string;
   resource_id: string; detail: Record<string, unknown>; created_at: string; hash: string | null; }
 export interface MatterCreate {

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user, require_admin
-from app.schemas.admin import AccessOut, AuditOut, UserCreate, UserOut, UserUpdate
+from app.schemas.admin import AccessGrant, AccessOut, AuditOut, UserCreate, UserOut, UserUpdate
 from app.services import admin_service as adm
 from app.services import matter_service as svc
 
@@ -73,12 +73,12 @@ def list_access(matter_id: uuid.UUID, db: Session = Depends(get_db), admin: Curr
 
 
 @router.put("/admin/matters/{matter_id}/access/{user_id}", response_model=AccessOut,
-            summary="Cấp quyền xem hồ sơ / phân công thẩm định")
-def grant_access(matter_id: uuid.UUID, user_id: str, db: Session = Depends(get_db),
+            summary="Cấp quyền đọc hồ sơ / phân công, kèm quyền xuất báo cáo và xuất JSON")
+def grant_access(matter_id: uuid.UUID, user_id: str, data: AccessGrant | None = None, db: Session = Depends(get_db),
                  admin: CurrentUser = Depends(_admin)):
     matter = _matter_or_404(db, admin, matter_id)
     try:
-        return adm.grant_access(db, admin, matter, _user_or_404(db, admin, user_id))
+        return adm.grant_access(db, admin, matter, _user_or_404(db, admin, user_id), data)
     except ValueError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 

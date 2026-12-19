@@ -33,7 +33,7 @@ def test_dang_nhap_dung_nhan_token_dung_duoc_va_ghi_audit(client):
     body = r.json()
     assert body["token_type"] == "bearer" and body["expires_at"]
     assert body["user"] == {"user_id": "chuyenvien", "tenant_id": "thtax", "role": "researcher",
-                            "roles": ["researcher"], "can_write": True, "can_review": False, "can_export": True,
+                            "roles": ["researcher"], "can_write": True, "can_review": False,
                             "is_admin": False}
     assert client.get("/api/v1/me", headers=_bearer(r)).json()["user_id"] == "chuyenvien"
     mid = client.post("/api/v1/matters", json={"title": "VAT", "client_name": "ABC"}, headers=_bearer(r)).json()["id"]

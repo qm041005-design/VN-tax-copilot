@@ -55,10 +55,6 @@ class CurrentUser:
         return "researcher" in self.roles  # bảng phân quyền Q02/Q04/Q06: chỉ chuyên viên tạo hồ sơ, hỏi, sửa, gửi duyệt
 
     @property
-    def can_export(self) -> bool:
-        return "researcher" in self.roles or "reviewer" in self.roles  # Q11: quản trị, kiểm toán không xuất
-
-    @property
     def can_review(self) -> bool:
         return "reviewer" in self.roles
 
@@ -69,8 +65,7 @@ class CurrentUser:
     def as_dict(self) -> dict:
         """Thông tin trả cho frontend (GET /me, đăng nhập): hiện tên, vai trò, bật/tắt nút theo quyền."""
         return {"user_id": self.user_id, "tenant_id": self.tenant_id, "role": self.role, "roles": list(self.roles),
-                "can_write": self.can_write, "can_review": self.can_review, "can_export": self.can_export,
-                "is_admin": self.is_admin}
+                "can_write": self.can_write, "can_review": self.can_review, "is_admin": self.is_admin}
 
 
 def parse_roles(value: str | list[str]) -> tuple[str, ...]:
@@ -167,11 +162,6 @@ def require_writer(user: CurrentUser) -> None:
     """Chỉ chuyên viên (researcher) tạo / sửa hồ sơ, tra cứu, sửa bản nháp, gửi thẩm định; vai trò khác -> 403."""
     if not user.can_write:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên viên thuế được tạo, sửa hoặc gửi nội dung hồ sơ")
-
-
-def require_exporter(user: CurrentUser) -> None:
-    if not user.can_export:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chỉ chuyên viên và người thẩm định được xuất báo cáo")
 
 
 def require_admin(user: CurrentUser) -> None:

@@ -88,21 +88,26 @@ def test_quan_tri_khong_duyet_neu_thieu_vai_tro_reviewer(ai_wired):  # noqa: F81
     mid, hid = _draft(client)
     adm = _admin(client)
     url = f"/api/v1/matters/{mid}/history/{hid}/review"
+    word = f"/api/v1/matters/{mid}/history/{hid}/export"
     # Quản trị thấy thông tin hồ sơ để phân công, nhưng không đọc / xuất / duyệt nội dung (bảng phân quyền Q03, Q11, KT10)
     assert client.get(f"/api/v1/matters/{mid}", headers=adm).status_code == 200
     assert client.get(f"/api/v1/matters/{mid}/history", headers=adm).status_code == 404
-    assert client.get(f"/api/v1/matters/{mid}/history/{hid}/export", headers=adm).status_code == 403
+    assert client.get(word, headers=adm).status_code == 404
     assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 403   # thiếu reviewer
     base = f"/api/v1/admin/matters/{mid}/access"
     assert client.put(f"{base}/quantri", headers=adm).status_code == 409        # không tự cấp quyền cho mình
     client.post("/api/v1/admin/users", headers=adm, json={"user_id": "quantri2", "display_name": "QT2",
                                                          "roles": ["admin"], "password": "mat-khau-qt2"})
     adm2 = _login(client, "quantri2", "mat-khau-qt2")
-    assert client.put(f"{base}/quantri", headers=adm2).status_code == 409       # tài khoản chỉ có vai trò quản trị
-    # quản trị khác cấp thêm vai trò thẩm định rồi phân công -> duyệt được như một người thẩm định
-    assert client.patch("/api/v1/admin/users/quantri", headers=adm2, json={"roles": ["admin", "reviewer"]}).status_code == 200
+    # quản trị khác cấp quyền đọc + xuất cho quản trị (KT17, KT21): đọc, xuất được nhưng vẫn không duyệt được
     assert client.put(f"{base}/quantri", headers=adm2).status_code == 200
     assert client.get(f"/api/v1/matters/{mid}/history", headers=adm).status_code == 200
+    assert client.get(word, headers=adm).status_code == 403                    # chưa được cấp quyền xuất
+    assert client.put(f"{base}/quantri", headers=adm2, json={"can_export": True}).status_code == 200
+    assert client.get(word, headers=adm).status_code == 200
+    assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 403   # vẫn thiếu reviewer
+    # cấp thêm vai trò thẩm định -> duyệt được như một người thẩm định
+    assert client.patch("/api/v1/admin/users/quantri", headers=adm2, json={"roles": ["admin", "reviewer"]}).status_code == 200
     assert client.post(url, headers=adm, json={"decision": "approved"}).status_code == 200
 
 
@@ -125,6 +130,45 @@ def test_cap_va_thu_hoi_quyen_ho_so(ai_wired):  # noqa: F811
     with SessionLocal() as db:
         acts = [l.action for l in db.query(AuditLog).filter_by(resource_id=mid).all()]
     assert acts.count("access.grant") == 1 and acts.count("access.revoke") == 1
+
+
+def test_quyen_xuat_bao_cao_va_json_cap_rieng_theo_ho_so(ai_wired):  # noqa: F811
+    """Bảng phân quyền v1.1 Q11, Q11b, Q15; KT13, KT22, KT23, KT24."""
+    client = ai_wired
+    mid, hid = _draft(client)                       # hồ sơ của carol, bản đang chờ duyệt
+    adm, cv = _admin(client), _login(client, "chuyenvien", "matkhau-chuyenvien")
+    base, word, js = (f"/api/v1/admin/matters/{mid}/access/chuyenvien",
+                      f"/api/v1/matters/{mid}/history/{hid}/export", f"/api/v1/matters/{mid}/export")
+
+    def put(**flags):
+        r = client.put(base, headers=adm, json=flags or None)
+        assert r.status_code == 200, r.text
+        return r.json()["can_export"], r.json()["can_export_json"]
+
+    assert client.get(word, headers=cv).status_code == 404                     # thiếu quyền đọc
+    assert put() == (False, False)
+    assert client.get(word, headers=cv).status_code == 403                     # đọc được, thiếu quyền xuất
+    assert client.get(js, headers=cv).status_code == 403
+    assert put(can_export=True) == (True, False)
+    r = client.get(word, headers=cv)                                            # đủ quyền, bản chờ duyệt -> DỰ THẢO
+    assert r.status_code == 200 and b"word/document.xml" in r.content
+    assert client.get(js, headers=cv).status_code == 403                       # quyền báo cáo không gồm JSON
+    assert put(can_export_json=True) == (True, True)
+    assert client.get(js, headers=cv).status_code == 200
+    assert put(can_export_json=False) == (True, False)                         # thu hồi JSON, giữ quyền báo cáo
+    assert client.get(js, headers=cv).status_code == 403 and client.get(word, headers=cv).status_code == 200
+    assert put(can_export=False) == (False, False)                             # thu hồi xuất, vẫn đọc được
+    assert client.get(word, headers=cv).status_code == 403
+    assert client.get(f"/api/v1/matters/{mid}/history", headers=cv).status_code == 200
+    put(can_export=False)                                                       # không đổi gì -> không ghi log
+    with SessionLocal() as db:
+        logs = [{k: v for k, v in l.detail.items() if k != "request_id"}
+                for l in db.query(AuditLog).filter_by(action="access.grant", resource_id=mid).all()
+                if l.detail.get("user_id") == "chuyenvien"]
+        status = db.query(AuditLog).filter_by(action="history.review").count()
+    assert len(logs) == 5 and logs[0] == {"user_id": "chuyenvien", "can_export": False, "can_export_json": False}
+    assert {"user_id": "chuyenvien", "can_export": {"before": True, "after": False}} in logs   # Q14: trước và sau
+    assert status == 0                                                          # xuất không đổi trạng thái duyệt
 
 
 def test_nhat_ky_cho_quan_tri_va_kiem_toan(ai_wired):  # noqa: F811

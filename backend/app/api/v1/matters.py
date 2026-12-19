@@ -34,7 +34,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import CurrentUser, get_current_user, require_exporter, require_writer
+from app.core.security import CurrentUser, get_current_user, require_writer
 from app.models import MatterStatus
 from app.models.base_mixins import utcnow
 from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
@@ -220,13 +220,15 @@ DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingm
 def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = Depends(get_db),
                         user: CurrentUser = Depends(get_current_user)):
     """
-    Kiểm tra quyền TRƯỚC khi xuất: quản trị / kiểm toán -> 403; hồ sơ khác tenant / chưa được giao / sai hồ sơ -> 404.
-    Bản chưa duyệt vẫn xuất được để làm việc nhưng file in rõ "DỰ THẢO - CHƯA ĐƯỢC CHUYÊN GIA PHÊ DUYỆT".
+    Kiểm tra quyền TRƯỚC khi xuất: chưa có quyền đọc / khác tenant / sai hồ sơ -> 404; đọc được nhưng chưa được cấp
+    quyền xuất báo cáo trên hồ sơ này -> 403 (Q11). Bản chưa duyệt vẫn tải được để đọc, soát lại, nhưng file đóng dấu
+    "DỰ THẢO", chân trang ghi không gửi khách hàng; chỉ bản đã duyệt là tệp chính thức (KT22).
     Dùng module của Quân: prepare_backend_export (đối chiếu kết quả 6 phần với nguyên văn nguồn)
     -> export_research_docx. Lượt tra cứu chưa có kết quả 6 phần (lưu trước tính năng này) -> 409.
     """
-    require_exporter(user)
     matter = _get_or_404(db, user, matter_id)
+    if not svc.can_export(db, user, matter, "can_export"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chưa được cấp quyền xuất báo cáo cho hồ sơ này")
     item = svc.get_history(db, user, matter, history_id)
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
@@ -263,9 +265,11 @@ EXPORT_LIMIT = 1000  # shortcut: xuất tối đa 1.000 lượt/hồ sơ trong 1
 @router.get("/{matter_id}/export", summary="Xuất hồ sơ và toàn bộ lịch sử tra cứu dạng JSON")
 def export_matter_json(matter_id: uuid.UUID, db: Session = Depends(get_db),
                        user: CurrentUser = Depends(get_current_user)):
-    """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Quản trị / kiểm toán -> 403; khác tenant -> 404; có ghi audit."""
-    require_exporter(user)
+    """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Chưa có quyền đọc / khác tenant -> 404; chưa được
+    cấp riêng quyền xuất JSON (quyền xuất báo cáo không bao gồm JSON, Q11b) -> 403; có ghi audit."""
     matter = _get_or_404(db, user, matter_id)
+    if not svc.can_export(db, user, matter, "can_export_json"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Chưa được cấp quyền xuất JSON cho hồ sơ này")
     items, total = svc.list_history(db, user, matter, EXPORT_LIMIT, 0)
     svc.log_matter_export(db, user, matter, len(items))
     body = {"format": "vntax-matter-export/1", "exported_by": user.user_id,

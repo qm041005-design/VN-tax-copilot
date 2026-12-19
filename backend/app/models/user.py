@@ -10,7 +10,7 @@ Bảng mới nên create_all tự tạo lúc khởi động; cột token_version
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Uuid
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -38,4 +38,7 @@ class MatterAccess(Base):
     user_id: Mapped[str] = mapped_column(String(64), primary_key=True, index=True)
     tenant_id: Mapped[str] = mapped_column(String(64))
     granted_by: Mapped[str] = mapped_column(String(64))
+    # Q11, Q11b, Q15: quyền đọc (có dòng này), xuất báo cáo và xuất JSON cấp tách riêng theo từng hồ sơ
+    can_export: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    can_export_json: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
