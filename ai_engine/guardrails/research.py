@@ -12,6 +12,7 @@ from .redaction import redact_text
 from .contract import validate_output
 from .clarification import clarification_questions
 from .intent import LOOKUP, classify_intent
+from .grounding import grounding_problem, section_warnings
 from .provider_errors import SafeProviderError
 import hashlib
 import json
@@ -174,6 +175,10 @@ def run_guarded_research(
             if payload["status"] != "draft":
                 return finish(payload["status"], "provider_requested_" + payload["status"],
                                       questions=tuple(payload["clarification_questions"]), payload=payload)
+            problem = grounding_problem(payload, selected)
+            if problem:
+                return finish("abstain", "ungrounded_reference", problem)
+            payload["warnings"].extend(section_warnings(payload))
             ids = tuple(dict.fromkeys(pid for entries in payload["sections"].values()
                                       for entry in entries for pid in entry["citation_ids"]))
             answer = "\n".join(entry["text"] for entries in payload["sections"].values() for entry in entries)
@@ -193,6 +198,10 @@ def run_guarded_research(
             payload = validate_output(payload, allowed)
         except (ValueError, TypeError):
             return finish("abstain", "invalid_citations_or_output", "Thiếu căn cứ hoặc cấu trúc sáu phần hợp lệ.")
+        problem = grounding_problem(payload, selected)
+        if problem:
+            return finish("abstain", "ungrounded_reference", problem)
+        payload["warnings"].extend(section_warnings(payload))
         ids = tuple(dict.fromkeys(pid for c in generated.claims for pid in c.citation_ids))
         answer = "\n".join(redact_text(c.text).text for c in generated.claims)
         payload["warnings"].append("Bản dự thảo AI; cần chuyên gia kiểm tra nội dung và căn cứ.")
