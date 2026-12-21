@@ -4,6 +4,9 @@ import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "
 import {
   api,
   type Citation,
+  type CaseFacts,
+  type ClarificationScenario,
+  type ResearchRequest,
   type HistoryItem,
   type Matter as ApiMatter,
   type SourceDetail,
@@ -28,53 +31,158 @@ type ResearchHistory = HistoryItem & {
   research_result?: ResearchResult | null;
 };
 
-const sectionTitles: Record<string, string> = {
-  summary: "Tóm tắt", legal_basis: "Căn cứ pháp lý",
-  analysis: "Phân tích", conclusion: "Kết luận",
-  recommendation: "Kiến nghị", risks: "Rủi ro và lưu ý",
+
+type CaseInput = {
+  material: string;
+  scenario: ClarificationScenario | "";
+  facts: CaseFacts;
+};
+type PendingClarification = {
+  request: ResearchRequest;
+  questions: string[];
+};
+const EMPTY_CASE_INPUT: CaseInput = { material: "", scenario: "", facts: {} };
+const FACT_FIELDS: Record<ClarificationScenario, { key: keyof CaseFacts; label: string; placeholder: string }[]> = {
+  goods_rate: [
+    { key: "goods_description", label: "Mô tả hàng hóa", placeholder: "Ví dụ: Máy tính xách tay" },
+    { key: "transaction_type", label: "Loại giao dịch", placeholder: "Ví dụ: Bán trong nước" },
+    { key: "transaction_date", label: "Ngày giao dịch", placeholder: "YYYY-MM-DD" },
+  ],
+  residency: [
+    { key: "presence_period", label: "Thời gian hiện diện", placeholder: "Ví dụ: 190 ngày trong năm" },
+    { key: "accommodation", label: "Nơi ở / chỗ ở", placeholder: "Ví dụ: Nhà thuê tại Việt Nam" },
+    { key: "foreign_residency", label: "Tình trạng cư trú nước ngoài", placeholder: "Ví dụ: Không có chứng nhận cư trú nước ngoài" },
+  ],
 };
 
-function ResearchPanel({ result, citations, onOpenCitation }: {
+function buildCaseFacts(input: CaseInput): CaseFacts {
+  const facts: CaseFacts = {};
+  if (input.scenario) {
+    for (const { key } of FACT_FIELDS[input.scenario]) {
+      const value = input.facts[key]?.trim();
+      if (value) facts[key] = value;
+    }
+  }
+  return facts;
+}
+
+const sectionTitles: Record<string, string> = {
+  issue: "1. Vấn đề pháp lý",
+  facts: "2. Thông tin và tình tiết",
+  authority: "3. Căn cứ pháp lý",
+  analysis: "4. Phân tích pháp lý",
+  limitations: "5. Hạn chế và lưu ý",
+  next_steps: "6. Hướng xử lý tiếp theo",
+};
+
+const sectionOrder = [
+  "issue",
+  "facts",
+  "authority",
+  "analysis",
+  "limitations",
+  "next_steps",
+] as const;
+
+function ResearchPanel({
+  result,
+  citations,
+  onOpenCitation,
+}: {
   result: ResearchResult;
   citations: Citation[];
   onOpenCitation: (citation: Citation) => void;
 }) {
   const statusLabels: Record<ResearchStatus, string> = {
-    draft: "Bản nháp AI — chưa thẩm định",
-    clarify: "Cần làm rõ thông tin",
-    abstain: "Chưa đủ căn cứ để trả lời",
+    draft: "Bản dự thảo — chưa thẩm định",
+    clarify: "Cần bổ sung thông tin",
+    abstain: "Chưa đủ căn cứ để kết luận",
   };
+
   return (
-    <div className="research-result" style={{ display: "grid", gap: 12 }}>
-      <strong role="status">{statusLabels[result.status]}</strong>
-      {Object.entries(result.sections ?? {}).map(([key, blocks]) => (
-        <section key={key} style={{ borderTop: "1px solid #e5e7eb", paddingTop: 10 }}>
-          <h3 style={{ fontSize: 15, marginBottom: 8 }}>{sectionTitles[key] ?? key.replaceAll("_", " ")}</h3>
-          {blocks.map((block, index) => (
-            <div key={index} style={{ marginBottom: 10 }}>
-              <p style={{ whiteSpace: "pre-wrap" }}>{block.text}</p>
-              {(block.citation_ids ?? []).map((citationId) => {
-                const citation = citations.find((c) =>
-                  String(c.source_id) === String(citationId) ||
-                  ("id" in c && String(c.id) === String(citationId))
-                );
-                return citation ? (
-                  <button key={citationId} type="button" className="citation-link"
-                    onClick={() => onOpenCitation(citation)}>
-                    {citationLabel(citation)} ↗
-                  </button>
-                ) : <small key={citationId} style={{ display: "block" }}>Mã trích dẫn: {citationId} (chưa đối chiếu được nguồn)</small>;
-              })}
-            </div>
-          ))}
-        </section>
-      ))}
-      {(result.clarification_questions ?? []).map((question, index) => (
-        <p key={`q-${index}`}>Cần làm rõ: {question}</p>
-      ))}
-      {(result.warnings ?? []).map((warning, index) => (
-        <p key={`w-${index}`} role="alert" style={{ color: "#b45309" }}>Cảnh báo: {warning}</p>
-      ))}
+    <div className="research-result">
+      <div
+        className={`research-status ${result.status}`}
+        role="status"
+      >
+        {statusLabels[result.status]}
+      </div>
+
+      {sectionOrder.map((key) => {
+        const blocks = result.sections?.[key] ?? [];
+
+        return (
+          <section key={key} className="research-section">
+            <h3>{sectionTitles[key]}</h3>
+
+            {blocks.length === 0 && (
+              <p className="research-empty">
+                Chưa có nội dung từ backend.
+              </p>
+            )}
+
+            {blocks.map((block, index) => (
+              <div key={index} className="research-block">
+                <p>{block.text}</p>
+
+                {(block.citation_ids ?? []).map(
+                  (citationId, citationIndex) => {
+                    const citation = citations.find(
+                      (c) =>
+                        String(c.source_id) === String(citationId) ||
+                        ("id" in c &&
+                          String(c.id) === String(citationId))
+                    );
+
+                    return citation ? (
+                      <button
+                        key={citationIndex}
+                        type="button"
+                        className="citation-link"
+                        onClick={() => onOpenCitation(citation)}
+                      >
+                        {citationLabel(citation)} ↗
+                      </button>
+                    ) : (
+                      <small key={citationIndex}>
+                        Mã trích dẫn: {citationId} (chưa đối chiếu được nguồn)
+                      </small>
+                    );
+                  }
+                )}
+              </div>
+            ))}
+          </section>
+        );
+      })}
+
+      {(result.clarification_questions ?? []).length > 0 && (
+        <div className="research-clarification">
+          <strong>Câu hỏi cần bổ sung</strong>
+
+          <ol>
+            {result.clarification_questions?.map((question, index) => (
+              <li key={index}>{question}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {(result.warnings ?? []).length > 0 && (
+        <div className="research-warning" role="alert">
+          <strong>Cảnh báo từ hệ thống</strong>
+
+          <ul>
+            {result.warnings?.map((warning, index) => (
+              <li key={index}>
+                {warning === "missing_context"
+                  ? "Thiếu thông tin về tình huống tra cứu."
+                  : warning}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -147,10 +255,17 @@ export default function Home() {
   const [historyLoadingId, setHistoryLoadingId] = useState<string | null>(null);
   const [historyErrors, setHistoryErrors] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [caseInputs, setCaseInputs] = useState<Record<string, CaseInput>>({});
+  const [clarifications, setClarifications] = useState<Record<string, PendingClarification | undefined>>({});
+  const researchLock = useRef(false);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [sendErrors, setSendErrors] = useState<Record<string, string>>({});
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [notice, setNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportErrors, setExportErrors] = useState<Record<string, string>>({});
+  const exportLock = useRef(false);
 
   // Tìm kiếm nguồn luật thật, không lấy dữ liệu luật từ hằng số giả.
   const [sourceQuery, setSourceQuery] = useState("");
@@ -191,8 +306,20 @@ export default function Home() {
         setHistories((current) => {
           // Giữ những lượt tra cứu mới gửi trong khi GET lịch sử còn đang tải.
           const merged = new Map<string, HistoryItem>();
-          for (const item of items) merged.set(item.id, item);
-          for (const item of current[id] ?? []) merged.set(item.id, item);
+          const previous = new Map((current[id] ?? []).map((item) => [item.id, item]));
+          for (const item of items) {
+            const cached = previous.get(item.id);
+            merged.set(item.id, {
+              ...item,
+              material_facts: item.material_facts ?? cached?.material_facts ?? null,
+              clarification_scenario: item.clarification_scenario ?? cached?.clarification_scenario ?? null,
+              case_facts: item.case_facts ?? cached?.case_facts,
+              research_result: item.research_result ?? cached?.research_result,
+            });
+          }
+          for (const item of current[id] ?? []) {
+            if (!merged.has(item.id)) merged.set(item.id, item);
+          }
           return { ...current, [id]: Array.from(merged.values()).sort(byCreatedAt) };
         });
       })
@@ -207,6 +334,7 @@ export default function Home() {
 
   useEffect(() => {
     // Không để nguồn luật từ hồ sơ A xuất hiện khi đang chọn hồ sơ B.
+    setNotice("");
     setSourceHits([]);
     setSourceQuery("");
     setSourceSearchDone(false);
@@ -235,6 +363,25 @@ export default function Home() {
   const selectedMatter = matters.find((item) => item.id === selectedId);
   const history = histories[selectedId] ?? [];
   const latestHistory = history[history.length - 1];
+  const latestResult = latestHistory
+    ? (latestHistory as ResearchHistory).research_result ?? researchResults[latestHistory.id]
+    : null;
+  const caseInput = caseInputs[selectedId] ?? EMPTY_CASE_INPUT;
+  const latestHistoryId = latestHistory?.id;
+  // Only scroll the history viewport, never the document or the composer.
+  useEffect(() => {
+    const area = conversationRef.current;
+    if (area) area.scrollTop = area.scrollHeight;
+  }, [selectedId, latestHistoryId, historyLoadingId, sendingId]);
+  const pending = clarifications[selectedId];
+  const exportReason = !selectedMatter ? "Hãy chọn hồ sơ."
+    : historyLoadingId === selectedId ? "Đang tải lịch sử."
+    : historyErrors[selectedId] ? "Không thể xác nhận lịch sử tra cứu."
+    : sendingId === selectedId ? "Đang xử lý lượt tra cứu."
+    : !latestHistory ? "Chưa có lượt tra cứu."
+    : !latestResult ? "Chưa có kết quả sáu phần để xuất Word."
+    : !sectionOrder.every((key) => Array.isArray(latestResult.sections?.[key])) ? "Kết quả chưa đủ sáu phần."
+    : "";
   const draft = drafts[selectedId || "__unselected__"] ?? "";
   const filteredMatters = useMemo(() => matters.filter((item) => {
     const lower = search.toLowerCase();
@@ -247,6 +394,60 @@ export default function Home() {
     // Nháp khi chưa chọn hồ sơ được tách riêng để không lẫn vào hồ sơ thật.
     const draftKey = selectedId || "__unselected__";
     setDrafts((current) => ({ ...current, [draftKey]: value }));
+  }
+
+  function updateCaseInput(patch: Partial<CaseInput>) {
+    const id = selectedId;
+    if (!id || sendingId === id) return;
+    setCaseInputs((current) => ({
+      ...current,
+      [id]: { ...(current[id] ?? EMPTY_CASE_INPUT), ...patch },
+    }));
+  }
+
+  function updateCaseFact(key: keyof CaseFacts, value: string) {
+    const id = selectedId;
+    if (!id || sendingId === id) return;
+    setCaseInputs((current) => {
+      const input = current[id] ?? EMPTY_CASE_INPUT;
+      return { ...current, [id]: { ...input, facts: { ...input.facts, [key]: value } } };
+    });
+  }
+
+  function resumeClarification() {
+    if (!selectedId || !latestHistory || latestResult?.status !== "clarify" || sendingId !== null) return;
+    const item = latestHistory;
+    const scenario = item.clarification_scenario === "goods_rate" || item.clarification_scenario === "residency"
+      ? item.clarification_scenario : "";
+    const facts = item.case_facts ?? {};
+    const inferredScenario = scenario || (Object.keys(facts).some((key) =>
+      FACT_FIELDS.goods_rate.some((field) => field.key === key)) ? "goods_rate" :
+      Object.keys(facts).some((key) => FACT_FIELDS.residency.some((field) => field.key === key)) ? "residency" : "");
+    const input: CaseInput = { material: item.material_facts ?? "", scenario: inferredScenario, facts };
+    if (!item.case_facts && inferredScenario) {
+      setNotice("Lịch sử chưa trả đủ dữ kiện có cấu trúc. Kiểm tra và nhập lại các trường còn thiếu.");
+    }
+    const request: ResearchRequest = {
+      matter_id: selectedId, question: item.question,
+      ...(item.tax_type ? { tax_type: item.tax_type } : {}),
+      ...(item.tax_period ? { tax_period: item.tax_period } : {}),
+      ...(item.research_as_of ? { research_as_of: item.research_as_of } : {}),
+      ...(input.material ? { material_facts: input.material } : {}),
+      ...(input.scenario ? { clarification_scenario: input.scenario } : {}),
+      case_facts: buildCaseFacts(input),
+    };
+    setCaseInputs((current) => ({ ...current, [selectedId]: input }));
+    setClarifications((current) => ({ ...current, [selectedId]: {
+      request, questions: latestResult.clarification_questions ?? [],
+    } }));
+  }
+
+  function cancelClarification() {
+    if (!selectedId || sendingId === selectedId) return;
+    setClarifications((current) => ({ ...current, [selectedId]: undefined }));
+    setCaseInputs((current) => ({ ...current, [selectedId]: EMPTY_CASE_INPUT }));
+    setDrafts((current) => ({ ...current, [selectedId]: "" }));
+    setSendErrors((current) => ({ ...current, [selectedId]: "" }));
   }
 
   async function createMatter() {
@@ -279,44 +480,68 @@ export default function Home() {
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedId || !draft.trim() || sendingId !== null) return;
+    if (!selectedId || sendingId !== null || researchLock.current) return;
     const matterId = selectedId;
-    const question = draft.trim();
+    const question = (pending?.request.question ?? draft).trim();
+    if (!question) return;
     if (question.length > 2000) {
       setSendErrors((current) => ({ ...current, [matterId]: "Câu hỏi tối đa 2000 ký tự." }));
       return;
     }
-
+    const tax: TaxType | undefined =
+      taxFilter === "VAT" || taxFilter === "CIT" || taxFilter === "PIT"
+        ? taxFilter : selectedMatter?.tax === "VAT" || selectedMatter?.tax === "CIT" || selectedMatter?.tax === "PIT"
+          ? selectedMatter.tax : undefined;
+    // Preserve the original question, matter, tax, period and research date on retries.
+    const original = pending?.request ?? {
+      matter_id: matterId, question, ...(tax ? { tax_type: tax } : {}), tax_period: year,
+    };
+    const request: ResearchRequest = {
+      ...original,
+      material_facts: caseInput.material.trim() || undefined,
+      clarification_scenario: caseInput.scenario || undefined,
+      case_facts: buildCaseFacts(caseInput),
+    };
+    researchLock.current = true;
     try {
       setSendingId(matterId);
       setSendErrors((current) => ({ ...current, [matterId]: "" }));
-      const tax: TaxType | undefined =
-        taxFilter === "VAT" || taxFilter === "CIT" || taxFilter === "PIT"
-          ? taxFilter : selectedMatter?.tax === "VAT" || selectedMatter?.tax === "CIT" || selectedMatter?.tax === "PIT"
-            ? selectedMatter.tax : undefined;
-      const result: ResearchApiResponse = await api.research({
-        matter_id: matterId,
-        question,
-        ...(tax ? { tax_type: tax } : {}),
-        tax_period: year,
-      });
-      setResearchResults((current) => ({ ...current, [result.history.id]: result.research_result ?? null }));
+      const result: ResearchApiResponse = await api.research(request);
+      const structured = result.research_result ?? result.history.research_result ?? null;
+      // Keep submitted context in the current session even if an older API omits it.
+      const item: HistoryItem = {
+        ...result.history,
+        material_facts: result.history.material_facts ?? request.material_facts ?? null,
+        clarification_scenario: result.history.clarification_scenario ?? request.clarification_scenario ?? null,
+        case_facts: result.history.case_facts ?? request.case_facts ?? {},
+        research_result: structured,
+      };
+      setResearchResults((current) => ({ ...current, [item.id]: structured }));
       setHistories((current) => {
-        const merged = new Map((current[matterId] ?? []).map((item) => [item.id, item]));
-        merged.set(result.history.id, result.history);
+        const merged = new Map((current[matterId] ?? []).map((entry) => [entry.id, entry]));
+        merged.set(item.id, item);
         return { ...current, [matterId]: Array.from(merged.values()).sort(byCreatedAt) };
       });
+      setClarifications((current) => ({ ...current, [matterId]: structured?.status === "clarify"
+        ? { request, questions: structured.clarification_questions ?? [] } : undefined }));
       setDrafts((current) => ({ ...current, [matterId]: "" }));
+      if (structured?.status !== "clarify") {
+        // A new question must not silently inherit facts from a completed turn.
+        setCaseInputs((current) => ({ ...current, [matterId]: EMPTY_CASE_INPUT }));
+      }
       if (selectedIdRef.current === matterId) {
         setSourceHits(result.sources);
         setSourceSearchDone(true);
         setSourceSearchError("");
-        setSelectedCitation(result.sources[0] ?? result.history.citations[0] ?? null);
+        setSelectedCitation(result.sources[0] ?? item.citations[0] ?? null);
+        setNotice(structured?.status === "clarify"
+          ? "Cần bổ sung dữ kiện rồi gửi lại câu hỏi gốc."
+          : "Đã lưu lượt tra cứu vào hồ sơ. Vui lòng kiểm tra kết quả và căn cứ pháp lý.");
       }
-      setNotice("Đã lưu lượt tra cứu vào hồ sơ. Vui lòng kiểm tra trạng thái AI và thẩm định riêng.");
     } catch (error) {
       setSendErrors((current) => ({ ...current, [matterId]: getError(error) }));
     } finally {
+      researchLock.current = false;
       setSendingId(null);
     }
   }
@@ -357,40 +582,38 @@ export default function Home() {
     }
   }
 
-  function exportReport() {
-    if (!selectedMatter) return;
-    const lines = [
-      "VN TAX COPILOT - BAO CAO TRA CUU",
-      `Ma ho so: ${selectedMatter.id}`,
-      `Ten ho so: ${selectedMatter.name}`,
-      `Khach hang: ${selectedMatter.company}`,
-      `Sac thue: ${selectedMatter.tax}`,
-      `Nam ap dung: ${year}`,
-      "",
-      "LICH SU TRA CUU DA LUU TREN BACKEND",
-      ...history.flatMap((item) => [
-        `\nCau hoi: ${item.question}`,
-        `Thoi gian: ${item.created_at}`,
-        `Trang thai: ${reviewLabel(item.review_status)}`,
-        `Tra loi: ${item.answer ?? "Chua co cau tra loi AI"}`,
-        ...item.warnings.map((warning) => `Canh bao: ${warning}`),
-        ...item.citations.map((c) => `Can cu: ${citationLabel(c)} [source_id=${c.source_id}]`),
-      ]),
-      "",
-      "Tai lieu tra cuu, khong thay the viec tham dinh phap ly.",
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `bao-cao-${selectedMatter.id}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setNotice("Đã xuất báo cáo từ lịch sử API.");
+  async function exportReport() {
+    if (!selectedMatter || !latestHistory || exportReason || exportLock.current) return;
+    const matterId = selectedMatter.id;
+    const historyId = latestHistory.id;
+    exportLock.current = true;
+    setExporting(true);
+    setExportErrors((current) => ({ ...current, [matterId]: "" }));
+    setNotice("");
+    try {
+      const blob = await api.exportWord(matterId, historyId);
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `bao-cao-${historyId}.docx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } finally {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      if (selectedIdRef.current === matterId) setNotice("Đã gửi file Word tới trình duyệt để tải xuống.");
+    } catch (error) {
+      setExportErrors((current) => ({ ...current, [matterId]: getError(error) }));
+    } finally {
+      exportLock.current = false;
+      setExporting(false);
+    }
   }
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell workspace-bounded${drawerOpen ? "" : " drawer-closed"}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">V</div>
@@ -565,7 +788,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="conversation-area">
+          <div className="conversation-area" ref={conversationRef} tabIndex={0} aria-label="Lịch sử tra cứu">
             <div className="conversation-date">
               <span />
               LỊCH SỬ TRA CỨU TRONG HỒ SƠ
@@ -580,7 +803,7 @@ export default function Home() {
                 </div>
                 <div className="message-bubble">
                   Nhập câu hỏi để tra cứu căn cứ pháp lý và lưu vào lịch sử hồ sơ.
-                  Backend hiện chưa sinh câu trả lời AI tự động; mọi kết quả cần được chuyên viên kiểm tra.
+                  Kết quả tra cứu cần được chuyên viên kiểm tra và đối chiếu căn cứ pháp lý.
                 </div>
               </div>
             </div>
@@ -604,7 +827,20 @@ export default function Home() {
               <Fragment key={item.id}>
                 <div className="message-row user-message">
                   <div className="message-content">
-                    <div className="message-bubble">{item.question}</div>
+                    <div className="message-bubble">
+                      {item.question}
+                      {item.material_facts && <p className="submitted-facts"><strong>Tình tiết:</strong> {item.material_facts}</p>}
+                      {item.case_facts && Object.entries(item.case_facts).filter(([, value]) => value).length > 0 && (
+                        <dl className="submitted-facts">
+                          {Object.entries(item.case_facts).filter(([, value]) => value).map(([key, value]) => (
+                            <Fragment key={key}>
+                              <dt>{Object.values(FACT_FIELDS).flat().find((field) => field.key === key)?.label ?? key}</dt>
+                              <dd>{value}</dd>
+                            </Fragment>
+                          ))}
+                        </dl>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="message-row ai-message">
@@ -615,7 +851,7 @@ export default function Home() {
                     </div>
                     <div className="message-bubble">
                       {(() => {
-                         const structured = researchResults[item.id] ?? (item as ResearchHistory).research_result;
+                         const structured = (item as ResearchHistory).research_result ?? researchResults[item.id];
                          return structured ? (
                            <ResearchPanel result={structured} citations={item.citations} onOpenCitation={openCitation} />
                          ) : (item.answer?.trim() || "Backend chưa cung cấp câu trả lời AI cho lượt tra cứu này.");
@@ -656,8 +892,9 @@ export default function Home() {
           </div>
 
           <div className="chat-bottom">
-            <div className="suggestion-row">
+            <div className="suggestion-row" hidden={!!pending}>
               <button
+                disabled={!!pending || sendingId === selectedId}
                 onClick={() =>
                   setDraft("Điều kiện khấu trừ thuế GTGT đầu vào là gì?")
                 }
@@ -665,6 +902,7 @@ export default function Home() {
                 Điều kiện khấu trừ thuế GTGT?
               </button>
               <button
+                disabled={!!pending || sendingId === selectedId}
                 onClick={() =>
                   setDraft("Các quy định thuế mới áp dụng năm 2026?")
                 }
@@ -673,13 +911,57 @@ export default function Home() {
               </button>
             </div>
 
+            {!pending && latestResult?.status === "clarify" && (
+              <button type="button" className="outline-button" onClick={resumeClarification}
+                disabled={sendingId !== null || historyLoadingId === selectedId}>
+                Tiếp tục bổ sung lượt tra cứu gần nhất
+              </button>
+            )}
             <form className="chat-input-area" onSubmit={sendMessage}>
+              <details key={`${selectedId}:${!!pending}`} className="case-facts-panel" open={!!pending || undefined}>
+                <summary>{pending ? "Bổ sung dữ kiện theo yêu cầu" : "Nhập tình tiết và dữ kiện vụ việc"}</summary>
+                {pending && (
+                  <div className="clarify-context" role="status">
+                    <strong>Cần bổ sung thông tin</strong>
+                    <p>Câu hỏi gốc: {pending.request.question}</p>
+                    <p>Sắc thuế: {pending.request.tax_type ?? "Tự động"} · Năm: {pending.request.tax_period ?? "Không xác định"}</p>
+                    <ol>{pending.questions.map((question, index) => <li key={index}>{question}</li>)}</ol>
+                    <p>Giữ lại tình tiết đã nhập, thêm thông tin còn thiếu rồi gửi lại. Nếu câu hỏi thuộc thuế suất hàng hóa hoặc cư trú, chọn đúng nhóm dữ kiện bên dưới.</p>
+                    <button type="button" className="outline-button" onClick={cancelClarification}
+                      disabled={sendingId === selectedId}>Soạn câu hỏi mới</button>
+                  </div>
+                )}
+                <label htmlFor="material-facts">Tình tiết vụ việc (material_facts)</label>
+                <textarea id="material-facts" rows={3} value={caseInput.material}
+                  disabled={!selectedId || sendingId === selectedId}
+                  onChange={(event) => updateCaseInput({ material: event.target.value })}
+                  placeholder="Mô tả tình huống thực tế; bổ sung thông tin còn thiếu tại đây." />
+                <label htmlFor="clarification-scenario">Nhóm dữ kiện</label>
+                <select id="clarification-scenario" value={caseInput.scenario}
+                  disabled={!selectedId || sendingId === selectedId}
+                  onChange={(event) => updateCaseInput({ scenario: event.target.value as CaseInput["scenario"] })}>
+                  <option value="">Tự động / tình huống khác</option>
+                  <option value="goods_rate">Thuế suất hàng hóa</option>
+                  <option value="residency">Tình trạng cư trú</option>
+                </select>
+                {caseInput.scenario && FACT_FIELDS[caseInput.scenario].map(({ key, label, placeholder }) => (
+                  <div className="case-field" key={key}>
+                    <label htmlFor={`case-${key}`}>{label}</label>
+                    <input id={`case-${key}`} value={caseInput.facts[key] ?? ""}
+                      maxLength={2000} placeholder={placeholder}
+                      disabled={!selectedId || sendingId === selectedId}
+                      onChange={(event) => updateCaseFact(key, event.target.value)} />
+                  </div>
+                ))}
+              </details>
               <textarea
                 aria-label="Nhập câu hỏi về thuế"
-                value={draft}
+                value={pending?.request.question ?? draft}
+                readOnly={!!pending || sendingId === selectedId}
+                maxLength={2000}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
                     event.currentTarget.form?.requestSubmit();
                   }
@@ -689,8 +971,8 @@ export default function Home() {
               />
               <div className="input-toolbar">
                 <span>AI có thể đưa ra thông tin chưa chính xác. Hãy kiểm tra căn cứ pháp lý.</span>
-                <button type="submit" disabled={!draft.trim() || !selectedId || sendingId !== null || draft.trim().length > 2000}>
-                  {sendingId === selectedId ? "Đang tra cứu..." : "Gửi câu hỏi"} <span>↑</span>
+                <button type="submit" disabled={!(pending?.request.question ?? draft).trim() || !selectedId || sendingId !== null || (pending?.request.question ?? draft).trim().length > 2000}>
+                  {sendingId === selectedId ? "Đang tra cứu..." : pending ? "Gửi lại câu hỏi bổ sung" : "Gửi câu hỏi"} <span>↑</span>
                 </button>
               </div>
             </form>
@@ -833,6 +1115,11 @@ export default function Home() {
           </div>
         </div>
         {notice && <span className="notice-message" role="status">{notice}</span>}
+        {exportErrors[selectedId] ? (
+          <span className="notice-message" role="alert">{exportErrors[selectedId]}</span>
+        ) : exportReason && (
+          <span className="notice-message" role="status">{exportReason}</span>
+        )}
         <div className="review-actions">
           <button className="reject-button" disabled title="Backend chưa cung cấp API từ chối kết quả">
             Từ chối
@@ -840,8 +1127,10 @@ export default function Home() {
           <button className="approve-button" disabled title="Backend chưa cung cấp API phê duyệt kết quả">
             ✓ Phê duyệt
           </button>
-          <button className="export-button" onClick={exportReport} disabled={!selectedMatter}>
-            ↓ Xuất báo cáo
+          <button className="export-button" onClick={exportReport}
+            disabled={exporting || !!exportReason}
+           title={exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
+            {exporting ? "Đang tải Word..." : "↓ Tải báo cáo Word"}
           </button>
         </div>
       </footer>
