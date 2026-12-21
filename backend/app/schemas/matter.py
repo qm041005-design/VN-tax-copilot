@@ -57,6 +57,9 @@ def valid_period(v):
     return v
 
 
+Recipient = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=3, max_length=200)]
+
+
 class MatterCreate(BaseModel):
     """Body của POST /api/v1/matters (tạo hồ sơ)."""
     title: NonBlankStr = Field(examples=["Khấu trừ VAT đầu vào quý 1/2026"])
@@ -64,6 +67,8 @@ class MatterCreate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] = Field(default_factory=list)
     tax_period: str | None = Field(default=None, max_length=32, examples=["2026"])
+    allowed_recipients: list[Recipient] = Field(default_factory=list, max_length=20,
+                                                examples=[["ketoan@abc.vn"]])
 
     _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
@@ -82,10 +87,11 @@ class MatterUpdate(BaseModel):
     description: str | None = None
     tax_types: list[TaxType] | None = None
     tax_period: str | None = Field(default=None, max_length=32)
+    allowed_recipients: list[Recipient] | None = Field(default=None, max_length=20)
 
     _period = field_validator("tax_period")(lambda cls, v: valid_period(v))
 
-    @field_validator("title", "client_name", "tax_types")
+    @field_validator("title", "client_name", "tax_types", "allowed_recipients")
     @classmethod
     def not_null(cls, v, info):
         """Chỉ chạy khi client CÓ gửi trường này (trường không gửi không bị kiểm tra)."""
@@ -105,6 +111,8 @@ class MatterOut(BaseModel):
     description: str | None
     tax_types: list[str]
     tax_period: str | None
+    allowed_recipients: list[str] = []
+    legal_hold: bool = False
     status: str
     created_by: str
     created_at: datetime
@@ -178,6 +186,7 @@ class HistoryOut(BaseModel):
     citations: list[dict]
     warnings: list[str]
     research_result: dict | None = None
+    provenance: dict | None = None
     review_status: str
     submitted_by: str | None = None
     submitted_at: datetime | None = None

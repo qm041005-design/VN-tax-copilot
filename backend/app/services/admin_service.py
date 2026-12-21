@@ -4,11 +4,11 @@ app/services/admin_service.py  –  QUẢN TRỊ TÀI KHOẢN, QUYỀN HỒ SƠ,
 Mọi thay đổi tài khoản và quyền đều ghi audit (user.create, user.update, access.grant, access.revoke).
 Không bao giờ ghi mật khẩu vào log, chỉ ghi "đã đặt lại mật khẩu".
 """
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.security import CurrentUser, hash_password
-from app.models import AuditLog, Matter, MatterAccess, ResearchHistory, User
+from app.models import Annotation, AuditLog, Matter, MatterAccess, MatterStatus, ResearchHistory, SavedSearch, User
 from app.models.audit import audit_digest
 from app.schemas.admin import AccessGrant, UserCreate, UserUpdate
 from app.services.matter_service import _audit
@@ -109,7 +109,34 @@ def revoke_access(db: Session, admin: CurrentUser, matter: Matter, user_id: str)
     return True
 
 
-ADMIN_EVENTS = ("auth.", "user.", "access.")  # nhật ký quản trị: đăng nhập / xuất, tài khoản, cấp / thu hồi quyền
+def set_legal_hold(db: Session, admin: CurrentUser, matter: Matter, hold: bool) -> Matter:
+    if matter.legal_hold != hold:
+        matter.legal_hold = hold
+        _audit(db, admin, "matter.legal_hold", "matter", matter.id, {"hold": hold})
+        db.commit()
+        db.refresh(matter)
+    return matter
+
+
+def purge_matter(db: Session, actor: CurrentUser, matter: Matter) -> dict:
+    """RFP DAT 05: xóa hẳn hồ sơ đã lưu trữ cùng lịch sử, ghi chú, tìm kiếm đã lưu, quyền hồ sơ.
+    Chưa lưu trữ hoặc đang giữ theo yêu cầu pháp lý -> ValueError. Nhật ký kiểm toán được giữ lại, có thêm dòng
+    matter.purge ghi số bản ghi đã xóa (bản ghi xóa dữ liệu theo RFP). Xóa từng bảng con vì SQLite không tự xóa theo khóa ngoại."""
+    if matter.status != MatterStatus.ARCHIVED.value:
+        raise ValueError("Chỉ xóa hẳn hồ sơ đã lưu trữ; hãy lưu trữ hồ sơ trước")
+    if matter.legal_hold:
+        raise ValueError("Hồ sơ đang được giữ theo yêu cầu pháp lý, không được xóa")
+    counts = {}
+    for name, model in (("annotations", Annotation), ("saved_searches", SavedSearch),
+                        ("access", MatterAccess), ("history", ResearchHistory)):
+        counts[name] = db.execute(delete(model).where(model.matter_id == matter.id)).rowcount
+    _audit(db, actor, "matter.purge", "matter", matter.id, counts)  # không ghi tên hồ sơ / khách hàng đã xóa
+    db.delete(matter)
+    db.commit()
+    return counts
+
+
+ADMIN_EVENTS = ("auth.", "user.", "access.", "matter.legal_hold", "matter.purge")  # nhật ký quản trị: đăng nhập / xuất, tài khoản, cấp / thu hồi quyền
 
 
 def list_audit(db: Session, user: CurrentUser, matter: Matter | None, action: str | None, actor: str | None,

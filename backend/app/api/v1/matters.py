@@ -27,21 +27,24 @@ Bảng route:
 Vai trò auditor chỉ được xem: mọi thao tác ghi -> 403.
 """
 import json
+import subprocess
 import uuid
 from datetime import timedelta, timezone
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user, require_writer
-from app.models import MatterStatus
+from app.models import MatterStatus, ReviewStatus
+from app.core.config import settings
 from app.models.base_mixins import utcnow
 from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
                                 MatterUpdate, ReviewCreate, RevisionCreate)
 from app.services import matter_service as svc
 from app.services import source_service
-from app.services.export_service import export_research_docx
+from app.services.export_service import docx_to_pdf, export_research_docx, history_csv
 from ai_engine.synthesis.backend_adapter import prepare_backend_export
 
 # tags: gom nhóm các endpoint trên trang Swagger
@@ -215,14 +218,18 @@ def _vn_time(value) -> str:
 DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-@router.get("/{matter_id}/history/{history_id}/export", summary="Xuất báo cáo Word cho một lượt tra cứu",
+@router.get("/{matter_id}/history/{history_id}/export", summary="Xuất báo cáo Word hoặc PDF cho một lượt tra cứu",
             response_class=Response, responses={200: {"content": {DOCX_MEDIA_TYPE: {}}}})
-def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session = Depends(get_db),
-                        user: CurrentUser = Depends(get_current_user)):
+def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID,
+                        format: Literal["docx", "pdf"] = Query("docx", description="docx = Word, pdf = PDF"),
+                        channel: str = Query("tai_ve", max_length=32, description="tai_ve = đọc nội bộ; email... = gửi ra ngoài"),
+                        recipient: str | None = Query(None, max_length=200, description="Bắt buộc khi gửi ra ngoài"),
+                        db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
     """
     Kiểm tra quyền TRƯỚC khi xuất: chưa có quyền đọc / khác tenant / sai hồ sơ -> 404; đọc được nhưng chưa được cấp
-    quyền xuất báo cáo trên hồ sơ này -> 403 (Q11). Bản chưa duyệt vẫn tải được để đọc, soát lại, nhưng file đóng dấu
-    "DỰ THẢO", chân trang ghi không gửi khách hàng; chỉ bản đã duyệt là tệp chính thức (KT22).
+    quyền xuất báo cáo trên hồ sơ này -> 403 (Q11). Bản chưa duyệt chỉ tải Word nội bộ: nháp/chờ duyệt đóng dấu
+    "DỰ THẢO", bản bị từ chối ghi "ĐÃ BỊ TỪ CHỐI", chân trang ghi không gửi khách hàng. PDF và gửi ra ngoài chỉ cho
+    bản đã duyệt (Q11, Q12 v1.2, KT22).
     Dùng module của Quân: prepare_backend_export (đối chiếu kết quả 6 phần với nguyên văn nguồn)
     -> export_research_docx. Lượt tra cứu chưa có kết quả 6 phần (lưu trước tính năng này) -> 409.
     """
@@ -234,6 +241,16 @@ def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Không tìm thấy lượt tra cứu trong hồ sơ")
     if not item.research_result:
         raise HTTPException(status.HTTP_409_CONFLICT, "Lượt tra cứu chưa có kết quả 6 phần, hãy tra cứu lại để xuất")
+    if format == "pdf" and item.review_status != ReviewStatus.APPROVED.value:  # Q11 v1.2: PDF chỉ là bản chính thức
+        raise HTTPException(status.HTTP_409_CONFLICT, "Bản chưa duyệt chỉ tải Word nội bộ, chưa xuất PDF được")
+    recipient = recipient.strip().lower() if recipient else None
+    if channel not in {c.strip() for c in settings.export_channels.split(",") if c.strip()}:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Kênh xuất không nằm trong danh sách được phép")
+    if channel != "tai_ve":  # gửi ra ngoài (KT09, Q12): chỉ bản đã duyệt, đúng người nhận của hồ sơ
+        if item.review_status != ReviewStatus.APPROVED.value:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Chỉ bản đã được chuyên gia duyệt mới được gửi ra ngoài")
+        if recipient not in (matter.allowed_recipients or []):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Người nhận không nằm trong danh sách được phép của hồ sơ")
     chunks = [source_service.get_chunk(db, int(c["source_id"])) for c in item.citations]
     if any(c is None for c in chunks):
         raise HTTPException(status.HTTP_409_CONFLICT, "Nguồn luật được trích dẫn không còn trong kho")
@@ -254,24 +271,38 @@ def export_history_docx(matter_id: uuid.UUID, history_id: uuid.UUID, db: Session
         content = export_research_docx(result, sources, info=info, review=review)
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Không xuất được báo cáo: {exc}") from exc
-    svc.log_export(db, user, item)
-    return Response(content, media_type=DOCX_MEDIA_TYPE,
-                    headers={"Content-Disposition": f'attachment; filename="bao-cao-{history_id}.docx"'})
+    media = DOCX_MEDIA_TYPE
+    if format == "pdf":
+        try:
+            content = docx_to_pdf(content)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Đổi sang PDF bị lỗi, thử lại hoặc tải Word") from exc
+        if content is None:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Máy chủ chưa cài LibreOffice nên chưa xuất được PDF")
+        media = "application/pdf"
+    svc.log_export(db, user, item, format, channel, recipient)
+    return Response(content, media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="bao-cao-{history_id}.{format}"'})
 
 
 EXPORT_LIMIT = 1000  # shortcut: xuất tối đa 1.000 lượt/hồ sơ trong 1 file, hồ sơ lớn hơn thì cần xuất theo trang
 
 
-@router.get("/{matter_id}/export", summary="Xuất hồ sơ và toàn bộ lịch sử tra cứu dạng JSON")
-def export_matter_json(matter_id: uuid.UUID, db: Session = Depends(get_db),
-                       user: CurrentUser = Depends(get_current_user)):
+@router.get("/{matter_id}/export", summary="Xuất hồ sơ và toàn bộ lịch sử tra cứu dạng JSON hoặc CSV")
+def export_matter_json(matter_id: uuid.UUID,
+                       format: Literal["json", "csv"] = Query("json", description="json = đủ dữ liệu, csv = mở bằng Excel"),
+                       db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
     """RFP DAT 04: xuất dữ liệu được phép ở dạng JSON có cấu trúc. Chưa có quyền đọc / khác tenant -> 404; chưa được
     cấp riêng quyền xuất JSON (quyền xuất báo cáo không bao gồm JSON, Q11b) -> 403; có ghi audit."""
     matter = _get_or_404(db, user, matter_id)
     if not svc.can_export(db, user, matter, "can_export_json"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Chưa được cấp quyền xuất JSON cho hồ sơ này")
     items, total = svc.list_history(db, user, matter, EXPORT_LIMIT, 0)
-    svc.log_matter_export(db, user, matter, len(items))
+    svc.log_matter_export(db, user, matter, len(items), format)
+    if format == "csv":
+        rows = [HistoryOut.model_validate(i).model_dump(mode="json") for i in items]
+        return Response(history_csv(rows), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="ho-so-{matter_id}.csv"'})
     body = {"format": "vntax-matter-export/1", "exported_by": user.user_id,
             "exported_at": utcnow().isoformat(), "history_total": total, "history_truncated": total > len(items),
             "matter": MatterOut.model_validate(matter).model_dump(mode="json"),

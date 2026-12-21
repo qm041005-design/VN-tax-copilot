@@ -44,6 +44,10 @@ class UserOut(BaseModel):
         return v.split(",") if isinstance(v, str) else v
 
 
+class LegalHold(BaseModel):
+    hold: bool
+
+
 class AccessGrant(BaseModel):
     """Bỏ trống trường nào thì giữ nguyên giá trị cũ (cấp mới thì là false)."""
     can_export: bool | None = None

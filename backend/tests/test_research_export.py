@@ -5,13 +5,14 @@ tests/test_research_export.py  –  LƯU KẾT QUẢ 6 PHẦN VÀO LỊCH SỬ +
 2. GET /matters/{id}/history/{hid}/export: kiểm tra quyền TRƯỚC khi xuất, dùng module Word của Quân.
 """
 import io
+import uuid
 from datetime import datetime
 
 import pytest
 from docx import Document
 
 from app.core.database import SessionLocal
-from app.models import AuditLog, LegalChunk, LegalDocument
+from app.models import AuditLog, LegalChunk, LegalDocument, ResearchHistory
 from tests.helpers import auth
 
 A, B = auth("alice", "thtax"), auth("bob", "other")
@@ -45,6 +46,19 @@ def test_ket_qua_6_phan_duoc_luu_va_tra_lai_khi_mo_ho_so(client, researched):
     # Mở lại hồ sơ: lịch sử trả đúng object đã lưu
     history = client.get(f"/api/v1/matters/{mid}/history", headers=A).json()
     assert history[0]["id"] == body["history"]["id"] and history[0]["research_result"] == saved
+
+
+def test_luot_tra_cuu_luu_nguon_goc_de_dung_lai_ket_qua(client, researched):
+    """RFP DAT 03: request_id, phiên bản prompt / chính sách / model, phiên bản từng nguồn đã tìm."""
+    mid, body = researched
+    prov = body["history"]["provenance"]
+    assert prov["request_id"] and prov["prompt_version"] and prov["policy_version"] == "SCRUM-32-v1"
+    assert prov["model"] is None                                   # test không nối model
+    assert prov["source_snapshot"] and all("@" in s for s in prov["source_snapshot"])
+    # lưu tay qua /history thì client không tự khai nguồn gốc được
+    h = client.post(f"/api/v1/matters/{mid}/history", headers=A,
+                    json={"question": "lưu tay", "provenance": {"model": "gia"}}).json()
+    assert h["provenance"] is None
 
 
 def test_luot_tra_cuu_cu_khong_co_ket_qua_6_phan(client):
@@ -106,3 +120,48 @@ def test_ho_so_da_luu_tru_van_xuat_duoc_nhung_khong_tra_cuu_them(client, researc
     r = client.get(f"/api/v1/matters/{mid}/history/{body['history']['id']}/export", headers=A)
     assert r.status_code == 200
     assert client.post("/api/v1/research", json={"matter_id": mid, "question": "thuế suất"}, headers=A).status_code == 409
+
+
+def test_xuat_pdf_tu_ban_word(client, researched, monkeypatch):
+    """Q11: xuất PDF = đổi đúng file Word bằng LibreOffice; máy chưa cài LibreOffice -> 503, không ghi log xuất."""
+    from pathlib import Path
+
+    from app.services import export_service
+    mid, body = researched
+    url = f"/api/v1/matters/{mid}/history/{body['history']['id']}/export?format=pdf"
+    assert client.get(url, headers=A).status_code == 409  # Q11 v1.2: bản nháp chỉ tải Word nội bộ
+    with SessionLocal() as db:
+        db.query(ResearchHistory).filter_by(id=uuid.UUID(body["history"]["id"])).update({"review_status": "approved"})
+        db.commit()
+    monkeypatch.setattr(export_service.shutil, "which", lambda name: None)
+    assert client.get(url, headers=A).status_code == 503
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        out = Path(cmd[cmd.index("--outdir") + 1])
+        seen["docx"] = (out / "bao-cao.docx").read_bytes()[:2]
+        (out / "bao-cao.pdf").write_bytes(b"%PDF-1.7 gia")
+        seen["cmd"] = cmd
+    monkeypatch.setattr(export_service.shutil, "which", lambda name: "/usr/bin/soffice")
+    monkeypatch.setattr(export_service.subprocess, "run", fake_run)
+    r = client.get(url, headers=A)
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf" and r.content.startswith(b"%PDF")
+    assert seen["docx"] == b"PK" and "--headless" in seen["cmd"] and any("UserInstallation" in c for c in seen["cmd"])
+    assert client.get(url.replace("pdf", "xls"), headers=A).status_code == 422
+    with SessionLocal() as db:
+        assert db.query(AuditLog).filter_by(action="history.export_pdf").count() == 1
+
+
+def test_xuat_csv_mo_duoc_bang_excel_va_chan_chen_cong_thuc(client):
+    import csv
+    import io
+    mid = client.post("/api/v1/matters", json={"title": "t", "client_name": "c"}, headers=A).json()["id"]
+    client.post(f"/api/v1/matters/{mid}/history", headers=A, json={"question": "=HYPERLINK(\"http://x\")"})
+    client.post(f"/api/v1/matters/{mid}/history", headers=A, json={"question": "Thuế GTGT 10% áp dụng?"})
+    r = client.get(f"/api/v1/matters/{mid}/export?format=csv", headers=A)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert r.content.startswith("\ufeff".encode())                    # BOM: Excel đọc đúng tiếng Việt
+    rows = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig"))))
+    assert {row["question"] for row in rows} == {"'=HYPERLINK(\"http://x\")", "Thuế GTGT 10% áp dụng?"}
+    with SessionLocal() as db:
+        assert db.query(AuditLog).filter_by(action="matter.export_csv", resource_id=mid).count() == 1

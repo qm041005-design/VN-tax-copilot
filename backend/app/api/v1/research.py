@@ -22,6 +22,8 @@ from app.services import matter_service, source_service
 from app.services.guarded_research_service import research_from_rows, unresolved_sources
 from ai_engine.guardrails import redact_text, to_contract
 from ai_engine.synthesis.backend_adapter import make_guarded_generator
+from ai_engine.synthesis.prompt_templates import PROMPT_VERSION
+from app.core.request_context import current_request_id
 from app.core.config import settings
 
 
@@ -46,6 +48,7 @@ def research_callbacks():
 
 router = APIRouter(prefix="/research", tags=["Research (Tra cứu)"])
 
+POLICY_VERSION = "SCRUM-32-v1"
 NO_SOURCE = "Không tìm thấy căn cứ pháp lý phù hợp – hệ thống không đưa ra câu trả lời."
 
 
@@ -54,6 +57,10 @@ NO_SOURCE = "Không tìm thấy căn cứ pháp lý phù hợp – hệ thống 
 def research(data: ResearchRequest, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user),
              callbacks=Depends(research_callbacks)):
     matter = _get_writable_or_error(db, user, data.matter_id)
+    quota = settings.research_quota_per_hour
+    if quota and matter_service.research_count_last_hour(db, user) >= quota:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Đã dùng hết {quota} lượt tra cứu trong 1 giờ, thử lại sau",
+                            headers={"Retry-After": "600"})
     period = data.tax_period or matter.tax_period
     try:
         rows = source_service.search(db, data.question, data.doc_type, data.research_as_of, data.limit,
@@ -88,7 +95,10 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
         citations=[h.model_dump(include={"source_id", "title", "legal_identifier", "dieu", "khoan", "diem", "url"})
                    for h in cited],
         warnings=warnings, research_result=contract,
-    ), guardrail_audit={"policy_version": "SCRUM-32-v1", "status": result.status, "reason": result.reason,
+    ), provenance={"request_id": current_request_id.get(), "prompt_version": PROMPT_VERSION,
+                    "policy_version": POLICY_VERSION, "model": (settings.research_ai_model or None) if generate else None,
+                    "source_snapshot": [f"{c.id}@{c.version}" for c, _ in rows]},
+       guardrail_audit={"policy_version": POLICY_VERSION, "status": result.status, "reason": result.reason,
                        "assessment_records": list(result.assessment_records)})
     return ResearchResponse(history=HistoryOut.model_validate(history), sources=hits,
                             research_result=contract)

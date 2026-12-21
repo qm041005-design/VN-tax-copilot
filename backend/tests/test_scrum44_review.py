@@ -79,7 +79,7 @@ def test_tu_choi_bat_buoc_ly_do_va_hien_tren_word(ai_wired):  # noqa: F811
     assert r.status_code == 200 and r.json()["review_status"] == "rejected"
     assert "0912345678" not in r.json()["review_note"]            # che dữ liệu cá nhân như câu hỏi
     text, _ = _word(client, mid, hid)
-    assert "CHUYÊN GIA ĐÃ TỪ CHỐI" in text and "Lý do từ chối: Thiếu Nghị định" in text
+    assert "ĐÃ BỊ TỪ CHỐI" in text and "Lý do từ chối: Thiếu Nghị định" in text
 
 
 def test_phe_duyet_kiem_tra_quyen_va_trang_thai(ai_wired):  # noqa: F811
@@ -119,3 +119,24 @@ def test_canh_bao_ghi_ro_doan_chua_xac_dinh_hieu_luc(client):
     assert r.json()["research_result"]["status"] != "draft"
     notes = [w for w in r.json()["history"]["warnings"] if w.startswith("Chưa xác định được hiệu lực")]
     assert notes and "Khoản 1, Điều 10, 109/2025/QH15" in notes[0] and "kỳ 2026" in notes[0]
+
+
+def test_kt09_gui_ra_ngoai_chi_ban_da_duyet_dung_kenh_dung_nguoi_nhan(ai_wired):  # noqa: F811
+    client = ai_wired
+    mid, hid = _draft(client)
+    word = f"/api/v1/matters/{mid}/history/{hid}/export"
+    r = client.patch(f"/api/v1/matters/{mid}", headers=C, json={"allowed_recipients": [" KeToan@ABC.vn ", "ketoan@abc.vn"]})
+    assert r.status_code == 200 and r.json()["allowed_recipients"] == ["ketoan@abc.vn"]
+    out = {"channel": "email", "recipient": "ketoan@abc.vn"}
+    assert client.get(word, headers=A, params=out).status_code == 409                      # chưa duyệt
+    assert client.post(f"/api/v1/matters/{mid}/history/{hid}/review", headers=A,
+                       json={"decision": "approved"}).status_code == 200
+    assert client.get(word, headers=A, params={**out, "recipient": "la@gmail.com"}).status_code == 403   # người lạ
+    assert client.get(word, headers=A, params={"channel": "email"}).status_code == 403                  # thiếu người nhận
+    assert client.get(word, headers=A, params={**out, "channel": "zalo"}).status_code == 403            # kênh lạ
+    assert client.get(word, headers=A, params={**out, "recipient": "KETOAN@abc.vn"}).status_code == 200
+    assert client.get(word, headers=A).status_code == 200                                               # tải về nội bộ
+    with SessionLocal() as db:
+        logs = [l.detail for l in db.query(AuditLog).filter_by(action="history.export_docx", resource_id=hid).all()]
+    assert {(d["channel"], d["recipient"]) for d in logs} == {("email", "ketoan@abc.vn"), ("tai_ve", None)}
+    assert all(d["review_status"] == "approved" and d["version"] == 1 for d in logs)

@@ -9,6 +9,7 @@ QUY TẮC VÀNG: mọi truy vấn đều có điều kiện `tenant_id == user.t
 Nhờ vậy người của tổ chức A không bao giờ thấy dữ liệu của tổ chức B.
 """
 import uuid
+from datetime import timedelta
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -47,6 +48,7 @@ def create_matter(db: Session, user: CurrentUser, data: MatterCreate) -> Matter:
         description=data.description,
         tax_types=[t.value for t in data.tax_types],  # Enum -> chuỗi "VAT"/"CIT"/"PIT"
         tax_period=data.tax_period,
+        allowed_recipients=list(dict.fromkeys(data.allowed_recipients)),
     )
     db.add(matter)
     db.flush()  # đẩy xuống DB để có matter.id dùng cho audit, nhưng CHƯA commit
@@ -119,6 +121,8 @@ def update_matter(db: Session, user: CurrentUser, matter: Matter, data: MatterUp
     # tax_types là list Enum -> đổi sang list chuỗi trước khi lưu JSON
     if "tax_types" in changes and changes["tax_types"] is not None:
         changes["tax_types"] = [t.value if hasattr(t, "value") else t for t in changes["tax_types"]]
+    if changes.get("allowed_recipients") is not None:
+        changes["allowed_recipients"] = list(dict.fromkeys(changes["allowed_recipients"]))
     for k, v in changes.items():
         setattr(matter, k, v)
     _audit(db, user, "matter.update", "matter", matter.id, {"fields": list(changes)})
@@ -139,7 +143,8 @@ def archive_matter(db: Session, user: CurrentUser, matter: Matter) -> Matter:
     return matter
 
 
-def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCreate, *, guardrail_audit: dict | None = None) -> ResearchHistory:
+def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCreate, *, guardrail_audit: dict | None = None,
+                provenance: dict | None = None) -> ResearchHistory:
     """
     Lưu 1 lượt tra cứu (câu hỏi + trả lời + trích dẫn) vào hồ sơ.
     Nếu client không gửi tax_period thì lấy kỳ thuế mặc định của hồ sơ.
@@ -160,6 +165,7 @@ def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCre
         citations=[c.model_dump() for c in data.citations],  # object Citation -> dict để lưu JSON
         warnings=data.warnings,
         research_result=data.research_result,
+        provenance=provenance,  # chỉ /research truyền vào; client không tự khai được (DAT 03)
     )
     db.add(item)
     db.flush()
@@ -170,6 +176,22 @@ def add_history(db: Session, user: CurrentUser, matter: Matter, data: HistoryCre
     db.commit()
     db.refresh(item)
     return item
+
+
+def research_count_last_hour(db: Session, user: CurrentUser) -> int:
+    """Số lượt tra cứu người này đã lưu trong 60 phút qua (đếm trong DB nên đúng cả khi chạy nhiều worker)."""
+    since = utcnow() - timedelta(hours=1)
+    return db.scalar(select(func.count()).select_from(ResearchHistory).where(
+        ResearchHistory.tenant_id == user.tenant_id, ResearchHistory.actor == user.user_id,
+        ResearchHistory.created_at >= since)) or 0
+
+
+def log_denied(user: CurrentUser, method: str, path: str, reason: str) -> None:
+    """RFP SEC 04 / DAT 04 / OPS 01: ghi lại quyết định từ chối quyền (403) vào nhật ký, session riêng vì request đã lỗi."""
+    from app.core.database import SessionLocal
+    with SessionLocal() as db:
+        _audit(db, user, "access.denied", "endpoint", f"{method} {path}"[:200], {"reason": reason[:200]})
+        db.commit()
 
 
 def list_history(db: Session, user: CurrentUser, matter: Matter, limit: int, offset: int):
@@ -189,9 +211,12 @@ def get_history(db: Session, user: CurrentUser, matter: Matter, history_id: uuid
         ResearchHistory.tenant_id == user.tenant_id))
 
 
-def log_export(db: Session, user: CurrentUser, item: ResearchHistory) -> None:
-    """Ghi audit việc xuất báo cáo Word (RFP: log cả hành động xuất tài liệu)."""
-    _audit(db, user, "history.export_docx", "research_history", item.id, {"matter_id": str(item.matter_id)})
+def log_export(db: Session, user: CurrentUser, item: ResearchHistory, fmt: str = "docx", channel: str = "tai_ve",
+               recipient: str | None = None) -> None:
+    """Ghi audit việc xuất báo cáo Word / PDF: ai, phiên bản nào, trạng thái duyệt, kênh và người nhận (KT07, KT09)."""
+    _audit(db, user, f"history.export_{fmt}", "research_history", item.id,
+           {"matter_id": str(item.matter_id), "version": item.answer_version, "review_status": item.review_status,
+            "channel": channel, "recipient": recipient})
     db.commit()
 
 
@@ -220,9 +245,9 @@ def log_login_failed(db: Session, username: str) -> None:
     db.commit()
 
 
-def log_matter_export(db: Session, user: CurrentUser, matter: Matter, count: int) -> None:
-    """Ghi audit việc xuất JSON cả hồ sơ (RFP DAT 04)."""
-    _audit(db, user, "matter.export_json", "matter", matter.id, {"history_count": count})
+def log_matter_export(db: Session, user: CurrentUser, matter: Matter, count: int, fmt: str = "json") -> None:
+    """Ghi audit việc xuất JSON / CSV cả hồ sơ (RFP DAT 04)."""
+    _audit(db, user, f"matter.export_{fmt}", "matter", matter.id, {"history_count": count})
     db.commit()
 
 
@@ -343,7 +368,7 @@ def revise_history(db: Session, user: CurrentUser, item: ResearchHistory, data: 
         matter_id=item.matter_id, tenant_id=user.tenant_id, actor=user.user_id,
         question=item.question, tax_type=item.tax_type, tax_period=item.tax_period, research_as_of=item.research_as_of,
         material_facts=item.material_facts, clarification_scenario=item.clarification_scenario,
-        case_facts=item.case_facts, warnings=item.warnings, research_result=result,
+        case_facts=item.case_facts, warnings=item.warnings, research_result=result, provenance=item.provenance,
         answer="\n".join(entry["text"] for entries in result["sections"].values() for entry in entries),  # như guardrails
         citations=[c for c in item.citations if c["source_id"] in cited],
         answer_version=item.answer_version + 1, previous_version_id=item.id,

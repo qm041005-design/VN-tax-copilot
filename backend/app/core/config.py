@@ -53,6 +53,14 @@ class Settings(BaseSettings):
     auth_users: str = ""
     auth_secret: str = ""
     auth_token_minutes: int = 480  # token hết hạn sau 8 giờ, phải đăng nhập lại
+    # SSO + MFA qua Keycloak (SCRUM-61 của Phúc). Bỏ trống OIDC_ISSUER = tắt SSO, chỉ dùng đăng nhập mật khẩu.
+    #   OIDC_ISSUER   : issuer đúng như trong token, vd http://localhost:8080/realms/thtax
+    #   OIDC_AUDIENCE : token phải có audience này (Keycloak thêm bằng audience mapper)
+    #   OIDC_JWKS_URL : nơi lấy khóa công khai; trống = <issuer>/protocol/openid-connect/certs.
+    #                   Backend chạy trong Docker cùng Keycloak thì đặt http://keycloak:8080/realms/thtax/protocol/openid-connect/certs
+    oidc_issuer: str = ""
+    oidc_audience: str = "vntax-backend"
+    oidc_jwks_url: str = ""
 
     # --- Nối AI cho /research (prompt tuần 4 của Quân + guardrails của An) ---
     # Đường dẫn "module:hàm" do nhóm AI cung cấp, chỉ cấu hình ở server. Bỏ trống = không gọi model (an toàn mặc định).
@@ -60,6 +68,11 @@ class Settings(BaseSettings):
     #   RESEARCH_COMPLETION: complete(messages) -> JSON text | dict                 (hàm gọi model; key/model tự đọc env)
     research_assessor: str = ""
     research_completion: str = ""
+    # KT09 / Q11: kênh xuất báo cáo được phép. "tai_ve" = tải về đọc nội bộ (bản nháp có dấu DỰ THẢO);
+    # kênh khác (vd email) = gửi ra ngoài: chỉ bản đã duyệt, người nhận phải có trong allowed_recipients của hồ sơ.
+    export_channels: str = "tai_ve,email"
+    research_quota_per_hour: int = 60  # RFP OPS 01 / ARC 03: số lượt /research tối đa mỗi người mỗi giờ; 0 = không giới hạn
+    research_ai_model: str = ""  # cùng biến RESEARCH_AI_MODEL của provider, chỉ để ghi vào lịch sử (DAT 03)
 
     # env_file: đọc file .env; extra="ignore": bỏ qua biến lạ để không báo lỗi
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

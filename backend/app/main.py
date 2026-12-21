@@ -9,11 +9,15 @@ File này làm 3 việc:
     2. Khi server khởi động: tạo các bảng trong DB nếu chưa có.
     3. Bật CORS, gắn router API v1 và endpoint /health.
 """
+import logging
 import re
 import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exception_handlers import http_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -22,6 +26,7 @@ from app.core.config import settings
 from app.core.request_context import current_request_id
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import seed_users
+from app.services.matter_service import log_denied
 import app.models  # noqa: F401  (bắt buộc import để Base biết có những bảng nào)
 
 
@@ -61,6 +66,7 @@ app.add_middleware(
     max_age=600,  # trình duyệt nhớ kết quả preflight 10 phút, đỡ gọi OPTIONS lặp lại
 )
 
+log = logging.getLogger(__name__)
 _SAFE_ID = re.compile(r"[A-Za-z0-9._-]{8,64}")
 
 
@@ -76,6 +82,18 @@ async def request_id(request: Request, call_next):
         current_request_id.reset(token)
     response.headers["X-Request-ID"] = rid
     return response
+
+
+@app.exception_handler(StarletteHTTPException)
+async def log_forbidden(request: Request, exc: StarletteHTTPException):
+    """403 của người đã đăng nhập -> nhật ký access.denied (ai, gọi gì, lý do). Ghi lỗi thì vẫn trả 403 như thường."""
+    user = getattr(request.state, "user", None)
+    if exc.status_code == 403 and user is not None:
+        try:
+            await run_in_threadpool(log_denied, user, request.method, request.url.path, str(exc.detail))
+        except Exception:  # noqa: BLE001  nhật ký phụ không được làm hỏng phản hồi chính
+            log.exception("Không ghi được access.denied")
+    return await http_exception_handler(request, exc)
 
 
 app.include_router(api_router)  # gắn toàn bộ /api/v1/...

@@ -324,13 +324,18 @@ def test_rut_lai_ban_da_gui_ve_ban_nhap(ai_wired):  # noqa: F811
     assert client.post(f"{base}/withdraw", headers=C).status_code == 409   # không còn chờ
     assert client.post(f"{base}/review", headers=A, json={"decision": "approved"}).status_code == 409  # chưa gửi lại
     assert client.get("/api/v1/reviews/pending", headers=A).json() == []
+    n = len(client.get(f"/api/v1/matters/{mid}/history", headers=C).json())
+    assert client.post(f"{base}/submit", headers=C).status_code == 200    # KT18: gửi lại nguyên V1
+    assert len(client.get(f"/api/v1/matters/{mid}/history", headers=C).json()) == n  # không đẻ bản sao
+    assert client.post(f"{base}/withdraw", headers=C).status_code == 200  # thu hồi lần nữa
 
     sections, _ = _sections(client, mid, hid)                 # rút về rồi thì sửa được
     v2 = client.post(f"{base}/revisions", headers=C, json={"sections": sections, "note": "Sửa lỗi chính tả"})
     assert v2.status_code == 201, v2.text
     v2url = f"/api/v1/matters/{mid}/history/{v2.json()['id']}"
     assert client.post(f"{v2url}/submit", headers=C).status_code == 200
+    assert client.post(f"{base}/review", headers=A, json={"decision": "approved"}).status_code == 409  # KT19: V1 đã bị V2 thay
     assert client.post(f"{v2url}/review", headers=A, json={"decision": "approved"}).status_code == 200
     assert client.post(f"{v2url}/withdraw", headers=C).status_code == 409  # đã duyệt thì không rút được
     with SessionLocal() as db:
-        assert db.query(AuditLog).filter_by(action="history.withdraw", resource_id=hid).count() == 1
+        assert db.query(AuditLog).filter_by(action="history.withdraw", resource_id=hid).count() == 2

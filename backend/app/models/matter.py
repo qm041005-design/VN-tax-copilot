@@ -18,7 +18,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, String, Text, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -67,6 +67,10 @@ class Matter(Base):
 
     # Kỳ tính thuế mặc định của hồ sơ, vd "2026" hoặc "2026-Q1". Dùng làm mặc định cho lịch sử tra cứu.
     tax_period: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # KT09 / Q11: người nhận được phép gửi báo cáo đã duyệt ra ngoài (email hoặc tên); ngoài danh sách -> chặn xuất
+    allowed_recipients: Mapped[list] = mapped_column(JSON, default=list)
+    # RFP DAT 05: giữ theo yêu cầu pháp lý -> không được xóa hẳn (kể cả khi hết hạn lưu trữ)
+    legal_hold: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     status: Mapped[str] = mapped_column(String(16), default=MatterStatus.ACTIVE.value)
     created_by: Mapped[str] = mapped_column(String(64))  # user_id người tạo
@@ -115,6 +119,8 @@ class ResearchHistory(Base):
     # Kết quả 6 phần của guardrails (status, sections, clarification_questions, warnings) – dùng khi mở lại hồ sơ
     # và để xuất Word. NULL với lượt tra cứu lưu trước khi có tính năng này.
     research_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # RFP DAT 03: request_id, phiên bản prompt / model / chính sách guardrails, phiên bản từng nguồn đã tìm (source_snapshot)
+    provenance: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     review_status: Mapped[str] = mapped_column(String(16), default=ReviewStatus.DRAFT.value)
     submitted_by: Mapped[str | None] = mapped_column(String(64), nullable=True)  # ai gửi thẩm định (không được tự duyệt)

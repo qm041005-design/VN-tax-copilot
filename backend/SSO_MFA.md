@@ -1,25 +1,52 @@
-# SSO + MFA (RFP SEC 01) – ghi chú tích hợp, làm cùng Phúc
+# SSO + MFA (RFP SEC 01) – Keycloak của Phúc (SCRUM-61) nối vào backend
 
-**Hiện tại (demo):** đăng nhập bằng tên + mật khẩu (`POST /api/v1/auth/login`), tài khoản trong bảng `users`, quản trị tạo/khóa/đổi vai trò qua `/api/v1/admin/*`. **Chưa có SSO, chưa có MFA.**
+**Trạng thái:** backend đã nhận được token Keycloak (`app/core/oidc.py`, test `tests/test_scrum61_sso.py`).
+Đăng nhập mật khẩu (`POST /api/v1/auth/login`) vẫn chạy song song cho máy chưa dựng Keycloak.
 
-## Hướng tích hợp đề xuất: Keycloak (mã nguồn mở, chạy bằng Docker)
+## Luồng
 
-1. **Phúc:** thêm service `keycloak` vào `docker-compose.yml`, tạo realm `thtax`, client `vntax-frontend` (OIDC, Authorization Code + PKCE).
-   - Bật **MFA**: Authentication → bắt buộc OTP (Google Authenticator / Microsoft Authenticator). Backend không phải tự làm MFA.
-   - Khi công ty dùng thật: Keycloak nối tiếp với hệ thống đăng nhập của công ty (Microsoft Entra ID / Google Workspace) qua "Identity Providers". Nhân viên dùng tài khoản công ty.
-2. **Frontend (Phước):** nút "Đăng nhập bằng tài khoản công ty" → chuyển sang Keycloak → nhận `access_token` (JWT) → gửi `Authorization: Bearer <JWT>` như hiện tại.
-3. **Backend (Luân):** trong `app/core/security.py`, `get_current_user` nhận thêm JWT của Keycloak:
-   - kiểm chữ ký bằng khóa công khai của realm (JWKS), `iss`, `aud`, `exp`;
-   - `preferred_username` → `user_id`; tìm trong bảng `users` (vẫn dùng `is_active`, `roles` và quyền hồ sơ như cũ);
-   - các API khác **không đổi**: phân quyền, cấp quyền hồ sơ, nhật ký giữ nguyên.
-   - Cần thêm thư viện kiểm JWT (vd `PyJWT[crypto]`).
+1. **Frontend (Phước):** nút "Đăng nhập bằng tài khoản công ty" → chuyển sang Keycloak (client `vntax-frontend`,
+   Authorization Code + PKCE S256, callback `http://localhost:3000/auth/callback`).
+2. **Keycloak (Phúc):** hỏi mật khẩu + mã OTP (luồng `thtax-browser`), trả `access_token` (JWT RS256) có audience `vntax-backend`.
+3. Frontend gửi `Authorization: Bearer <access_token>` cho mọi API như hiện tại. Token Keycloak sống ngắn (mặc định 5 phút):
+   dùng refresh token của thư viện OIDC để lấy token mới.
+4. **Backend (Luân):** kiểm chữ ký bằng JWKS của realm, `iss`, `aud`, `exp`, `nbf`; chỉ nhận `RS256`.
+   `preferred_username` phải trùng `user_id` trong bảng `users`, tài khoản chưa khóa.
+   **Vai trò và quyền hồ sơ lấy từ DB của ứng dụng**, không lấy vai trò trong token (quản trị đổi ở `/admin`).
+5. **Đăng xuất:** frontend gọi `POST /api/v1/auth/logout` (token SSO cấp trước lúc đó bị từ chối, KT01) rồi gọi
+   logout của Keycloak để đóng phiên bên đó.
 
-## Phân việc
+## Cấu hình backend (`.env`)
 
-| Việc | Ai |
+| Biến | Giá trị bản demo |
 |---|---|
-| Keycloak trong compose + realm + MFA OTP | Phúc |
-| Backend nhận JWT Keycloak + test | Luân |
-| Nút đăng nhập SSO trên giao diện | Phước |
+| `OIDC_ISSUER` | `http://localhost:8080/realms/thtax` (phải trùng `iss` trong token; bỏ trống = tắt SSO) |
+| `OIDC_AUDIENCE` | `vntax-backend` |
+| `OIDC_JWKS_URL` | Bỏ trống nếu backend chạy ngoài Docker. Backend trong Docker cùng Keycloak: `http://keycloak:8080/realms/thtax/protocol/openid-connect/certs` |
 
-Nếu không kịp trước demo: dùng tài khoản demo (mật khẩu) và ghi rõ SSO/MFA là phần còn thiếu, đã có thiết kế ở trên.
+Phúc thêm 3 biến này vào phần `environment` của service `backend` trong `docker-compose.yml` / `compose.sso.yml`.
+
+## Tạo 4 tài khoản trong DB ứng dụng
+
+Keycloak lo mật khẩu và OTP; DB ứng dụng lo vai trò. Quản trị tạo 4 tài khoản cùng tên qua `POST /api/v1/admin/users`
+(mật khẩu nhập bất kỳ, chỉ dùng khi đăng nhập không qua SSO):
+
+| `user_id` | `roles` |
+|---|---|
+| `demo-researcher` | `["researcher"]` |
+| `demo-reviewer` | `["reviewer"]` |
+| `demo-admin` | `["admin"]` |
+| `demo-auditor` | `["auditor"]` |
+
+Sau đó quản trị cấp quyền hồ sơ như bình thường (`PUT /admin/matters/{id}/access/{user_id}`).
+
+## Kiểm tra nhanh
+
+- Đăng nhập Keycloak → gọi `GET /api/v1/me` bằng access token → **200**, đúng vai trò trong DB.
+- Sửa 1 ký tự token, token hết hạn, token của realm khác, tài khoản bị khóa → **401**.
+- `POST /api/v1/auth/logout` → dùng lại token cũ → **401**; đăng nhập lại → **200**.
+
+## Khi công ty dùng thật
+
+Keycloak nối tiếp hệ thống đăng nhập của công ty (Microsoft Entra ID / Google Workspace) qua "Identity Providers";
+backend không phải sửa. Cần HTTPS và hostname chung để issuer trong token trùng `OIDC_ISSUER`.

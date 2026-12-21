@@ -169,6 +169,23 @@ Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
 | Quản trị `GET /audit/verify` | **200**, `ok = true` |
 | Chuyên viên gọi `/admin/users` hoặc `/audit` | **403** |
 
+### SSO, xuất PDF / CSV, lưu tìm kiếm, ghi chú, xóa hồ sơ (RFP SEC 01, Q11, KT09, RES 08, DAT 03–05)
+
+| Làm gì | Đúng khi |
+|---|---|
+| Dựng Keycloak của Phúc, đặt `OIDC_ISSUER`, đăng nhập Keycloak (mật khẩu + OTP) → `GET /me` bằng access token | **200**, vai trò theo bảng `users` |
+| Sửa 1 ký tự của access token, hoặc dùng token cũ sau `POST /auth/logout` | **401** |
+| `GET .../export?format=pdf` (chạy bằng Docker) | Bản đã duyệt: **200**, file PDF giống bản Word. Bản chưa duyệt: **409** (Q11 v1.2) |
+| `GET /matters/{id}/export?format=csv` → mở bằng Excel | Tiếng Việt đúng dấu, mỗi lượt một dòng |
+| `?channel=email&recipient=...` với bản chưa duyệt / người nhận lạ / kênh lạ | **409** / **403** / **403** |
+| `PATCH /matters/{id}` `{"allowed_recipients": ["ketoan@abc.vn"]}` → duyệt bản → gửi đúng người nhận | **200**, nhật ký ghi kênh và người nhận |
+| `POST /matters/{id}/saved-searches` → `GET` → dùng `query` gọi `/research` | **201**, **200**, **201** |
+| Thẩm định viên được giao `POST .../history/{hid}/notes`; kiểm toán thử ghi | **201**; **403** |
+| Gọi `/research` quá 60 lần trong 1 giờ | **429** |
+| Kiểm toán thử tạo hồ sơ → quản trị xem `GET /audit?action=access.denied` | Có dòng ghi ai, gọi gì, lý do |
+| Quản trị `DELETE /admin/matters/{id}` khi hồ sơ chưa lưu trữ / đang `legal-hold` / đã lưu trữ | **409** / **409** / **200** |
+| Mở `history[i].provenance` của lượt vừa tra cứu | Có `request_id`, `prompt_version`, `source_snapshot` |
+
 ## Bước 6 – Test tự động
 
 ```powershell

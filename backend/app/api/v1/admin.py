@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user, require_admin
-from app.schemas.admin import AccessGrant, AccessOut, AuditOut, UserCreate, UserOut, UserUpdate
+from app.schemas.admin import AccessGrant, AccessOut, AuditOut, LegalHold, UserCreate, UserOut, UserUpdate
+from app.schemas.matter import MatterOut
 from app.services import admin_service as adm
 from app.services import matter_service as svc
 
@@ -90,6 +91,23 @@ def revoke_access(matter_id: uuid.UUID, user_id: str, db: Session = Depends(get_
     if not adm.revoke_access(db, admin, _matter_or_404(db, admin, matter_id), user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Người này chưa được cấp quyền hồ sơ")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/admin/matters/{matter_id}/legal-hold", response_model=MatterOut,
+            summary="Bật / tắt giữ hồ sơ theo yêu cầu pháp lý (không được xóa)")
+def set_legal_hold(matter_id: uuid.UUID, data: LegalHold, db: Session = Depends(get_db),
+                   admin: CurrentUser = Depends(_admin)):
+    return adm.set_legal_hold(db, admin, _matter_or_404(db, admin, matter_id), data.hold)
+
+
+@router.delete("/admin/matters/{matter_id}", summary="Xóa hẳn hồ sơ đã lưu trữ (RFP DAT 05)")
+def purge_matter(matter_id: uuid.UUID, db: Session = Depends(get_db), admin: CurrentUser = Depends(_admin)):
+    """Xóa hồ sơ + lịch sử, ghi chú, tìm kiếm đã lưu, quyền hồ sơ. Không hoàn tác được; nhật ký vẫn giữ.
+    Hồ sơ chưa lưu trữ hoặc đang giữ theo yêu cầu pháp lý -> 409."""
+    try:
+        return {"deleted": adm.purge_matter(db, admin, _matter_or_404(db, admin, matter_id))}
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 @router.get("/audit/verify", summary="Kiểm tra nhật ký có bị sửa hay xóa dòng (quản trị, kiểm toán)")

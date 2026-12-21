@@ -15,7 +15,7 @@ Trên Swagger (/docs): bấm nút "Authorize", dán token (không cần gõ ch�
 
 Vai trò (RFP SEC 01), một người có thể nhiều vai trò: researcher tra cứu, reviewer phê duyệt, admin quản trị tài khoản
 và cấp quyền hồ sơ (muốn duyệt thì cấp thêm reviewer), auditor chỉ xem.
-shortcut: đăng nhập bằng mật khẩu, chưa SSO + MFA; nối Keycloak thì thay _user_from_login_token (xem SSO_MFA.md).
+    3. Token SSO + MFA của Keycloak (SCRUM-61) khi có OIDC_ISSUER: xem app/core/oidc.py.
 """
 import base64
 import hashlib
@@ -25,13 +25,14 @@ import secrets
 import time
 from dataclasses import dataclass
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from sqlalchemy.orm import Session
 
 from app.core.config import ROLES, settings
 from app.core.database import get_db
+from app.core.oidc import user_from_sso_token
 from app.models.user import User
 
 _bearer = HTTPBearer(auto_error=False, description="Token đăng nhập (POST /api/v1/auth/login) hoặc token trong AUTH_TOKENS")
@@ -143,9 +144,16 @@ def _user_from_login_token(db: Session, token: str) -> CurrentUser | None:
     return current_from(user)
 
 
-def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(_bearer),
+def get_current_user(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(_bearer),
                      db: Session = Depends(get_db)) -> CurrentUser:
-    """Dependency FastAPI: kiểm tra Bearer token, trả về CurrentUser; sai/thiếu/hết hạn -> 401."""
+    """Dependency FastAPI: kiểm tra Bearer token, trả về CurrentUser; sai/thiếu/hết hạn -> 401.
+    Ghi người gọi vào request.state.user để main.py ghi nhật ký khi bị từ chối quyền (403)."""
+    user = _resolve_user(cred, db)
+    request.state.user = user
+    return user
+
+
+def _resolve_user(cred: HTTPAuthorizationCredentials | None, db: Session) -> CurrentUser:
     if cred is not None:
         # compare_digest: so sánh thời gian hằng, tránh đoán token qua thời gian phản hồi
         for token, (user_id, tenant_id, role) in _TOKENS.items():
@@ -154,6 +162,9 @@ def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(_bearer
         user = _user_from_login_token(db, cred.credentials)
         if user is not None:
             return user
+        sso = user_from_sso_token(db, cred.credentials)
+        if sso is not None:
+            return current_from(sso)
     raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Chưa đăng nhập hoặc token không hợp lệ",
                         headers={"WWW-Authenticate": "Bearer"})
 

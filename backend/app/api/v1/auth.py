@@ -49,9 +49,11 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Đăng xuất, vô hiệu mọi token của tài khoản")
 def logout(db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
-    """Tăng token_version: token đang dùng (kể cả ở máy khác) trả 401 từ request sau. Token cố định AUTH_TOKENS không bị ảnh hưởng."""
+    """Tăng token_version: token đang dùng (kể cả ở máy khác) trả 401 từ request sau, kể cả token SSO.
+    Frontend đăng nhập SSO thì gọi thêm logout của Keycloak để đóng phiên bên đó. Token cố định AUTH_TOKENS không bị ảnh hưởng."""
     account = db.get(User, user.user_id)
     if account is not None and account.tenant_id == user.tenant_id:
         account.token_version = (account.token_version or 0) + 1
+        account.logged_out_at = datetime.now(timezone.utc)  # token SSO cấp trước lúc này cũng hết hiệu lực
         svc.log_logout(db, user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

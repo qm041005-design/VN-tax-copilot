@@ -1,5 +1,11 @@
 """Export structured research drafts to DOCX bytes without writing user paths."""
+import csv
+import io
 import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from urllib.parse import urlparse
@@ -77,7 +83,7 @@ def _no_borders(table):
 
 REVIEW_BANNERS = {
     'approved': ('ĐÃ ĐƯỢC CHUYÊN GIA PHÊ DUYỆT', 'Đã được chuyên gia thẩm định', 'Nhận xét'),
-    'rejected': ('CHUYÊN GIA ĐÃ TỪ CHỐI - KHÔNG DÙNG LÀM CĂN CỨ', 'Chuyên gia đã từ chối bản nháp này', 'Lý do từ chối'),
+    'rejected': ('ĐÃ BỊ TỪ CHỐI - KHÔNG DÙNG LÀM CĂN CỨ', 'Chuyên gia đã từ chối bản nháp này', 'Lý do từ chối'),
     'superseded': ('ĐÃ CÓ PHIÊN BẢN MỚI THAY THẾ - KHÔNG DÙNG BẢN NÀY', 'Bản này đã được thay bằng phiên bản mới', 'Nhận xét'),
 }
 
@@ -303,3 +309,41 @@ def export_backend_research_docx(response, details, *, matter_id, title='Ý ki�
 
     result, sources = prepare_backend_export(response, details, matter_id=matter_id)
     return export_research_docx(result, sources, title=title, matter_id=matter_id)
+
+
+def docx_to_pdf(content: bytes) -> bytes | None:
+    """Đổi file Word sang PDF bằng LibreOffice (Docker cài sẵn) để PDF giống hệt bản Word. Máy chưa có LibreOffice -> None."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if soffice is None:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "bao-cao.docx"
+        src.write_bytes(content)
+        # Hồ sơ LibreOffice riêng cho mỗi lần đổi: 2 người xuất cùng lúc không tranh nhau 1 hồ sơ
+        subprocess.run([soffice, f"-env:UserInstallation=file:///{Path(tmp).as_posix().lstrip('/')}/profile",
+                        "--headless", "--convert-to", "pdf", "--outdir", tmp, str(src)],
+                       check=True, capture_output=True, timeout=90)
+        return (Path(tmp) / "bao-cao.pdf").read_bytes()
+
+
+CSV_COLUMNS = ("id", "answer_version", "created_at", "actor", "question", "tax_type", "tax_period", "research_as_of",
+               "material_facts", "status", "review_status", "reviewed_by", "reviewed_at", "citations", "answer")
+
+
+def _cell(value) -> str:
+    text = "" if value is None else str(value)
+    # Chặn chèn công thức khi mở bằng Excel (CSV injection): ô bắt đầu bằng = + - @ thì thêm dấu nháy
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+def history_csv(rows: list[dict]) -> bytes:
+    """RFP DAT 04: xuất lịch sử hồ sơ dạng CSV (UTF-8 có BOM để Excel đọc đúng tiếng Việt)."""
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(CSV_COLUMNS)
+    for h in rows:
+        cites = "; ".join(f"{c.get('legal_identifier') or c.get('title') or ''} Điều {c.get('dieu') or ''}"
+                          f"{' Khoản ' + str(c['khoan']) if c.get('khoan') else ''}".strip() for c in h["citations"])
+        values = {**h, "status": (h.get("research_result") or {}).get("status"), "citations": cites}
+        writer.writerow([_cell(values.get(col)) for col in CSV_COLUMNS])
+    return ("\ufeff" + out.getvalue()).encode("utf-8")
