@@ -30,15 +30,25 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
             except Exception:
                 pass
 
-    total_ocr_pages = sum(raw_pages_map.get(d.get("source_file", ""), d.get("total_pages") or 0) for d in docs)
+    total_ocr_pages = sum(
+        raw_pages_map.get(d.get("source_file", ""), d.get("total_pages") or 0)
+        for d in docs
+        if not legal_metadata.get(d.get("doc_code"), {}).get("source_review")
+    )
+    total_files = summary.get("total_files", len(docs) + len(failed_docs))
+    formats = summary.get("input_files_by_format")
+    input_label = (
+        f"- Dữ liệu đầu vào: **{total_files}** tệp ({formats['ocr_json']} OCR JSON và {formats['gazette_txt']} TXT Công báo)"
+        if formats else f"- Tổng số file OCR đầu vào: **{total_files}**"
+    )
 
     lines = [
         f"# Báo cáo độ phủ dữ liệu pháp luật — {version}",
         "",
         "## 1. Tổng quan snapshot",
         f"- Phiên bản snapshot: `{version}`",
-        f"- Tổng số file OCR đầu vào: **{summary.get('total_files', len(docs) + len(failed_docs))}**",
-        f"- Văn bản nạp thành công: **{len(docs)}/{summary.get('total_files', len(docs) + len(failed_docs))}**",
+        input_label,
+        f"- Văn bản có trong snapshot: **{len(docs)}/{total_files}**",
         f"- Văn bản bị từ chối (không ép tạo đoạn khi thiếu đầu vào): **{len(failed_docs)}**",
         f"- Tổng số trang PDF/OCR nguồn: **{total_ocr_pages}**",
         f"- Tổng số đoạn pháp lý (`chunks`): **{sum(len(d.get('chunks', [])) for d in docs)}**",
@@ -47,7 +57,7 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
         f"- Ghi nhận kỳ áp dụng hoặc chuyển tiếp: **{sum(len(item.get('applicability', [])) for item in legal_metadata.values())}**",
         "",
         "## 2. Độ phủ văn bản / trang / điều khoản",
-        "| File nguồn | Số hiệu (`doc_code`) | Loại | Sắc thuế | Trang có đoạn / Tổng trang OCR | Số đoạn | Số Điều | Ngày hiệu lực | Ngày hết hiệu lực toàn văn |",
+        "| File nguồn | Số hiệu (`doc_code`) | Loại | Sắc thuế | Trang bắt đầu đoạn đã ghi / Tổng trang PDF | Số đoạn | Số Điều | Ngày hiệu lực | Ngày hết hiệu lực toàn văn |",
         "| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
 
@@ -108,6 +118,14 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
         lines.append(f"- **Cảnh báo `segment_issues`:** {len(seg_issues)} ({dict(counts)})")
     else:
         lines.append("- **Cảnh báo `segment_issues`:** 0 (0 trùng `stable_id`, 0 nhảy số Điều, 0 OCR chưa xác nhận).")
+
+    for code, metadata in legal_metadata.items():
+        source_review = metadata.get("source_review")
+        if source_review:
+            lines.append(
+                f"- `{code}`: đã xác minh trang bắt đầu cho **{source_review['verified_chunk_pages']}** đoạn. "
+                f"Còn **{source_review['unverified_chunk_pages']}** đoạn chưa có số trang PDF."
+            )
 
     lines.append(f"- **Kiểm tra rác OCR (BOM / số trang lạc):** {len(noise_hits)} lỗi phát hiện." + (f" Mẫu: {noise_hits[:5]}" if noise_hits else ""))
 
