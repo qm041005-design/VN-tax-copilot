@@ -183,6 +183,8 @@ Luồng: kiểm tra quyền ghi hồ sơ → lọc và tìm đoạn luật (BM25
 
 Lỗi: không phải chuyên viên → 403; hồ sơ không có / khác tổ chức → 404; hồ sơ đã lưu trữ → 409; kỳ thuế sai dạng → 422; quá số lượt / giờ → 429.
 
+**Ngoại lệ kỳ áp dụng:** văn bản có quy định "áp dụng từ kỳ tính thuế năm X" (vd khoản 2 Điều 29 Luật 109/2025/QH15 cho tiền lương, kinh doanh của cá nhân cư trú) được tìm ra từ kỳ thuế năm X dù ngày hiệu lực chung muộn hơn. Chỉ dùng khi có `tax_period` và câu hỏi đúng phạm vi; `warnings` có thêm câu ghi rõ hai mốc, frontend nên hiện câu này. `effective_date` của nguồn vẫn là ngày hiệu lực chung. `GET /sources/search` lọc giống vậy. Kỳ cả năm mà có văn bản hết hiệu lực giữa năm thì vẫn chưa trả lời, cần chọn tháng hoặc quý.
+
 Trả về `ResearchResponse` (rút gọn):
 
 ```json

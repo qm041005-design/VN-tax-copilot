@@ -23,7 +23,10 @@ def snapshot_payloads(snapshot: dict, as_of: str) -> list[dict]:
     for doc in snapshot["documents"]:
         chunks = [{"hierarchy_level": doc["hierarchy_level"],
                    **{k: v for k, v in chunk.items() if k not in SNAPSHOT_ONLY}} for chunk in doc["chunks"]]
-        payloads.append({"document": {k: v for k, v in doc.items() if k not in SNAPSHOT_ONLY},
+        # Chỉ nhận ngoại lệ "áp dụng từ kỳ tính thuế năm X"; legal_relations và loại ngoại lệ khác (tax_year) chưa dùng
+        meta = (snapshot.get("legal_metadata") or {}).get(doc["doc_code"], {})
+        early = [a for a in meta.get("applicability") or [] if a.get("first_tax_year")]
+        payloads.append({"applicability": early, "document": {k: v for k, v in doc.items() if k not in SNAPSHOT_ONLY},
                          "chunks": chunks, "tax_types": doc.get("tax_types") or [], "as_of": as_of})
     return payloads
 

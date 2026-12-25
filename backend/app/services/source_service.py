@@ -6,13 +6,14 @@ Văn bản pháp luật là dữ liệu CÔNG KHAI, dùng chung mọi tenant -> 
 """
 from datetime import date, datetime, time
 
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.orm.attributes import set_committed_value
 
-from app.models import LegalChunk, LegalDocument, LegalDocumentTaxScope
+from app.models import LegalApplicability, LegalChunk, LegalDocument, LegalDocumentTaxScope
 from app.models.legal_source import STATUS_UNKNOWN
 from app.schemas.source import SourceDetail, SourceHit
-from app.services.legal_metadata import clause_label, date_status, period_bounds
+from app.services.legal_metadata import clause_label, date_status, period_bounds, tax_year_exception
 from ai_engine.retrieval.bm25 import BM25Retriever, tokenize
 
 SNIPPET_LEN = 300
@@ -20,13 +21,19 @@ SNIPPET_LEN = 300
 
 def load_search_candidates(db: Session, doc_type: str | None = None, as_of: date | None = None,
                            *, tax_type: str | None = None,
-                           tax_period: str | None = None) -> list[LegalChunk]:
+                           tax_period: str | None = None, text: str = "") -> list[LegalChunk]:
     """Filter candidates before BM25; date overlap is NOT legal applicability.
 
     A tax period takes precedence over the research date. Unknown legal dates
     remain candidates for expert checking, never verified authorities.
+    `text` (câu hỏi + tình tiết) quyết định ngoại lệ "áp dụng từ kỳ tính thuế năm X" có dùng được không.
     """
     stmt = select(LegalChunk).join(LegalChunk.document).options(contains_eager(LegalChunk.document))
+    rules: dict[int, list[LegalApplicability]] = {}
+    # DB mẫu đo truy hồi (evaluation/datasets/legal_pilot) tạo trước khi có bảng này: coi như không có ngoại lệ
+    if inspect(db.connection()).has_table(LegalApplicability.__tablename__):
+        for rule in db.scalars(select(LegalApplicability)):
+            rules.setdefault(rule.doc_id, []).append(rule)
     if doc_type:
         stmt = stmt.where(LegalDocument.doc_type == doc_type.upper())
     if tax_type:
@@ -36,14 +43,19 @@ def load_search_candidates(db: Session, doc_type: str | None = None, as_of: date
     if bounds or as_of:
         start, end = bounds or (as_of, as_of)
         effective_date = func.coalesce(LegalChunk.effective_date, LegalDocument.effective_date)
+        early = [doc_id for doc_id, r in rules.items() if tax_year_exception(r, text, tax_period)]
         stmt = stmt.where(
-            effective_date.is_(None) | (effective_date <= datetime.combine(end, time.max)),
+            effective_date.is_(None) | (effective_date <= datetime.combine(end, time.max)) |
+            (LegalDocument.id.in_(early) & (effective_date == LegalDocument.effective_date)),
             (LegalDocument.expiry_date.is_(None)) |
             (LegalDocument.expiry_date > datetime.combine(start, time.min)),
             (LegalChunk.expiry_date.is_(None)) |
             (LegalChunk.expiry_date > datetime.combine(start, time.min)),
         )
-    return list(db.scalars(stmt.order_by(LegalChunk.id)).all())
+    chunks = list(db.scalars(stmt.order_by(LegalChunk.id)).all())
+    for doc in {c.document for c in chunks}:
+        set_committed_value(doc, "applicability", rules.get(doc.id, []))  # đã đọc ở trên, khỏi truy vấn lại từng văn bản
+    return chunks
 
 
 def build_retriever(chunks: list[LegalChunk], *, use_legal_references: bool = True) -> BM25Retriever:
@@ -58,10 +70,11 @@ def build_retriever(chunks: list[LegalChunk], *, use_legal_references: bool = Tr
 
 def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None = None,
            limit: int = 10, *, tax_type: str | None = None,
-           tax_period: str | None = None) -> list[tuple[LegalChunk, float]]:
+           tax_period: str | None = None, facts: str | None = None) -> list[tuple[LegalChunk, float]]:
     if limit <= 0 or not tokenize(q):
         return []
-    chunks = load_search_candidates(db, doc_type, as_of, tax_type=tax_type, tax_period=tax_period)
+    chunks = load_search_candidates(db, doc_type, as_of, tax_type=tax_type, tax_period=tax_period,
+                                    text=f"{q} {facts or ''}")
     lookup = {str(c.id): c for c in chunks}
     hits = build_retriever(chunks).search(q, limit)
     return [(lookup[h["passage_id"]], h["score"]) for h in hits]

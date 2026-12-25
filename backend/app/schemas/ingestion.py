@@ -134,11 +134,21 @@ class ChunkInput(LegalDates):
         return value
 
 
+class ApplicabilityInput(BaseModel):
+    """Phạm vi được áp dụng từ kỳ tính thuế năm first_tax_year dù văn bản có hiệu lực chung muộn hơn."""
+    model_config = ConfigDict(extra="forbid")
+    scope: str = Field(min_length=1)
+    first_tax_year: int = Field(ge=1990, le=2100, strict=True)
+    source_provision: str = Field(min_length=1, max_length=200)
+    source_url: str | None = Field(default=None, max_length=1000)
+
+
 class ImportInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     document: DocumentInput
     chunks: list[ChunkInput] = Field(min_length=1)
     tax_types: list[TaxCode] = Field(default_factory=list)
+    applicability: list[ApplicabilityInput] = Field(default_factory=list)
     as_of: date
 
     _tax = field_validator("tax_types", mode="before")(lambda cls, v: tax_codes(v))

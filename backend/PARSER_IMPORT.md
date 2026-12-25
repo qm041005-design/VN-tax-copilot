@@ -49,6 +49,7 @@ Các nhóm `VAT/CIT/PIT` dùng nhãn đã được gán trong registry. `TAX_ADM
 - Giữ Điều/Khoản `1a`. Số 0, chuỗi "0", rỗng/null của Khoản được chuẩn hóa; DB dùng sentinel "0" để tương thích registry, API trả null.
 - Ngày ban hành, ngày hết hiệu lực, phiên bản, loại, thứ bậc và mã quan hệ do parser lặp lại ở đoạn phải khớp metadata văn bản. Ngày bắt đầu hiệu lực và URL riêng của đoạn được lưu và ưu tiên khi truy hồi. Registry lưu toàn văn, phần mở đầu Điều/Khoản, số trang PDF và số trang toàn văn bản nếu có.
 - Mã văn bản đã tồn tại bị từ chối; không thay nội dung đằng sau một ID đã được trích dẫn. Cập nhật phiên bản là quy trình khác, chưa được triển khai trong importer này.
+- Snapshot có `legal_metadata[<số hiệu>].applicability` với `first_tax_year` thì lưu vào bảng `legal_applicability` (migration 013) và dùng khi lọc theo kỳ thuế. `scope` phải là tên sắc thuế (vd "Thuế thu nhập doanh nghiệp") hoặc có nêu kinh doanh / tiền lương / tiền công; phạm vi khác được lưu nhưng chưa áp dụng. `legal_relations`, `supporting_sources` và ngoại lệ dạng `tax_year` chưa được nạp.
 - Registry lưu `replaces_doc_code` ở văn bản. Metadata ngoài schema bị từ chối để nhóm bổ sung mapping có chủ đích.
 - Không thay thế việc kiểm tra OCR, chất lượng nội dung, nguồn gốc, chuyên môn và quyền sử dụng. Các lỗi bị parser chuyển thành null từ trước không thể khôi phục ở backend: phải giữ dữ liệu ngày nguyên gốc đến bước validation.
 

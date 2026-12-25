@@ -59,6 +59,7 @@ class LegalDocument(Base):
                                                         onupdate=_utcnow_naive)
 
     chunks: Mapped[list["LegalChunk"]] = relationship(back_populates="document")
+    applicability: Mapped[list["LegalApplicability"]] = relationship()
 
 
 class LegalChunk(Base):
@@ -87,6 +88,18 @@ class LegalChunk(Base):
     version: Mapped[str] = mapped_column(String(50), default="1.0")
 
     document: Mapped[LegalDocument] = relationship(back_populates="chunks")
+
+
+class LegalApplicability(Base):
+    """Ngoại lệ "áp dụng từ kỳ tính thuế năm X" sớm hơn ngày hiệu lực chung (legal_metadata.applicability của nhóm 5).
+    Bảng riêng của backend vì 2 bảng trên phải khớp từng cột với nhóm 5."""
+    __tablename__ = "legal_applicability"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    doc_id: Mapped[int] = mapped_column(ForeignKey("legal_documents.id"), index=True)
+    scope: Mapped[str] = mapped_column(Text)                      # vd "Thu nhập từ ... tiền lương ... của cá nhân cư trú"
+    first_tax_year: Mapped[int] = mapped_column(Integer)
+    source_provision: Mapped[str] = mapped_column(String(200))    # vd "Khoản 2 Điều 29"
+    source_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
 
 class LegalDocumentTaxScope(Base):

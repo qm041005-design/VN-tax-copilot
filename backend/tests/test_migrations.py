@@ -69,14 +69,16 @@ def test_migration_nang_cap_db_cu_khong_mat_du_lieu(old_db):
                                             "003_research_result.sql", "004_ocr_and_expert_review_status.sql",
                                             "005_tax_types_and_chunk_expiry.sql", "006_history_case_facts.sql", "007_history_review.sql",
                                             "008_history_versions.sql", "009_audit_hash_chain.sql",
-                                            "010_submit_and_logout.sql", "011_access_export_flags.sql", "012_sso_and_provenance.sql"]
+                                            "010_submit_and_logout.sql", "011_access_export_flags.sql", "012_sso_and_provenance.sql",
+                                            "013_legal_applicability.sql"]
     for _ in range(2):  # chạy lại lần 2 không được lỗi
         for m in MIGRATIONS:
             _run_sql(m.read_text(encoding="utf-8"))
 
     # Schema sau migration khớp model hiện tại: đủ cột, đúng kiểu, đúng NULL
     insp = inspect(engine)
-    for table in ("legal_documents", "legal_chunks", "legal_document_tax_scopes", "research_history", "audit_logs"):
+    for table in ("legal_documents", "legal_chunks", "legal_document_tax_scopes", "legal_applicability",
+                  "research_history", "audit_logs"):
         db_cols = {c["name"]: c for c in insp.get_columns(table)}
         for col in Base.metadata.tables[table].columns:
             assert col.name in db_cols, f"{table}.{col.name} chưa được migration thêm vào"
