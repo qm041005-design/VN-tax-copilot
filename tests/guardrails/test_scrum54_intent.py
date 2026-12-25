@@ -9,6 +9,8 @@ LOOKUPS = [
     "Điều kiện xác định cá nhân cư trú theo Luật TNCN 109/2025/QH15 là gì?",
     "Điều 4 Luật Thuế TNDN 67/2025/QH15 quy định gì về thu nhập chịu thuế?",
     "Khoản 2 Điều 9 Nghị định 70/2025/NĐ-CP sửa đổi nội dung nào?",
+    "Điều 4 Luật 99/2099/QH99 cho phép giảm thuế đối với trường hợp nào?",      # "trường hợp nào" là câu hỏi tra cứu
+    "Những tình huống nào được miễn thuế theo Điều 6 Luật 99/2099/QH99?",
 ]
 SITUATIONALS = [
     "Thuế suất GTGT của hàng hóa là bao nhiêu?",                          # không nêu điều khoản
@@ -17,6 +19,8 @@ SITUATIONALS = [
     "Nếu hợp đồng ký ngày 15/03/2026 thì Điều 9 Luật 48/2024/QH15 có áp dụng không?",  # giả định + ngày
     "Theo Điều 9, khách hàng của chúng tôi có được khấu trừ không?",
     "Điều 9 Luật 48/2024/QH15: tôi, với tư cách cá nhân, có phải nộp thuế không?",  # dấu câu
+    "Trong trường hợp này, Điều 4 Luật 99/2099/QH99 áp dụng thế nào?",      # trỏ vào một trường hợp cụ thể
+    "Với tình huống sau, Điều 4 Luật 99/2099/QH99 có giảm thuế không?",
     "",
 ]
 
