@@ -1,0 +1,19 @@
+{
+  "snapshot_version": "v2.2",
+  "created_at": "2026-12-24T09:03:38.750549+00:00",
+  "failed_documents": [],
+  "segment_issues": [
+    {
+      "doc_code": "181/2025/NĐ-CP",
+      "issue_type": "UNVERIFIED_PDF_PAGES",
+      "count": 271,
+      "detail": "TXT từ bản DOC không giữ trang PDF. Chỉ điền trang bắt đầu đã đối chiếu."
+    },
+    {
+      "doc_code": "69/2025/TT-BTC",
+      "issue_type": "UNVERIFIED_PDF_PAGES",
+      "count": 64,
+      "detail": "TXT từ bản DOC không giữ trang PDF. Chỉ điền trang bắt đầu đã đối chiếu."
+    }
+  ]
+}

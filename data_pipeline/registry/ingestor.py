@@ -69,9 +69,12 @@ def apply_metadata_catalog(raw_meta: Dict[str, Any]) -> Dict[str, Any]:
     if not raw_code:
         return merged
 
-    entry = load_metadata_catalog().get(raw_code.upper())
-    if not entry:
-        return merged
+    catalog = load_metadata_catalog()
+    entry = catalog.get(raw_code.upper(), {})
+    reviewed_entry = entry or next(
+        (item for item in catalog.values() if item.get("doc_code") == raw_code.upper()),
+        {},
+    )
 
     if entry.get("doc_code"):
         merged["doc_code"] = entry["doc_code"]
@@ -87,11 +90,15 @@ def apply_metadata_catalog(raw_meta: Dict[str, Any]) -> Dict[str, Any]:
     if not merged.get("effective_date") and entry.get("effective_date"):
         merged["effective_date"] = entry["effective_date"]
 
-    if not merged.get("expiry_date") and entry.get("expiry_date"):
-        merged["expiry_date"] = entry["expiry_date"]
+    if not merged.get("expiry_date") and reviewed_entry.get("expiry_date"):
+        merged["expiry_date"] = reviewed_entry["expiry_date"]
 
     if not normalize_tax_types(merged.get("tax_types")) and entry.get("tax_types"):
         merged["tax_types"] = list(entry["tax_types"])
+
+    for field in ("amends_doc_code", "replaces_doc_code", "legal_relations", "applicability"):
+        if merged.get(field) is None and field in reviewed_entry:
+            merged[field] = reviewed_entry[field]
 
     return merged
 
@@ -163,6 +170,16 @@ def ingest_ocr_document(
     strict: bool = False,
 ) -> LegalDocument:
     """Chuẩn hóa metadata, xác thực đầu vào, cắt chunk đa trang OCR và đồng bộ (Upsert) vào Registry."""
+    document, _ = _ingest_ocr_document(session, ocr_pages, raw_meta, strict)
+    return document
+
+
+def _ingest_ocr_document(
+    session: Session,
+    ocr_pages: List[Dict[str, Any]],
+    raw_meta: Dict[str, Any],
+    strict: bool,
+) -> Tuple[LegalDocument, Dict[str, Any]]:
     if not isinstance(ocr_pages, list) or not ocr_pages:
         raise ValueError("Danh sách 'ocr_pages' không được rỗng.")
 
@@ -190,11 +207,12 @@ def ingest_ocr_document(
             f"Không trích xuất được điều khoản hợp lệ nào cho văn bản '{clean_meta['doc_code']}'."
         )
 
-    return sync_parsed_document(
+    document = sync_parsed_document(
         session=session,
         doc_metadata=clean_meta,
         parsed_chunks=parsed_chunks,
     )
+    return document, clean_meta
 
 
 def ingest_from_json(
@@ -203,6 +221,15 @@ def ingest_from_json(
     strict: bool = False,
 ) -> LegalDocument:
     """Đọc file JSON (gồm 'metadata' và 'ocr_pages') và nạp trực tiếp vào Registry."""
+    document, _ = _ingest_from_json(session, json_path, strict)
+    return document
+
+
+def _ingest_from_json(
+    session: Session,
+    json_path: str | Path,
+    strict: bool,
+) -> Tuple[LegalDocument, Dict[str, Any]]:
     path = Path(json_path)
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or "metadata" not in data or "ocr_pages" not in data:
@@ -210,7 +237,7 @@ def ingest_from_json(
             "File JSON không hợp lệ: cần có đủ 2 khóa 'metadata' và 'ocr_pages'."
         )
 
-    return ingest_ocr_document(
+    return _ingest_ocr_document(
         session=session,
         ocr_pages=data["ocr_pages"],
         raw_meta=data["metadata"],
@@ -347,13 +374,14 @@ def ingest_batch_with_snapshot(
 
     json_files = sorted(batch_path.glob("*.json"))
     snapshot_docs: List[Dict[str, Any]] = []
+    legal_metadata: Dict[str, Dict[str, Any]] = {}
     failed_documents: List[Dict[str, Any]] = []
     segment_issues: List[Dict[str, Any]] = []
     total_chunks = 0
 
     for file_path in json_files:
         try:
-            doc = ingest_from_json(session, file_path, strict=strict)
+            doc, metadata = _ingest_from_json(session, file_path, strict)
             chunks = (
                 session.query(LegalChunk)
                 .filter_by(doc_id=doc.id)
@@ -398,6 +426,8 @@ def ingest_batch_with_snapshot(
                     "issue_date": _iso_or_none(doc.issue_date),
                     "effective_date": _iso_or_none(doc.effective_date),
                     "expiry_date": _iso_or_none(doc.expiry_date),
+                    "amends_doc_code": doc.amends_doc_code,
+                    "replaces_doc_code": doc.replaces_doc_code,
                     "status": doc.status,
                     "ocr_quality_status": doc.ocr_quality_status,
                     "expert_review_status": doc.expert_review_status,
@@ -405,6 +435,13 @@ def ingest_batch_with_snapshot(
                     "chunks": serialized_chunks,
                 }
             )
+            reviewed_fields = {
+                field: metadata[field]
+                for field in ("legal_relations", "applicability")
+                if metadata.get(field)
+            }
+            if reviewed_fields:
+                legal_metadata[doc.doc_code] = reviewed_fields
         except Exception as exc:
             session.rollback()
             failed_documents.append(
@@ -428,6 +465,10 @@ def ingest_batch_with_snapshot(
         "summary": summary,
         "documents": snapshot_docs,
     }
+    if legal_metadata:
+        # Keep clause-level evidence alongside the documents. The backend
+        # snapshot importer validates each document against its own schema.
+        snapshot_payload["legal_metadata"] = legal_metadata
     issues_payload = {
         "snapshot_version": snapshot_version,
         "created_at": summary["created_at"],

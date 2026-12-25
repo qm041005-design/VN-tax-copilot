@@ -10,14 +10,53 @@ The JSON files are in `documents/`. The schema includes metadata and `ocr_pages`
 for every processed page. Low-confidence pages are identified in
 `handoff_manifest.json` and `issues_v1.1-scrum39.json`.
 
-All 10 documents have confirmed metadata, and the 44 representative pages were
-reviewed against the current v1.1 OCR text by Nguyen Gia Quy. Two additional
-low-confidence pages have separate accepted reviews. Package v1.2 is accepted
-for internal OCR handoff using this documented representative-sample approach.
+All 10 documents have confirmed metadata. Package v1.2 was accepted for internal
+OCR handoff using a documented representative-sample approach: 44 representative
+pages and two additional low-confidence pages were reviewed at that time.
 The human responsible person, reviewer, and approver are all Nguyen Gia Quy,
 as confirmed on 2026-12-06; automated validation remains separately identified.
 All 571 PDF pages have contiguous, nonempty OCR records and matching source-PDF
-page counts. The 525 non-sample pages were not individually reviewed.
+page counts.
+
+## SCRUM-48 / SCRUM-58 follow-up review
+
+The follow-up review covers LUAT48_2024 PDF pages 8, 11, and 13-15, and
+LUAT109_2025 PDF pages 14-15. The SCRUM-48 review CSV has seven entries; one
+entry revisits LUAT109_2025 page 15 after OCR correction. The normalized OCR
+documents record the five newly reviewed LUAT48 pages and both reviewed
+LUAT109_2025 pages as `verified_ok`; the corrected page 15 text and hash match
+the review evidence. There are now 52 unique individually reviewed pages across
+the handoff, with 519 pages not individually reviewed. The historical v1.2
+package acceptance and its registry snapshot remain unchanged.
+
+The reviewed page manifest is `../scrum48_page_review_v1.csv`; the SCRUM-58
+question mapping and OCR evidence are in `../scrum58_review_queue_v1.csv` and
+`../scrum58_ocr_verification_v1.md`. A fresh registry snapshot is not included
+in this follow-up handoff.
+
+The 519 pages still pending human review were also run through an automated
+second-pass extraction/OCR comparison. The initial comparison matched all 519
+pages before visual corrections. The current comparison reports 514 matches
+and five expected differences on the visually corrected pages; see below.
+Per-page output is in `../scrum58_automated_ocr_recheck_v1.csv`. This
+reproducibility check does not replace visual review, so pages remain pending
+human review. Nguyen Gia Quy is assigned to review them; no completion is
+implied by the assignment.
+
+The SCRUM-58 visual correction pass compared the source images for the four
+priority provision pages and all 10 pages with OCR confidence below 80. OCR
+text was corrected on LUAT67_2025 p7, TT26_2015 p2, TT111_2013 p34, and
+ND123_2020 pp. 13 and 113. Page 113 includes the invoice table formulas
+`7 = 4 x 5`, `8 = 7 x 6`, and `9 = 7 + 8`. The correction evidence and
+source/text hashes are in `../scrum58_ocr_verification_v1.md`. These five pages
+remain `pending_human_review`, assigned to Nguyen Gia Quy; no human approval is
+implied. The other nine low-confidence form/appendix pages were visually
+inspected but not reconstructed from linear OCR and also remain pending.
+The latest automated recheck reports 514 matches and five expected text
+differences on the corrected pages because the second-pass OCR output is not
+manually corrected. The CSV's original-text hashes match the corrected handoff
+text hashes for all five pages; the differences do not signify unreviewed
+changes to source PDFs.
 
 ## Registry batch validation
 
