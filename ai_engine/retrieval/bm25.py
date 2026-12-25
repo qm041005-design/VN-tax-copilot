@@ -52,6 +52,7 @@ def recommend_limit(query: str) -> int:
                   or MULTI_PROVISION_QUERY.search(normalized)) else 5
 
 
+
 def query_references(query: str) -> tuple[set[str], dict[str, set[str]]]:
     query = normalize("NFC", query)
     identifiers = {canonical_identifier(match.group()) for match in IDENTIFIER_PATTERN.finditer(query)}
