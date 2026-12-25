@@ -1,0 +1,4717 @@
+{
+  "generated_at_utc": "2026-12-25T11:09:29.502444+00:00",
+  "git_revision": "8b8be49",
+  "db_backend": "isolated_sqlite_from_snapshot_v2.2",
+  "snapshot": {
+    "snapshot_file": "data_pipeline/local_data/snapshots/snapshot_v2.2.json",
+    "snapshot_sha256_lf": "4ac2d7769dfb05e1d448e7951b11dc842d70bd2a24eaaccef5ea6ba6585c8d42",
+    "documents": 12,
+    "chunks": 2028,
+    "applicability_rules": 2,
+    "document_breakdown": [
+      {
+        "doc_code": "109/2025/QH15",
+        "doc_type": "LUAT",
+        "hierarchy_level": 1,
+        "effective_date": "2026-07-01",
+        "expiry_date": null,
+        "chunk_count": 156
+      },
+      {
+        "doc_code": "48/2024/QH15",
+        "doc_type": "LUAT",
+        "hierarchy_level": 1,
+        "effective_date": "2025-07-01",
+        "expiry_date": null,
+        "chunk_count": 151
+      },
+      {
+        "doc_code": "67/2025/QH15",
+        "doc_type": "LUAT",
+        "hierarchy_level": 1,
+        "effective_date": "2025-10-01",
+        "expiry_date": null,
+        "chunk_count": 171
+      },
+      {
+        "doc_code": "123/2020/NĐ-CP",
+        "doc_type": "NGHI_DINH",
+        "hierarchy_level": 2,
+        "effective_date": "2022-07-01",
+        "expiry_date": null,
+        "chunk_count": 392
+      },
+      {
+        "doc_code": "70/2025/NĐ-CP",
+        "doc_type": "NGHI_DINH",
+        "hierarchy_level": 2,
+        "effective_date": "2025-06-01",
+        "expiry_date": null,
+        "chunk_count": 82
+      },
+      {
+        "doc_code": "111/2013/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2013-10-01",
+        "expiry_date": "2026-07-01",
+        "chunk_count": 217
+      },
+      {
+        "doc_code": "219/2013/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2014-01-01",
+        "expiry_date": "2025-07-01",
+        "chunk_count": 226
+      },
+      {
+        "doc_code": "26/2015/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2015-01-01",
+        "expiry_date": null,
+        "chunk_count": 61
+      },
+      {
+        "doc_code": "78/2014/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2014-08-02",
+        "expiry_date": "2026-03-12",
+        "chunk_count": 180
+      },
+      {
+        "doc_code": "96/2015/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2015-08-06",
+        "expiry_date": "2026-03-12",
+        "chunk_count": 40
+      },
+      {
+        "doc_code": "181/2025/NĐ-CP",
+        "doc_type": "NGHI_DINH",
+        "hierarchy_level": 2,
+        "effective_date": "2025-07-01",
+        "expiry_date": null,
+        "chunk_count": 283
+      },
+      {
+        "doc_code": "69/2025/TT-BTC",
+        "doc_type": "THONG_TU",
+        "hierarchy_level": 3,
+        "effective_date": "2025-07-01",
+        "expiry_date": null,
+        "chunk_count": 69
+      }
+    ]
+  },
+  "benchmark_29": {
+    "top5": {
+      "matched_evidence": 38,
+      "required_evidence": 38,
+      "micro_recall": 1.0,
+      "macro_recall": 1.0,
+      "failure_counts": {
+        "retrieved": 38
+      },
+      "selected_limit_counts": {
+        "5": 29
+      },
+      "latency_samples": 87,
+      "median_ms": 28.42,
+      "p95_ms": 97.93,
+      "char_totals": {
+        "assessor_chars": 170175,
+        "synthesis_chars": 255173
+      },
+      "token_totals": {
+        "assessor_input": 56582,
+        "synthesis_input": 79668,
+        "combined_input": 136250
+      },
+      "cases": [
+        {
+          "case_id": "SCRUM50-ACC-01",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1020,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 52.11,
+          "p95_ms": 53.21,
+          "top_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K1::Pc",
+            "48/2024/QH15::D9::K1::Pd",
+            "48/2024/QH15::D9::K1::Pb",
+            "48/2024/QH15::D9::K2::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1860,
+            "synthesis_input_tokens": 2715,
+            "combined_input_tokens": 4575
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-02",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2025-08",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1020,
+          "returned_count": 5,
+          "matched_evidence": 5,
+          "required_evidence": 5,
+          "median_ms": 68.49,
+          "p95_ms": 79.47,
+          "top_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0",
+            "48/2024/QH15::D14::K4::P0",
+            "48/2024/QH15::D14::K2::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "status": "retrieved",
+              "best_rank": 5
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "status": "retrieved",
+              "best_rank": 4
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1586,
+            "synthesis_input_tokens": 2442,
+            "combined_input_tokens": 4028
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-03",
+          "case_type": "acceptance",
+          "category": "TNCN",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 24.84,
+          "p95_ms": 24.94,
+          "top_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1701,
+            "synthesis_input_tokens": 2556,
+            "combined_input_tokens": 4257
+          }
+        },
+        {
+          "case_id": "SCRUM50-AT05-BEFORE-2026-07",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": "2025",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 210,
+          "returned_count": 5,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 16.95,
+          "p95_ms": 21.78,
+          "top_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "SCRUM50-AT05-ON-2026-07-01",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": null,
+          "as_of": "2026-07-01",
+          "effective_limit": 5,
+          "candidate_count": 156,
+          "returned_count": 5,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 10.05,
+          "p95_ms": 10.24,
+          "top_ids": [
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "109/2025/QH15::D2::K2::Pa"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "VN-TAX-001",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 59.71,
+          "p95_ms": 144.22,
+          "top_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1683,
+            "synthesis_input_tokens": 2538,
+            "combined_input_tokens": 4221
+          }
+        },
+        {
+          "case_id": "VN-TAX-002",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 64.56,
+          "p95_ms": 72.49,
+          "top_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "181/2025/NĐ-CP::D17::K5::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1637,
+            "synthesis_input_tokens": 2492,
+            "combined_input_tokens": 4129
+          }
+        },
+        {
+          "case_id": "VN-TAX-003",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 79.66,
+          "p95_ms": 112.37,
+          "top_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2062,
+            "synthesis_input_tokens": 2917,
+            "combined_input_tokens": 4979
+          }
+        },
+        {
+          "case_id": "VN-TAX-004",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 97.93,
+          "p95_ms": 144.94,
+          "top_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 5
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1612,
+            "synthesis_input_tokens": 2467,
+            "combined_input_tokens": 4079
+          }
+        },
+        {
+          "case_id": "VN-TAX-005",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 80.07,
+          "p95_ms": 84.68,
+          "top_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1687,
+            "synthesis_input_tokens": 2542,
+            "combined_input_tokens": 4229
+          }
+        },
+        {
+          "case_id": "VN-TAX-006",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 79.15,
+          "p95_ms": 115.22,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1496,
+            "synthesis_input_tokens": 2351,
+            "combined_input_tokens": 3847
+          }
+        },
+        {
+          "case_id": "VN-TAX-007",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 63.51,
+          "p95_ms": 65.73,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 4037,
+            "synthesis_input_tokens": 4892,
+            "combined_input_tokens": 8929
+          }
+        },
+        {
+          "case_id": "VN-TAX-008",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 66.15,
+          "p95_ms": 80.81,
+          "top_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1789,
+            "synthesis_input_tokens": 2644,
+            "combined_input_tokens": 4433
+          }
+        },
+        {
+          "case_id": "VN-TAX-009",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.65,
+          "p95_ms": 28.42,
+          "top_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1558,
+            "synthesis_input_tokens": 2413,
+            "combined_input_tokens": 3971
+          }
+        },
+        {
+          "case_id": "VN-TAX-010",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 24.09,
+          "p95_ms": 32.25,
+          "top_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1784,
+            "synthesis_input_tokens": 2639,
+            "combined_input_tokens": 4423
+          }
+        },
+        {
+          "case_id": "VN-TAX-011",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 26.06,
+          "p95_ms": 29.62,
+          "top_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2004,
+            "synthesis_input_tokens": 2859,
+            "combined_input_tokens": 4863
+          }
+        },
+        {
+          "case_id": "VN-TAX-012",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 25.36,
+          "p95_ms": 40.0,
+          "top_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1781,
+            "synthesis_input_tokens": 2636,
+            "combined_input_tokens": 4417
+          }
+        },
+        {
+          "case_id": "VN-TAX-013",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.9,
+          "p95_ms": 29.81,
+          "top_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 3358,
+            "synthesis_input_tokens": 4213,
+            "combined_input_tokens": 7571
+          }
+        },
+        {
+          "case_id": "VN-TAX-014",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 23.83,
+          "p95_ms": 28.59,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D13::K4::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1578,
+            "synthesis_input_tokens": 2433,
+            "combined_input_tokens": 4011
+          }
+        },
+        {
+          "case_id": "VN-TAX-015",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 30.07,
+          "p95_ms": 33.94,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2559,
+            "synthesis_input_tokens": 3414,
+            "combined_input_tokens": 5973
+          }
+        },
+        {
+          "case_id": "VN-TAX-016",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 19.39,
+          "p95_ms": 24.68,
+          "top_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1598,
+            "synthesis_input_tokens": 2453,
+            "combined_input_tokens": 4051
+          }
+        },
+        {
+          "case_id": "VN-TAX-017",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 22.73,
+          "p95_ms": 83.02,
+          "top_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1467,
+            "synthesis_input_tokens": 2322,
+            "combined_input_tokens": 3789
+          }
+        },
+        {
+          "case_id": "VN-TAX-018",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 25.35,
+          "p95_ms": 34.2,
+          "top_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2654,
+            "synthesis_input_tokens": 3509,
+            "combined_input_tokens": 6163
+          }
+        },
+        {
+          "case_id": "VN-TAX-019",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 21.73,
+          "p95_ms": 32.04,
+          "top_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2530,
+            "synthesis_input_tokens": 3385,
+            "combined_input_tokens": 5915
+          }
+        },
+        {
+          "case_id": "VN-TAX-020",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 22.47,
+          "p95_ms": 43.17,
+          "top_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1710,
+            "synthesis_input_tokens": 2565,
+            "combined_input_tokens": 4275
+          }
+        },
+        {
+          "case_id": "VN-TAX-021",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.31,
+          "p95_ms": 29.78,
+          "top_ids": [
+            "109/2025/QH15::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0",
+            "109/2025/QH15::D14::K1::P0",
+            "111/2013/TT-BTC::D14::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1588,
+            "synthesis_input_tokens": 2443,
+            "combined_input_tokens": 4031
+          }
+        },
+        {
+          "case_id": "VN-TAX-022",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 22.68,
+          "p95_ms": 25.13,
+          "top_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 4157,
+            "synthesis_input_tokens": 5012,
+            "combined_input_tokens": 9169
+          }
+        },
+        {
+          "case_id": "VN-TAX-023",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 22.82,
+          "p95_ms": 29.93,
+          "top_ids": [
+            "109/2025/QH15::D15::K1::P0",
+            "109/2025/QH15::D15::K2::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1817,
+            "synthesis_input_tokens": 2672,
+            "combined_input_tokens": 4489
+          }
+        },
+        {
+          "case_id": "VN-TAX-024",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 22.16,
+          "p95_ms": 26.25,
+          "top_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 3289,
+            "synthesis_input_tokens": 4144,
+            "combined_input_tokens": 7433
+          }
+        }
+      ]
+    },
+    "top10": {
+      "matched_evidence": 38,
+      "required_evidence": 38,
+      "micro_recall": 1.0,
+      "macro_recall": 1.0,
+      "failure_counts": {
+        "retrieved": 38
+      },
+      "selected_limit_counts": {
+        "10": 29
+      },
+      "latency_samples": 87,
+      "median_ms": 28.9,
+      "p95_ms": 75.9,
+      "char_totals": {
+        "assessor_chars": 355862,
+        "synthesis_chars": 440860
+      },
+      "token_totals": {
+        "assessor_input": 117683,
+        "synthesis_input": 140769,
+        "combined_input": 258452
+      },
+      "cases": [
+        {
+          "case_id": "SCRUM50-ACC-01",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1020,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 52.94,
+          "p95_ms": 54.99,
+          "top_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K1::Pc",
+            "48/2024/QH15::D9::K1::Pd",
+            "48/2024/QH15::D9::K1::Pb",
+            "48/2024/QH15::D9::K2::Pa",
+            "48/2024/QH15::D9::K2::Pd",
+            "48/2024/QH15::D9::K2::Pl",
+            "48/2024/QH15::D9::K3::P0",
+            "48/2024/QH15::D9::K2::Pi",
+            "48/2024/QH15::D9::K6::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2967,
+            "synthesis_input_tokens": 3822,
+            "combined_input_tokens": 6789
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-02",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2025-08",
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1020,
+          "returned_count": 10,
+          "matched_evidence": 5,
+          "required_evidence": 5,
+          "median_ms": 70.24,
+          "p95_ms": 75.9,
+          "top_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0",
+            "48/2024/QH15::D14::K4::P0",
+            "48/2024/QH15::D14::K2::Pb",
+            "48/2024/QH15::D14::K1::Pb",
+            "48/2024/QH15::D14::K2::Pc",
+            "48/2024/QH15::D14::K1::Pc",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D14::K1::Pđ"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "status": "retrieved",
+              "best_rank": 5
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "status": "retrieved",
+              "best_rank": 4
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3342,
+            "synthesis_input_tokens": 4198,
+            "combined_input_tokens": 7540
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-03",
+          "case_type": "acceptance",
+          "category": "TNCN",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 23.93,
+          "p95_ms": 27.3,
+          "top_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D8::K1::P0",
+            "109/2025/QH15::D5::K2::Pc",
+            "109/2025/QH15::D5::K2::Pa",
+            "109/2025/QH15::D5::K2::Pb",
+            "109/2025/QH15::D21::K0::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2854,
+            "synthesis_input_tokens": 3709,
+            "combined_input_tokens": 6563
+          }
+        },
+        {
+          "case_id": "SCRUM50-AT05-BEFORE-2026-07",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": "2025",
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 210,
+          "returned_count": 10,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 23.48,
+          "p95_ms": 33.83,
+          "top_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0",
+            "111/2013/TT-BTC::D30::K4::P0",
+            "111/2013/TT-BTC::D11::K1::Pc",
+            "111/2013/TT-BTC::D30::K5::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D9::K1::Ph"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "SCRUM50-AT05-ON-2026-07-01",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": null,
+          "as_of": "2026-07-01",
+          "effective_limit": 10,
+          "candidate_count": 156,
+          "returned_count": 10,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 12.3,
+          "p95_ms": 14.74,
+          "top_ids": [
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "109/2025/QH15::D2::K2::Pa",
+            "109/2025/QH15::D10::K4::Pb",
+            "109/2025/QH15::D4::K8::P0",
+            "109/2025/QH15::D20::K2::P0",
+            "109/2025/QH15::D5::K4::P0",
+            "109/2025/QH15::D5::K2::Pc"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "VN-TAX-001",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 61.0,
+          "p95_ms": 61.91,
+          "top_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D5::K8::P0",
+            "48/2024/QH15::D14::K1::Pg",
+            "48/2024/QH15::D5::K12::P0",
+            "48/2024/QH15::D15::K2::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3417,
+            "synthesis_input_tokens": 4272,
+            "combined_input_tokens": 7689
+          }
+        },
+        {
+          "case_id": "VN-TAX-002",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 65.1,
+          "p95_ms": 69.83,
+          "top_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "181/2025/NĐ-CP::D17::K5::P0",
+            "48/2024/QH15::D9::K1::Pc",
+            "181/2025/NĐ-CP::D17::K3::Pd",
+            "48/2024/QH15::D5::K26::Pđ",
+            "181/2025/NĐ-CP::D28::K5::P0",
+            "181/2025/NĐ-CP::D17::K3::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3799,
+            "synthesis_input_tokens": 4654,
+            "combined_input_tokens": 8453
+          }
+        },
+        {
+          "case_id": "VN-TAX-003",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 83.76,
+          "p95_ms": 128.71,
+          "top_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa",
+            "219/2013/TT-BTC::D14::K4::Pb",
+            "219/2013/TT-BTC::D4::K19::Pđ",
+            "219/2013/TT-BTC::D3::K5::P0",
+            "219/2013/TT-BTC::D14::K1::P0",
+            "181/2025/NĐ-CP::D23::K12::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 5355,
+            "synthesis_input_tokens": 6210,
+            "combined_input_tokens": 11565
+          }
+        },
+        {
+          "case_id": "VN-TAX-004",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 67.02,
+          "p95_ms": 71.2,
+          "top_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0",
+            "48/2024/QH15::D4::K6::P0",
+            "181/2025/NĐ-CP::D28::K1::P0",
+            "181/2025/NĐ-CP::D3::K2::Pb",
+            "181/2025/NĐ-CP::D27::K3::Pr",
+            "181/2025/NĐ-CP::D27::K3::Pl"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 5
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 4555,
+            "synthesis_input_tokens": 5410,
+            "combined_input_tokens": 9965
+          }
+        },
+        {
+          "case_id": "VN-TAX-005",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 67.75,
+          "p95_ms": 81.67,
+          "top_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0",
+            "48/2024/QH15::D5::K1::P0",
+            "48/2024/QH15::D5::K23::P0",
+            "48/2024/QH15::D5::K22::P0",
+            "123/2020/NĐ-CP::D5::K1::Pa",
+            "219/2013/TT-BTC::D5::K7::Pd"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2750,
+            "synthesis_input_tokens": 3605,
+            "combined_input_tokens": 6355
+          }
+        },
+        {
+          "case_id": "VN-TAX-006",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 63.73,
+          "p95_ms": 70.23,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb",
+            "48/2024/QH15::D5::K9::Ph",
+            "48/2024/QH15::D5::K9::Pc",
+            "48/2024/QH15::D5::K9::Pg",
+            "48/2024/QH15::D5::K26::Pđ",
+            "48/2024/QH15::D5::K26::Pd"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2690,
+            "synthesis_input_tokens": 3545,
+            "combined_input_tokens": 6235
+          }
+        },
+        {
+          "case_id": "VN-TAX-007",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 63.31,
+          "p95_ms": 66.62,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb",
+            "48/2024/QH15::D5::K9::Pa",
+            "181/2025/NĐ-CP::D4::K4::Pa",
+            "181/2025/NĐ-CP::D4::K4::Pđ",
+            "219/2013/TT-BTC::D5::K3::P0",
+            "70/2025/NĐ-CP::D1::K6::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 6629,
+            "synthesis_input_tokens": 7484,
+            "combined_input_tokens": 14113
+          }
+        },
+        {
+          "case_id": "VN-TAX-008",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 61.88,
+          "p95_ms": 113.97,
+          "top_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0",
+            "219/2013/TT-BTC::D10::K10::P0",
+            "181/2025/NĐ-CP::D19::K6::P0",
+            "48/2024/QH15::D9::K2::Pg",
+            "219/2013/TT-BTC::D4::K7::P0",
+            "26/2015/TT-BTC::D4::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3415,
+            "synthesis_input_tokens": 4270,
+            "combined_input_tokens": 7685
+          }
+        },
+        {
+          "case_id": "VN-TAX-009",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 25.42,
+          "p95_ms": 31.12,
+          "top_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0",
+            "67/2025/QH15::D18::K4::P0",
+            "67/2025/QH15::D18::K3::Pd",
+            "67/2025/QH15::D18::K3::Pb",
+            "67/2025/QH15::D18::K3::Pa",
+            "67/2025/QH15::D15::K4::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2960,
+            "synthesis_input_tokens": 3815,
+            "combined_input_tokens": 6775
+          }
+        },
+        {
+          "case_id": "VN-TAX-010",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 25.01,
+          "p95_ms": 37.84,
+          "top_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0",
+            "96/2015/TT-BTC::D10::K5::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "96/2015/TT-BTC::D10::K3::Pđ",
+            "96/2015/TT-BTC::D10::K1::P0",
+            "96/2015/TT-BTC::D10::K4::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3926,
+            "synthesis_input_tokens": 4781,
+            "combined_input_tokens": 8707
+          }
+        },
+        {
+          "case_id": "VN-TAX-011",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.32,
+          "p95_ms": 37.92,
+          "top_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa",
+            "67/2025/QH15::D18::K3::Pb",
+            "67/2025/QH15::D9::K2::Pk",
+            "96/2015/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D2::K3::Pa",
+            "67/2025/QH15::D10::K4::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3940,
+            "synthesis_input_tokens": 4795,
+            "combined_input_tokens": 8735
+          }
+        },
+        {
+          "case_id": "VN-TAX-012",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.29,
+          "p95_ms": 32.31,
+          "top_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "78/2014/TT-BTC::D19::K2::P0",
+            "96/2015/TT-BTC::D11::K2::Pc",
+            "78/2014/TT-BTC::D17::K2::P0",
+            "78/2014/TT-BTC::D11::K2::P0",
+            "78/2014/TT-BTC::D17::K3::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 4570,
+            "synthesis_input_tokens": 5425,
+            "combined_input_tokens": 9995
+          }
+        },
+        {
+          "case_id": "VN-TAX-013",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.64,
+          "p95_ms": 30.2,
+          "top_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0",
+            "96/2015/TT-BTC::D9::K0::P0",
+            "67/2025/QH15::D3::K4::P0",
+            "78/2014/TT-BTC::D11::K1::P0",
+            "78/2014/TT-BTC::D10::K2::P0",
+            "67/2025/QH15::D3::K5::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 5041,
+            "synthesis_input_tokens": 5896,
+            "combined_input_tokens": 10937
+          }
+        },
+        {
+          "case_id": "VN-TAX-014",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 24.46,
+          "p95_ms": 24.71,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D13::K4::Pc",
+            "67/2025/QH15::D9::K3::P0",
+            "67/2025/QH15::D14::K6::Pc",
+            "67/2025/QH15::D13::K2::Pc",
+            "67/2025/QH15::D4::K14::Pc",
+            "67/2025/QH15::D9::K2::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2664,
+            "synthesis_input_tokens": 3519,
+            "combined_input_tokens": 6183
+          }
+        },
+        {
+          "case_id": "VN-TAX-015",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 373,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 25.54,
+          "p95_ms": 27.02,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg",
+            "78/2014/TT-BTC::D13::K0::P0",
+            "67/2025/QH15::D18::K2::P0",
+            "78/2014/TT-BTC::D6::K2::Pb",
+            "78/2014/TT-BTC::D6::K2::Pb",
+            "78/2014/TT-BTC::D14::K2::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 10142,
+            "synthesis_input_tokens": 10997,
+            "combined_input_tokens": 21139
+          }
+        },
+        {
+          "case_id": "VN-TAX-016",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 20.91,
+          "p95_ms": 28.9,
+          "top_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "109/2025/QH15::D4::K20::P0",
+            "109/2025/QH15::D2::K2::Pb",
+            "109/2025/QH15::D7::K3::Pđ",
+            "109/2025/QH15::D10::K4::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2859,
+            "synthesis_input_tokens": 3714,
+            "combined_input_tokens": 6573
+          }
+        },
+        {
+          "case_id": "VN-TAX-017",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 21.87,
+          "p95_ms": 30.29,
+          "top_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D4::K14::P0",
+            "109/2025/QH15::D4::K17::P0",
+            "109/2025/QH15::D4::K8::P0",
+            "111/2013/TT-BTC::D4::K2::P0",
+            "109/2025/QH15::D4::K11::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2531,
+            "synthesis_input_tokens": 3386,
+            "combined_input_tokens": 5917
+          }
+        },
+        {
+          "case_id": "VN-TAX-018",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 23.08,
+          "p95_ms": 30.2,
+          "top_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb",
+            "111/2013/TT-BTC::D2::K2::Pg",
+            "111/2013/TT-BTC::D2::K7::Pa",
+            "111/2013/TT-BTC::D25::K1::Pi",
+            "111/2013/TT-BTC::D3::K1::Pp",
+            "111/2013/TT-BTC::D7::K5::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 6761,
+            "synthesis_input_tokens": 7616,
+            "combined_input_tokens": 14377
+          }
+        },
+        {
+          "case_id": "VN-TAX-019",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 20.84,
+          "p95_ms": 29.89,
+          "top_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "111/2013/TT-BTC::D8::K1::Pb",
+            "111/2013/TT-BTC::D2::K3::Pđ",
+            "109/2025/QH15::D4::K16::P0",
+            "111/2013/TT-BTC::D28::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 7922,
+            "synthesis_input_tokens": 8777,
+            "combined_input_tokens": 16699
+          }
+        },
+        {
+          "case_id": "VN-TAX-020",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 31.14,
+          "p95_ms": 32.35,
+          "top_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0",
+            "111/2013/TT-BTC::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K4::P0",
+            "109/2025/QH15::D13::K4::P0",
+            "111/2013/TT-BTC::D2::K4::Pb",
+            "109/2025/QH15::D23::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2880,
+            "synthesis_input_tokens": 3735,
+            "combined_input_tokens": 6615
+          }
+        },
+        {
+          "case_id": "VN-TAX-021",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.5,
+          "p95_ms": 32.04,
+          "top_ids": [
+            "109/2025/QH15::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0",
+            "109/2025/QH15::D14::K1::P0",
+            "111/2013/TT-BTC::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K4::P0",
+            "109/2025/QH15::D14::K3::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D11::K1::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 2727,
+            "synthesis_input_tokens": 3582,
+            "combined_input_tokens": 6309
+          }
+        },
+        {
+          "case_id": "VN-TAX-022",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.44,
+          "p95_ms": 25.71,
+          "top_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ",
+            "109/2025/QH15::D28::K3::P0",
+            "111/2013/TT-BTC::D11::K1::Pc",
+            "111/2013/TT-BTC::D12::K1::Pa",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D2::K4::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 6007,
+            "synthesis_input_tokens": 6862,
+            "combined_input_tokens": 12869
+          }
+        },
+        {
+          "case_id": "VN-TAX-023",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 22.81,
+          "p95_ms": 28.5,
+          "top_ids": [
+            "109/2025/QH15::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd",
+            "111/2013/TT-BTC::D15::K1::Pb",
+            "111/2013/TT-BTC::D15::K1::Pc",
+            "111/2013/TT-BTC::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K4::P0",
+            "111/2013/TT-BTC::D15::K3::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "109/2025/QH15::D15::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 10
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 5011,
+            "synthesis_input_tokens": 5866,
+            "combined_input_tokens": 10877
+          }
+        },
+        {
+          "case_id": "VN-TAX-024",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.7,
+          "p95_ms": 32.13,
+          "top_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe",
+            "111/2013/TT-BTC::D2::K5::Pb",
+            "111/2013/TT-BTC::D12::K1::Pa",
+            "111/2013/TT-BTC::D2::K1::Pc",
+            "111/2013/TT-BTC::D24::K1::Pb",
+            "111/2013/TT-BTC::D3::K1::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 5969,
+            "synthesis_input_tokens": 6824,
+            "combined_input_tokens": 12793
+          }
+        }
+      ]
+    },
+    "adaptive": {
+      "matched_evidence": 38,
+      "required_evidence": 38,
+      "micro_recall": 1.0,
+      "macro_recall": 1.0,
+      "failure_counts": {
+        "retrieved": 38
+      },
+      "selected_limit_counts": {
+        "5": 26,
+        "10": 3
+      },
+      "latency_samples": 87,
+      "median_ms": 29.09,
+      "p95_ms": 87.78,
+      "char_totals": {
+        "assessor_chars": 195489,
+        "synthesis_chars": 280487
+      },
+      "token_totals": {
+        "assessor_input": 64475,
+        "synthesis_input": 87561,
+        "combined_input": 152036
+      },
+      "cases": [
+        {
+          "case_id": "SCRUM50-ACC-01",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1020,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 52.5,
+          "p95_ms": 53.81,
+          "top_ids": [
+            "48/2024/QH15::D9::K1::Pa",
+            "48/2024/QH15::D9::K1::Pc",
+            "48/2024/QH15::D9::K1::Pd",
+            "48/2024/QH15::D9::K1::Pb",
+            "48/2024/QH15::D9::K2::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A1-D9-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1860,
+            "synthesis_input_tokens": 2715,
+            "combined_input_tokens": 4575
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-02",
+          "case_type": "acceptance",
+          "category": "VAT",
+          "tax_period": "2025-08",
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1020,
+          "returned_count": 10,
+          "matched_evidence": 5,
+          "required_evidence": 5,
+          "median_ms": 69.6,
+          "p95_ms": 129.78,
+          "top_ids": [
+            "48/2024/QH15::D14::K2::Pa",
+            "48/2024/QH15::D14::K1::Pa",
+            "48/2024/QH15::D14::K3::P0",
+            "48/2024/QH15::D14::K4::P0",
+            "48/2024/QH15::D14::K2::Pb",
+            "48/2024/QH15::D14::K1::Pb",
+            "48/2024/QH15::D14::K2::Pc",
+            "48/2024/QH15::D14::K1::Pc",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D14::K1::Pđ"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A2-K1-Pa",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "A2-K2-Pa",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A2-K2-Pb",
+              "status": "retrieved",
+              "best_rank": 5
+            },
+            {
+              "evidence_id": "A2-K3-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "A2-K4-P0",
+              "status": "retrieved",
+              "best_rank": 4
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 3342,
+            "synthesis_input_tokens": 4198,
+            "combined_input_tokens": 7540
+          }
+        },
+        {
+          "case_id": "SCRUM50-ACC-03",
+          "case_type": "acceptance",
+          "category": "TNCN",
+          "tax_period": "2026",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 31.69,
+          "p95_ms": 32.54,
+          "top_ids": [
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K2::P0",
+            "109/2025/QH15::D29::K4::P0",
+            "109/2025/QH15::D6::K0::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "A3-K1-P0",
+              "status": "retrieved",
+              "best_rank": 1
+            },
+            {
+              "evidence_id": "A3-K2-P0",
+              "status": "retrieved",
+              "best_rank": 3
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1701,
+            "synthesis_input_tokens": 2556,
+            "combined_input_tokens": 4257
+          }
+        },
+        {
+          "case_id": "SCRUM50-AT05-BEFORE-2026-07",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": "2025",
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 210,
+          "returned_count": 5,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 15.11,
+          "p95_ms": 21.33,
+          "top_ids": [
+            "111/2013/TT-BTC::D29::K1::P0",
+            "111/2013/TT-BTC::D29::K2::P0",
+            "111/2013/TT-BTC::D20::K3::Pa",
+            "111/2013/TT-BTC::D30::K2::P0",
+            "111/2013/TT-BTC::D30::K7::P0"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "SCRUM50-AT05-ON-2026-07-01",
+          "case_type": "filter_check",
+          "category": "TNCN",
+          "tax_period": null,
+          "as_of": "2026-07-01",
+          "effective_limit": 5,
+          "candidate_count": 156,
+          "returned_count": 5,
+          "matched_evidence": 0,
+          "required_evidence": 0,
+          "median_ms": 9.98,
+          "p95_ms": 10.6,
+          "top_ids": [
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0",
+            "109/2025/QH15::D28::K4::P0",
+            "109/2025/QH15::D2::K2::Pa"
+          ],
+          "evidence": [],
+          "tokens": null
+        },
+        {
+          "case_id": "VN-TAX-001",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 87.78,
+          "p95_ms": 98.27,
+          "top_ids": [
+            "48/2024/QH15::D5::K15::P0",
+            "48/2024/QH15::D15::K5::P0",
+            "48/2024/QH15::D14::K1::Pd",
+            "48/2024/QH15::D11::K2::Pc",
+            "48/2024/QH15::D5::K17::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1683,
+            "synthesis_input_tokens": 2538,
+            "combined_input_tokens": 4221
+          }
+        },
+        {
+          "case_id": "VN-TAX-002",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 71.93,
+          "p95_ms": 106.87,
+          "top_ids": [
+            "48/2024/QH15::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "181/2025/NĐ-CP::D17::K5::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1637,
+            "synthesis_input_tokens": 2492,
+            "combined_input_tokens": 4129
+          }
+        },
+        {
+          "case_id": "VN-TAX-003",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 76.03,
+          "p95_ms": 83.36,
+          "top_ids": [
+            "219/2013/TT-BTC::D2::K0::P0",
+            "48/2024/QH15::D3::K0::P0",
+            "69/2025/TT-BTC::D9::K3::Pa",
+            "69/2025/TT-BTC::D9::K3::Pb",
+            "26/2015/TT-BTC::D1::K9::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2062,
+            "synthesis_input_tokens": 2917,
+            "combined_input_tokens": 4979
+          }
+        },
+        {
+          "case_id": "VN-TAX-004",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 1244,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 81.19,
+          "p95_ms": 128.87,
+          "top_ids": [
+            "48/2024/QH15::D4::K1::P0",
+            "48/2024/QH15::D4::K2::P0",
+            "48/2024/QH15::D4::K3::P0",
+            "48/2024/QH15::D4::K4::P0",
+            "48/2024/QH15::D4::K5::P0",
+            "48/2024/QH15::D4::K6::P0",
+            "181/2025/NĐ-CP::D28::K1::P0",
+            "181/2025/NĐ-CP::D3::K2::Pb",
+            "181/2025/NĐ-CP::D27::K3::Pr",
+            "181/2025/NĐ-CP::D27::K3::Pl"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 5
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 4555,
+            "synthesis_input_tokens": 5410,
+            "combined_input_tokens": 9965
+          }
+        },
+        {
+          "case_id": "VN-TAX-005",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 63.66,
+          "p95_ms": 82.26,
+          "top_ids": [
+            "48/2024/QH15::D5::K4::P0",
+            "219/2013/TT-BTC::D5::K4::P0",
+            "48/2024/QH15::D5::K21::P0",
+            "48/2024/QH15::D5::K9::Pd",
+            "26/2015/TT-BTC::D5::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1687,
+            "synthesis_input_tokens": 2542,
+            "combined_input_tokens": 4229
+          }
+        },
+        {
+          "case_id": "VN-TAX-006",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 66.02,
+          "p95_ms": 70.04,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pđ",
+            "48/2024/QH15::D5::K9::Pd",
+            "48/2024/QH15::D5::K9::Pe",
+            "48/2024/QH15::D5::K9::Pa",
+            "48/2024/QH15::D5::K9::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1496,
+            "synthesis_input_tokens": 2351,
+            "combined_input_tokens": 3847
+          }
+        },
+        {
+          "case_id": "VN-TAX-007",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 62.53,
+          "p95_ms": 69.88,
+          "top_ids": [
+            "48/2024/QH15::D5::K9::Pb",
+            "181/2025/NĐ-CP::D4::K4::Pb",
+            "26/2015/TT-BTC::D1::K3::P0",
+            "219/2013/TT-BTC::D4::K8::Pa",
+            "219/2013/TT-BTC::D4::K8::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 4037,
+            "synthesis_input_tokens": 4892,
+            "combined_input_tokens": 8929
+          }
+        },
+        {
+          "case_id": "VN-TAX-008",
+          "case_type": "pilot",
+          "category": "VAT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 1244,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 60.87,
+          "p95_ms": 62.9,
+          "top_ids": [
+            "48/2024/QH15::D5::K6::P0",
+            "219/2013/TT-BTC::D4::K3::P0",
+            "219/2013/TT-BTC::D10::K4::P0",
+            "48/2024/QH15::D9::K2::Pc",
+            "181/2025/NĐ-CP::D19::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1789,
+            "synthesis_input_tokens": 2644,
+            "combined_input_tokens": 4433
+          }
+        },
+        {
+          "case_id": "VN-TAX-009",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.0,
+          "p95_ms": 29.09,
+          "top_ids": [
+            "67/2025/QH15::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1558,
+            "synthesis_input_tokens": 2413,
+            "combined_input_tokens": 3971
+          }
+        },
+        {
+          "case_id": "VN-TAX-010",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 30.61,
+          "p95_ms": 78.65,
+          "top_ids": [
+            "78/2014/TT-BTC::D10::K1::P0",
+            "67/2025/QH15::D10::K3::P0",
+            "67/2025/QH15::D10::K2::P0",
+            "96/2015/TT-BTC::D10::K4::Pc",
+            "67/2025/QH15::D10::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1784,
+            "synthesis_input_tokens": 2639,
+            "combined_input_tokens": 4423
+          }
+        },
+        {
+          "case_id": "VN-TAX-011",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.25,
+          "p95_ms": 34.07,
+          "top_ids": [
+            "67/2025/QH15::D10::K4::Pa",
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D9::K2::Pi",
+            "78/2014/TT-BTC::D18::K3::Pb",
+            "78/2014/TT-BTC::D2::K1::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2004,
+            "synthesis_input_tokens": 2859,
+            "combined_input_tokens": 4863
+          }
+        },
+        {
+          "case_id": "VN-TAX-012",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.28,
+          "p95_ms": 31.25,
+          "top_ids": [
+            "78/2014/TT-BTC::D11::K3::P0",
+            "67/2025/QH15::D10::K4::Pb",
+            "67/2025/QH15::D10::K4::Pa",
+            "67/2025/QH15::D6::K0::P0",
+            "67/2025/QH15::D10::K3::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1781,
+            "synthesis_input_tokens": 2636,
+            "combined_input_tokens": 4417
+          }
+        },
+        {
+          "case_id": "VN-TAX-013",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.52,
+          "p95_ms": 28.86,
+          "top_ids": [
+            "78/2014/TT-BTC::D3::K1::P0",
+            "67/2025/QH15::D11::K1::P0",
+            "96/2015/TT-BTC::D1::K0::P0",
+            "67/2025/QH15::D17::K2::P0",
+            "78/2014/TT-BTC::D13::K0::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 3358,
+            "synthesis_input_tokens": 4213,
+            "combined_input_tokens": 7571
+          }
+        },
+        {
+          "case_id": "VN-TAX-014",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 23.59,
+          "p95_ms": 23.8,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D11::K2::Pa",
+            "67/2025/QH15::D11::K1::P0",
+            "67/2025/QH15::D13::K4::Pc"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 2
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1578,
+            "synthesis_input_tokens": 2433,
+            "combined_input_tokens": 4011
+          }
+        },
+        {
+          "case_id": "VN-TAX-015",
+          "case_type": "pilot",
+          "category": "CIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 373,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.13,
+          "p95_ms": 31.65,
+          "top_ids": [
+            "67/2025/QH15::D11::K2::Pc",
+            "78/2014/TT-BTC::D8::K1::Pa",
+            "78/2014/TT-BTC::D3::K5::P0",
+            "67/2025/QH15::D11::K2::Pb",
+            "67/2025/QH15::D3::K2::Pg"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2559,
+            "synthesis_input_tokens": 3414,
+            "combined_input_tokens": 5973
+          }
+        },
+        {
+          "case_id": "VN-TAX-016",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 20.47,
+          "p95_ms": 27.78,
+          "top_ids": [
+            "109/2025/QH15::D6::K0::P0",
+            "109/2025/QH15::D29::K3::P0",
+            "109/2025/QH15::D4::K13::P0",
+            "109/2025/QH15::D29::K1::P0",
+            "109/2025/QH15::D14::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1598,
+            "synthesis_input_tokens": 2453,
+            "combined_input_tokens": 4051
+          }
+        },
+        {
+          "case_id": "VN-TAX-017",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 21.34,
+          "p95_ms": 27.25,
+          "top_ids": [
+            "109/2025/QH15::D4::K7::P0",
+            "109/2025/QH15::D4::K6::P0",
+            "109/2025/QH15::D4::K2::P0",
+            "111/2013/TT-BTC::D4::K1::Pa",
+            "109/2025/QH15::D4::K13::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1467,
+            "synthesis_input_tokens": 2322,
+            "combined_input_tokens": 3789
+          }
+        },
+        {
+          "case_id": "VN-TAX-018",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 24.54,
+          "p95_ms": 30.42,
+          "top_ids": [
+            "109/2025/QH15::D4::K10::Pb",
+            "111/2013/TT-BTC::D3::K1::Pm",
+            "109/2025/QH15::D4::K10::Pa",
+            "111/2013/TT-BTC::D9::K3::Pa",
+            "111/2013/TT-BTC::D9::K3::Pb"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 3
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2654,
+            "synthesis_input_tokens": 3509,
+            "combined_input_tokens": 6163
+          }
+        },
+        {
+          "case_id": "VN-TAX-019",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 21.04,
+          "p95_ms": 30.66,
+          "top_ids": [
+            "109/2025/QH15::D4::K6::P0",
+            "111/2013/TT-BTC::D3::K1::Pg",
+            "111/2013/TT-BTC::D2::K3::Pa",
+            "111/2013/TT-BTC::D2::K3::Pc",
+            "111/2013/TT-BTC::D2::K4::Pa"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 2530,
+            "synthesis_input_tokens": 3385,
+            "combined_input_tokens": 5915
+          }
+        },
+        {
+          "case_id": "VN-TAX-020",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 24.43,
+          "p95_ms": 27.62,
+          "top_ids": [
+            "109/2025/QH15::D13::K2::P0",
+            "109/2025/QH15::D13::K1::P0",
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D13::K2::P0",
+            "111/2013/TT-BTC::D13::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1710,
+            "synthesis_input_tokens": 2565,
+            "combined_input_tokens": 4275
+          }
+        },
+        {
+          "case_id": "VN-TAX-021",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 22.08,
+          "p95_ms": 34.84,
+          "top_ids": [
+            "109/2025/QH15::D14::K2::P0",
+            "111/2013/TT-BTC::D14::K3::P0",
+            "111/2013/TT-BTC::D14::K1::P0",
+            "109/2025/QH15::D14::K1::P0",
+            "111/2013/TT-BTC::D14::K2::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 1588,
+            "synthesis_input_tokens": 2443,
+            "combined_input_tokens": 4031
+          }
+        },
+        {
+          "case_id": "VN-TAX-022",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 26.28,
+          "p95_ms": 33.56,
+          "top_ids": [
+            "109/2025/QH15::D13::K3::P0",
+            "111/2013/TT-BTC::D11::K2::Pc",
+            "111/2013/TT-BTC::D11::K2::Pa",
+            "111/2013/TT-BTC::D11::K1::Pa",
+            "111/2013/TT-BTC::D25::K1::Pđ"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 4157,
+            "synthesis_input_tokens": 5012,
+            "combined_input_tokens": 9169
+          }
+        },
+        {
+          "case_id": "VN-TAX-023",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 10,
+          "candidate_count": 366,
+          "returned_count": 10,
+          "matched_evidence": 2,
+          "required_evidence": 2,
+          "median_ms": 23.49,
+          "p95_ms": 26.81,
+          "top_ids": [
+            "109/2025/QH15::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K1::Pa",
+            "111/2013/TT-BTC::D15::K1::Pd",
+            "111/2013/TT-BTC::D15::K1::Pb",
+            "111/2013/TT-BTC::D15::K1::Pc",
+            "111/2013/TT-BTC::D15::K2::P0",
+            "111/2013/TT-BTC::D15::K4::P0",
+            "111/2013/TT-BTC::D15::K3::P0",
+            "109/2025/QH15::D15::K3::P0",
+            "109/2025/QH15::D15::K1::P0"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 10
+            },
+            {
+              "evidence_id": "E2",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 10,
+            "assessor_input_tokens": 5011,
+            "synthesis_input_tokens": 5866,
+            "combined_input_tokens": 10877
+          }
+        },
+        {
+          "case_id": "VN-TAX-024",
+          "case_type": "pilot",
+          "category": "PIT",
+          "tax_period": null,
+          "as_of": null,
+          "effective_limit": 5,
+          "candidate_count": 366,
+          "returned_count": 5,
+          "matched_evidence": 1,
+          "required_evidence": 1,
+          "median_ms": 23.46,
+          "p95_ms": 30.22,
+          "top_ids": [
+            "109/2025/QH15::D4::K5::P0",
+            "111/2013/TT-BTC::D3::K1::Pđ",
+            "111/2013/TT-BTC::D26::K3::Pa",
+            "109/2025/QH15::D4::K3::P0",
+            "111/2013/TT-BTC::D3::K1::Pe"
+          ],
+          "evidence": [
+            {
+              "evidence_id": "E1",
+              "status": "retrieved",
+              "best_rank": 1
+            }
+          ],
+          "tokens": {
+            "passage_count": 5,
+            "assessor_input_tokens": 3289,
+            "synthesis_input_tokens": 4144,
+            "combined_input_tokens": 7433
+          }
+        }
+      ]
+    }
+  },
+  "temporal_and_filter_audit": [
+    {
+      "check": "vat_exact_point_d9_k1_pa",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "điểm a khoản 1 Điều 9 Luật 48/2024/QH15",
+        "tax_type": "VAT",
+        "tax_period": "2026",
+        "adaptive": "true"
+      },
+      "passed": true,
+      "returned_count": 5,
+      "top3": [
+        "48/2024/QH15::D9::K1::Pa",
+        "48/2024/QH15::D9::K1::Pb",
+        "48/2024/QH15::D9::K1::Pd"
+      ],
+      "docs": [
+        "48/2024/QH15"
+      ],
+      "note": "limit=5, top1=['48/2024/QH15::D9::K1::Pa']"
+    },
+    {
+      "check": "vat_nd181_d26_non_cash_2025_08",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Điều 26 Nghị định 181/2025/NĐ-CP chứng từ thanh toán không dùng tiền mặt",
+        "tax_type": "VAT",
+        "tax_period": "2025-08",
+        "adaptive": "true"
+      },
+      "passed": true,
+      "returned_count": 5,
+      "top3": [
+        "181/2025/NĐ-CP::D26::K1::P0",
+        "181/2025/NĐ-CP::D26::K2::Pg",
+        "181/2025/NĐ-CP::D26::K2::Pđ"
+      ],
+      "docs": [
+        "181/2025/NĐ-CP"
+      ],
+      "note": "top1=['181/2025/NĐ-CP::D26::K1::P0']"
+    },
+    {
+      "check": "vat_tt69_2025_presence",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thông tư 69/2025/TT-BTC hướng dẫn Luật Thuế giá trị gia tăng",
+        "tax_type": "VAT",
+        "tax_period": "2025-08"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "69/2025/TT-BTC::D10::K2::Pa",
+        "69/2025/TT-BTC::D10::K2::Pb",
+        "69/2025/TT-BTC::D10::K2::Pd"
+      ],
+      "docs": [
+        "69/2025/TT-BTC"
+      ],
+      "note": "top1=['69/2025/TT-BTC::D10::K2::Pa']"
+    },
+    {
+      "check": "vat_tt219_expired_in_2025_08",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thông tư 219/2013/TT-BTC khấu trừ thuế GTGT",
+        "tax_type": "VAT",
+        "tax_period": "2025-08"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "26/2015/TT-BTC::D1::K9::Pa",
+        "26/2015/TT-BTC::D1::K12::Pa",
+        "26/2015/TT-BTC::D1::K12::Pb"
+      ],
+      "docs": [
+        "26/2015/TT-BTC"
+      ],
+      "note": "docs=['26/2015/TT-BTC']"
+    },
+    {
+      "check": "vat_tt219_active_in_2025_06",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thông tư 219/2013/TT-BTC khấu trừ thuế GTGT",
+        "tax_type": "VAT",
+        "tax_period": "2025-06"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "219/2013/TT-BTC::D14::K4::Pb",
+        "219/2013/TT-BTC::D14::K14::P0",
+        "219/2013/TT-BTC::D21::K3::P0"
+      ],
+      "docs": [
+        "219/2013/TT-BTC"
+      ],
+      "note": "docs=['219/2013/TT-BTC']"
+    },
+    {
+      "check": "cit_tt78_tt96_expired_after_2026_03_12",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thông tư 78/2014/TT-BTC Thông tư 96/2015/TT-BTC chi phí được trừ",
+        "tax_type": "CIT",
+        "tax_period": "2026-04"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "67/2025/QH15::D17::K3::P0",
+        "67/2025/QH15::D9::K2::Pk",
+        "67/2025/QH15::D3::K2::Pg"
+      ],
+      "docs": [
+        "67/2025/QH15"
+      ],
+      "note": "docs=['67/2025/QH15']"
+    },
+    {
+      "check": "cit_luat67_early_2025_09_tax_year_exception",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Điều 10 Luật 67/2025/QH15 thuế suất thuế TNDN",
+        "tax_type": "CIT",
+        "tax_period": "2025-09"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "67/2025/QH15::D10::K1::P0",
+        "67/2025/QH15::D10::K4::Pa",
+        "67/2025/QH15::D10::K4::Pb"
+      ],
+      "docs": [
+        "67/2025/QH15"
+      ],
+      "note": "top1=['67/2025/QH15::D10::K1::P0']"
+    },
+    {
+      "check": "cit_luat67_excluded_2024_12_and_as_of_2025_09",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Điều 10 Luật 67/2025/QH15 thuế suất thuế TNDN",
+        "tax_type": "CIT",
+        "as_of": "2025-09-15"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "96/2015/TT-BTC::D10::K3::Pđ",
+        "78/2014/TT-BTC::D10::K2::P0",
+        "96/2015/TT-BTC::D10::K4::Pc"
+      ],
+      "docs": [
+        "78/2014/TT-BTC",
+        "96/2015/TT-BTC"
+      ],
+      "note": "docs=['78/2014/TT-BTC', '96/2015/TT-BTC']"
+    },
+    {
+      "check": "cit_luat67_excluded_2024_12",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Điều 10 Luật 67/2025/QH15 thuế suất thuế TNDN",
+        "tax_type": "CIT",
+        "tax_period": "2024-12"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "96/2015/TT-BTC::D10::K3::Pđ",
+        "78/2014/TT-BTC::D10::K2::P0",
+        "96/2015/TT-BTC::D10::K4::Pc"
+      ],
+      "docs": [
+        "78/2014/TT-BTC",
+        "96/2015/TT-BTC"
+      ],
+      "note": "docs=['78/2014/TT-BTC', '96/2015/TT-BTC']"
+    },
+    {
+      "check": "cit_luat67_active_2025_10",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Điều 10 Luật 67/2025/QH15 thuế suất thuế TNDN",
+        "tax_type": "CIT",
+        "tax_period": "2025-10"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "67/2025/QH15::D10::K1::P0",
+        "67/2025/QH15::D10::K4::Pa",
+        "67/2025/QH15::D10::K4::Pb"
+      ],
+      "docs": [
+        "67/2025/QH15"
+      ],
+      "note": "top1=['67/2025/QH15::D10::K1::P0']"
+    },
+    {
+      "check": "pit_tt111_expired_on_2026_07_01",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thông tư 111/2013/TT-BTC thu nhập chịu thuế TNCN",
+        "tax_type": "PIT",
+        "as_of": "2026-07-01"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "109/2025/QH15::D3::K3::Pc",
+        "109/2025/QH15::D3::K3::Pa",
+        "109/2025/QH15::D3::K3::Pb"
+      ],
+      "docs": [
+        "109/2025/QH15"
+      ],
+      "note": "docs=['109/2025/QH15']"
+    },
+    {
+      "check": "pit_109_early_2026_03_resident_salary",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thuế TNCN đối với tiền lương tiền công của cá nhân cư trú",
+        "tax_type": "PIT",
+        "tax_period": "2026-03"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "111/2013/TT-BTC::D18::K1::P0",
+        "111/2013/TT-BTC::D18::K2::Pb",
+        "109/2025/QH15::D6::K0::P0"
+      ],
+      "docs": [
+        "109/2025/QH15",
+        "111/2013/TT-BTC"
+      ],
+      "note": "docs=['109/2025/QH15', '111/2013/TT-BTC']"
+    },
+    {
+      "check": "pit_109_not_early_2026_03_transfer",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thuế TNCN chuyển nhượng bất động sản của cá nhân cư trú",
+        "tax_type": "PIT",
+        "tax_period": "2026-03"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "111/2013/TT-BTC::D21::K1::P0",
+        "111/2013/TT-BTC::D21::K2::P0",
+        "111/2013/TT-BTC::D1::K3::Pb"
+      ],
+      "docs": [
+        "111/2013/TT-BTC"
+      ],
+      "note": "docs=['111/2013/TT-BTC']"
+    },
+    {
+      "check": "pit_109_not_early_2025_12_salary",
+      "endpoint": "GET /api/v1/sources/search",
+      "params": {
+        "q": "Thuế TNCN đối với tiền lương tiền công của cá nhân cư trú",
+        "tax_type": "PIT",
+        "tax_period": "2025-12"
+      },
+      "passed": true,
+      "returned_count": 10,
+      "top3": [
+        "111/2013/TT-BTC::D18::K2::Pb",
+        "111/2013/TT-BTC::D18::K2::Pa",
+        "111/2013/TT-BTC::D25::K1::Pb"
+      ],
+      "docs": [
+        "111/2013/TT-BTC"
+      ],
+      "note": "docs=['111/2013/TT-BTC']"
+    },
+    {
+      "check": "research_109_2026_03_resident_exception_warning",
+      "endpoint": "POST /api/v1/research",
+      "params": {
+        "tax_type": "PIT",
+        "tax_period": "2026-03",
+        "resident": true
+      },
+      "passed": true,
+      "returned_count": 5,
+      "top3": [
+        "111/2013/TT-BTC::D25::K1::Pb",
+        "111/2013/TT-BTC::D18::K2::Pa",
+        "111/2013/TT-BTC::D18::K2::Pb"
+      ],
+      "docs": [
+        "109/2025/QH15",
+        "111/2013/TT-BTC"
+      ],
+      "note": "warnings=['abstain: assessment_unavailable', 'Chưa có bộ đánh giá căn cứ; cần chuyên gia thẩm định.', 'Nguồn tìm thấy chưa xác minh đầy đủ hiệu lực, chuyển tiếp và khả năng áp dụng.', 'Bộ lọc sắc thuế chỉ tìm văn bản đã được gán nhãn; nguồn chưa phân loại bị loại.', '109/2025/QH15 có hiệu lực chung từ 01/07/2026, áp dụng từ kỳ tính thuế năm 2026 cho: Thu nhập từ kinh doanh, từ tiền lương, tiền công của cá nhân cư trú (Khoản 2 Điều 29).']"
+    },
+    {
+      "check": "research_109_2026_03_non_resident_excluded",
+      "endpoint": "POST /api/v1/research",
+      "params": {
+        "tax_type": "PIT",
+        "tax_period": "2026-03",
+        "resident": false
+      },
+      "passed": true,
+      "returned_count": 5,
+      "top3": [
+        "111/2013/TT-BTC::D25::K1::Pb",
+        "111/2013/TT-BTC::D18::K2::Pa",
+        "111/2013/TT-BTC::D18::K2::Pb"
+      ],
+      "docs": [
+        "111/2013/TT-BTC"
+      ],
+      "note": "docs=['111/2013/TT-BTC']"
+    }
+  ],
+  "scrum60_qa_audit": {
+    "total_questions": 30,
+    "exact_stable_id_recall": "14/14",
+    "article_or_doc_recall": "20/22",
+    "questions": [
+      {
+        "id": "Q01",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D9::K1::Pd",
+          "48/2024/QH15::D9::K1::Pb",
+          "48/2024/QH15::D9::K2::Pa"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D9::K1::Pd",
+          "48/2024/QH15::D9::K1::Pb",
+          "48/2024/QH15::D9::K2::Pa"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15::D9::K1::Pa",
+            "type": "exact_id",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q02",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2025-08",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "48/2024/QH15::D14::K2::Pa",
+          "48/2024/QH15::D14::K1::Pa",
+          "48/2024/QH15::D14::K3::P0",
+          "48/2024/QH15::D14::K4::P0",
+          "48/2024/QH15::D14::K2::Pb"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D14::K2::Pa",
+          "48/2024/QH15::D14::K1::Pa",
+          "48/2024/QH15::D14::K3::P0",
+          "48/2024/QH15::D14::K4::P0",
+          "48/2024/QH15::D14::K2::Pb",
+          "48/2024/QH15::D14::K1::Pb",
+          "48/2024/QH15::D14::K2::Pc",
+          "48/2024/QH15::D14::K1::Pc",
+          "48/2024/QH15::D14::K1::Pd",
+          "48/2024/QH15::D14::K1::Pđ"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15::D14::K1::Pa",
+            "type": "exact_id",
+            "found": true,
+            "rank": 2
+          },
+          {
+            "expected": "48/2024/QH15::D14::K1::Pb",
+            "type": "exact_id",
+            "found": true,
+            "rank": 6
+          },
+          {
+            "expected": "48/2024/QH15::D14::K1::Pđ",
+            "type": "exact_id",
+            "found": true,
+            "rank": 10
+          },
+          {
+            "expected": "48/2024/QH15::D14::K2::Pa",
+            "type": "exact_id",
+            "found": true,
+            "rank": 1
+          },
+          {
+            "expected": "48/2024/QH15::D14::K2::Pb",
+            "type": "exact_id",
+            "found": true,
+            "rank": 5
+          },
+          {
+            "expected": "48/2024/QH15::D14::K3::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 3
+          },
+          {
+            "expected": "48/2024/QH15::D14::K4::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 4
+          }
+        ]
+      },
+      {
+        "id": "Q03",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "109/2025/QH15::D29::K1::P0",
+          "109/2025/QH15::D29::K2::P0",
+          "109/2025/QH15::D29::K3::P0",
+          "109/2025/QH15::D29::K4::P0",
+          "109/2025/QH15::D6::K0::P0"
+        ],
+        "all_ids": [
+          "109/2025/QH15::D29::K1::P0",
+          "109/2025/QH15::D29::K2::P0",
+          "109/2025/QH15::D29::K3::P0",
+          "109/2025/QH15::D29::K4::P0",
+          "109/2025/QH15::D6::K0::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "109/2025/QH15::D29::K1::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 1
+          },
+          {
+            "expected": "109/2025/QH15::D29::K2::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 2
+          }
+        ]
+      },
+      {
+        "id": "Q04",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D9::K4::P0",
+          "48/2024/QH15::D9::K2::Pm",
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D9::K2::Pn",
+          "48/2024/QH15::D9::K5::P0"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D9::K4::P0",
+          "48/2024/QH15::D9::K2::Pm",
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D9::K2::Pn",
+          "48/2024/QH15::D9::K5::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 9",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q05",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D4::K6::P0",
+          "48/2024/QH15::D4::K2::P0",
+          "48/2024/QH15::D4::K5::P0",
+          "48/2024/QH15::D4::K3::P0",
+          "48/2024/QH15::D4::K1::P0"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D4::K6::P0",
+          "48/2024/QH15::D4::K2::P0",
+          "48/2024/QH15::D4::K5::P0",
+          "48/2024/QH15::D4::K3::P0",
+          "48/2024/QH15::D4::K1::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 4",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q06",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D6::K0::P0",
+          "48/2024/QH15::D1::K0::P0",
+          "48/2024/QH15::D18::K2::P0",
+          "48/2024/QH15::D14::K1::Pe",
+          "48/2024/QH15::D11::K1::Pb"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D6::K0::P0",
+          "48/2024/QH15::D1::K0::P0",
+          "48/2024/QH15::D18::K2::P0",
+          "48/2024/QH15::D14::K1::Pe",
+          "48/2024/QH15::D11::K1::Pb"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 6",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q07",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D10::K0::P0",
+          "48/2024/QH15::D1::K0::P0",
+          "48/2024/QH15::D16::K1::Pb",
+          "48/2024/QH15::D12::K2::Pa",
+          "48/2024/QH15::D12::K2::Pb"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D10::K0::P0",
+          "48/2024/QH15::D1::K0::P0",
+          "48/2024/QH15::D16::K1::Pb",
+          "48/2024/QH15::D12::K2::Pa",
+          "48/2024/QH15::D12::K2::Pb"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 10",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q08",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D14::K1::Pb",
+          "48/2024/QH15::D14::K1::Pe",
+          "48/2024/QH15::D14::K1::Pd",
+          "48/2024/QH15::D14::K1::Pa",
+          "48/2024/QH15::D14::K1::Pđ"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D14::K1::Pb",
+          "48/2024/QH15::D14::K1::Pe",
+          "48/2024/QH15::D14::K1::Pd",
+          "48/2024/QH15::D14::K1::Pa",
+          "48/2024/QH15::D14::K1::Pđ"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15::D14::K1::Pb",
+            "type": "exact_id",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q09",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2025-05",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "123/2020/NĐ-CP::D9::K4::Ph",
+          "123/2020/NĐ-CP::D9::K4::Pe",
+          "123/2020/NĐ-CP::D9::K4::Pd",
+          "123/2020/NĐ-CP::D9::K4::Pa",
+          "123/2020/NĐ-CP::D9::K4::Pm"
+        ],
+        "all_ids": [
+          "123/2020/NĐ-CP::D9::K4::Ph",
+          "123/2020/NĐ-CP::D9::K4::Pe",
+          "123/2020/NĐ-CP::D9::K4::Pd",
+          "123/2020/NĐ-CP::D9::K4::Pa",
+          "123/2020/NĐ-CP::D9::K4::Pm"
+        ],
+        "expected_check": [
+          {
+            "expected": "123/2020/NĐ-CP - Điều 9",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q10",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2025",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "70/2025/NĐ-CP::D3::K1::P0",
+          "70/2025/NĐ-CP::D1::K18::Pc",
+          "70/2025/NĐ-CP::D1::K12::P0",
+          "70/2025/NĐ-CP::D34b::K30::P0",
+          "70/2025/NĐ-CP::D34b::K27::P0"
+        ],
+        "all_ids": [
+          "70/2025/NĐ-CP::D3::K1::P0",
+          "70/2025/NĐ-CP::D1::K18::Pc",
+          "70/2025/NĐ-CP::D1::K12::P0",
+          "70/2025/NĐ-CP::D34b::K30::P0",
+          "70/2025/NĐ-CP::D34b::K27::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "70/2025/NĐ-CP - Điều khoản thi hành",
+            "type": "document",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q11",
+        "category": "VAT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "219/2013/TT-BTC::D15::K4::Pc",
+          "219/2013/TT-BTC::D15::K4::Pd",
+          "219/2013/TT-BTC::D15::K4::Pb",
+          "219/2013/TT-BTC::D15::K4::Pa",
+          "219/2013/TT-BTC::D15::K3::Pc"
+        ],
+        "all_ids": [
+          "219/2013/TT-BTC::D15::K4::Pc",
+          "219/2013/TT-BTC::D15::K4::Pd",
+          "219/2013/TT-BTC::D15::K4::Pb",
+          "219/2013/TT-BTC::D15::K4::Pa",
+          "219/2013/TT-BTC::D15::K3::Pc"
+        ],
+        "expected_check": [
+          {
+            "expected": "219/2013/TT-BTC - Điều 15",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q12",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "111/2013/TT-BTC::D1::K1::Pb",
+          "111/2013/TT-BTC::D1::K1::Pa",
+          "111/2013/TT-BTC::D1::K3::Pa",
+          "111/2013/TT-BTC::D1::K3::Pb",
+          "111/2013/TT-BTC::D1::K3::Pb"
+        ],
+        "all_ids": [
+          "111/2013/TT-BTC::D1::K1::Pb",
+          "111/2013/TT-BTC::D1::K1::Pa",
+          "111/2013/TT-BTC::D1::K3::Pa",
+          "111/2013/TT-BTC::D1::K3::Pb",
+          "111/2013/TT-BTC::D1::K3::Pb",
+          "111/2013/TT-BTC::D1::K3::Pa",
+          "111/2013/TT-BTC::D20::K1::P0",
+          "111/2013/TT-BTC::D17::K1::P0",
+          "111/2013/TT-BTC::D19::K0::P0",
+          "111/2013/TT-BTC::D23::K2::Pa"
+        ],
+        "expected_check": [
+          {
+            "expected": "111/2013/TT-BTC - Điều 1",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q13",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "111/2013/TT-BTC::D2::K1::Pb",
+          "111/2013/TT-BTC::D2::K2::Pa",
+          "111/2013/TT-BTC::D2::K3::Pa",
+          "111/2013/TT-BTC::D2::K4::Pb",
+          "111/2013/TT-BTC::D2::K5::Pa"
+        ],
+        "all_ids": [
+          "111/2013/TT-BTC::D2::K1::Pb",
+          "111/2013/TT-BTC::D2::K2::Pa",
+          "111/2013/TT-BTC::D2::K3::Pa",
+          "111/2013/TT-BTC::D2::K4::Pb",
+          "111/2013/TT-BTC::D2::K5::Pa",
+          "111/2013/TT-BTC::D2::K6::Pa",
+          "111/2013/TT-BTC::D2::K7::Pb",
+          "111/2013/TT-BTC::D2::K8::Pc",
+          "111/2013/TT-BTC::D2::K10::Pc",
+          "111/2013/TT-BTC::D2::K1::Pc"
+        ],
+        "expected_check": [
+          {
+            "expected": "111/2013/TT-BTC - Điều 2",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q14",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "111/2013/TT-BTC::D3::K1::Pq",
+          "111/2013/TT-BTC::D3::K1::Pp",
+          "111/2013/TT-BTC::D3::K1::Pc",
+          "111/2013/TT-BTC::D3::K1::Pg",
+          "111/2013/TT-BTC::D3::K1::Pk"
+        ],
+        "all_ids": [
+          "111/2013/TT-BTC::D3::K1::Pq",
+          "111/2013/TT-BTC::D3::K1::Pp",
+          "111/2013/TT-BTC::D3::K1::Pc",
+          "111/2013/TT-BTC::D3::K1::Pg",
+          "111/2013/TT-BTC::D3::K1::Pk",
+          "111/2013/TT-BTC::D3::K1::Pb",
+          "111/2013/TT-BTC::D3::K1::Ph",
+          "111/2013/TT-BTC::D3::K1::Pđ",
+          "111/2013/TT-BTC::D3::K1::Pd",
+          "111/2013/TT-BTC::D3::K1::Pm"
+        ],
+        "expected_check": [
+          {
+            "expected": "111/2013/TT-BTC - Điều 3",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q15",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "111/2013/TT-BTC::D9::K3::Pb",
+          "111/2013/TT-BTC::D9::K2::Pd",
+          "111/2013/TT-BTC::D9::K1::Pb",
+          "111/2013/TT-BTC::D9::K1::Pe",
+          "111/2013/TT-BTC::D9::K2::Pa"
+        ],
+        "all_ids": [
+          "111/2013/TT-BTC::D9::K3::Pb",
+          "111/2013/TT-BTC::D9::K2::Pd",
+          "111/2013/TT-BTC::D9::K1::Pb",
+          "111/2013/TT-BTC::D9::K1::Pe",
+          "111/2013/TT-BTC::D9::K2::Pa",
+          "111/2013/TT-BTC::D9::K1::Pa",
+          "111/2013/TT-BTC::D9::K2::Pđ",
+          "111/2013/TT-BTC::D9::K1::Pđ",
+          "111/2013/TT-BTC::D9::K2::Pc",
+          "111/2013/TT-BTC::D9::K2::Pb"
+        ],
+        "expected_check": [
+          {
+            "expected": "111/2013/TT-BTC - Điều 9",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q16",
+        "category": "PIT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "109/2025/QH15::D29::K2::P0",
+          "109/2025/QH15::D29::K1::P0",
+          "109/2025/QH15::D29::K3::P0",
+          "109/2025/QH15::D29::K4::P0",
+          "109/2025/QH15::D10::K4::Pb"
+        ],
+        "all_ids": [
+          "109/2025/QH15::D29::K2::P0",
+          "109/2025/QH15::D29::K1::P0",
+          "109/2025/QH15::D29::K3::P0",
+          "109/2025/QH15::D29::K4::P0",
+          "109/2025/QH15::D10::K4::Pb"
+        ],
+        "expected_check": [
+          {
+            "expected": "109/2025/QH15::D29::K1::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 2
+          },
+          {
+            "expected": "109/2025/QH15::D29::K2::P0",
+            "type": "exact_id",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q17",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "67/2025/QH15::D2::K1::Pa",
+          "67/2025/QH15::D2::K1::Pd",
+          "67/2025/QH15::D2::K1::Pc",
+          "67/2025/QH15::D2::K1::Pb",
+          "67/2025/QH15::D2::K1::Pđ"
+        ],
+        "all_ids": [
+          "67/2025/QH15::D2::K1::Pa",
+          "67/2025/QH15::D2::K1::Pd",
+          "67/2025/QH15::D2::K1::Pc",
+          "67/2025/QH15::D2::K1::Pb",
+          "67/2025/QH15::D2::K1::Pđ"
+        ],
+        "expected_check": [
+          {
+            "expected": "67/2025/QH15 - Điều 2",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q18",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "67/2025/QH15::D3::K5::P0",
+          "67/2025/QH15::D3::K3::P0",
+          "67/2025/QH15::D3::K1::P0",
+          "67/2025/QH15::D3::K4::P0",
+          "67/2025/QH15::D3::K2::Po"
+        ],
+        "all_ids": [
+          "67/2025/QH15::D3::K5::P0",
+          "67/2025/QH15::D3::K3::P0",
+          "67/2025/QH15::D3::K1::P0",
+          "67/2025/QH15::D3::K4::P0",
+          "67/2025/QH15::D3::K2::Po"
+        ],
+        "expected_check": [
+          {
+            "expected": "67/2025/QH15 - Điều 3",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q19",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2026",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "67/2025/QH15::D4::K9::P0",
+          "67/2025/QH15::D4::K4::P0",
+          "67/2025/QH15::D4::K7::P0",
+          "67/2025/QH15::D4::K8::P0",
+          "67/2025/QH15::D4::K12::P0"
+        ],
+        "all_ids": [
+          "67/2025/QH15::D4::K9::P0",
+          "67/2025/QH15::D4::K4::P0",
+          "67/2025/QH15::D4::K7::P0",
+          "67/2025/QH15::D4::K8::P0",
+          "67/2025/QH15::D4::K12::P0",
+          "67/2025/QH15::D4::K15::P0",
+          "67/2025/QH15::D4::K11::Pd",
+          "67/2025/QH15::D4::K10::P0",
+          "67/2025/QH15::D4::K1::P0",
+          "67/2025/QH15::D4::K5::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "67/2025/QH15 - Điều 4",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q20",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "78/2014/TT-BTC::D4::K1::P0",
+          "78/2014/TT-BTC::D4::K2::P0",
+          "78/2014/TT-BTC::D3::K1::P0",
+          "78/2014/TT-BTC::D23::K2::P0",
+          "78/2014/TT-BTC::D11::K2::P0"
+        ],
+        "all_ids": [
+          "78/2014/TT-BTC::D4::K1::P0",
+          "78/2014/TT-BTC::D4::K2::P0",
+          "78/2014/TT-BTC::D3::K1::P0",
+          "78/2014/TT-BTC::D23::K2::P0",
+          "78/2014/TT-BTC::D11::K2::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "78/2014/TT-BTC - Điều 4",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q21",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2024",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "96/2015/TT-BTC::D4::K0::P0",
+          "96/2015/TT-BTC::D6::K3::P0",
+          "96/2015/TT-BTC::D6::K1::P0",
+          "96/2015/TT-BTC::D1::K0::P0",
+          "96/2015/TT-BTC::D2::K0::P0"
+        ],
+        "all_ids": [
+          "96/2015/TT-BTC::D4::K0::P0",
+          "96/2015/TT-BTC::D6::K3::P0",
+          "96/2015/TT-BTC::D6::K1::P0",
+          "96/2015/TT-BTC::D1::K0::P0",
+          "96/2015/TT-BTC::D2::K0::P0",
+          "96/2015/TT-BTC::D13::K1::P0",
+          "96/2015/TT-BTC::D5::K2::P0",
+          "96/2015/TT-BTC::D10::K3::Pa",
+          "96/2015/TT-BTC::D10::K3::Pc",
+          "96/2015/TT-BTC::D10::K4::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "96/2015/TT-BTC - Điều 4",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q22",
+        "category": "CIT",
+        "tax_type": null,
+        "tax_period": "2025",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "67/2025/QH15::D19::K1::P0",
+          "67/2025/QH15::D20::K2::P0",
+          "67/2025/QH15::D19::K2::P0",
+          "67/2025/QH15::D12::K4::Pc",
+          "67/2025/QH15::D10::K3::P0"
+        ],
+        "all_ids": [
+          "67/2025/QH15::D19::K1::P0",
+          "67/2025/QH15::D20::K2::P0",
+          "67/2025/QH15::D19::K2::P0",
+          "67/2025/QH15::D12::K4::Pc",
+          "67/2025/QH15::D10::K3::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "67/2025/QH15 - Điều khoản thi hành",
+            "type": "document",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q23",
+        "category": "MISSING_FACTS",
+        "tax_type": "VAT",
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "26/2015/TT-BTC::D2::K1::Pa",
+          "48/2024/QH15::D9::K5::P0",
+          "181/2025/NĐ-CP::D17::K4::Pk",
+          "181/2025/NĐ-CP::D17::K4::Pl",
+          "48/2024/QH15::D9::K4::P0"
+        ],
+        "all_ids": [
+          "26/2015/TT-BTC::D2::K1::Pa",
+          "48/2024/QH15::D9::K5::P0",
+          "181/2025/NĐ-CP::D17::K4::Pk",
+          "181/2025/NĐ-CP::D17::K4::Pl",
+          "48/2024/QH15::D9::K4::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 9",
+            "type": "article",
+            "found": true,
+            "rank": 2
+          }
+        ]
+      },
+      {
+        "id": "Q24",
+        "category": "MISSING_FACTS",
+        "tax_type": "VAT",
+        "tax_period": "2025-08",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "26/2015/TT-BTC::D1::K12::Pa",
+          "26/2015/TT-BTC::D1::K10::P0",
+          "26/2015/TT-BTC::D1::K9::Pa",
+          "26/2015/TT-BTC::D1::K12::Pb",
+          "26/2015/TT-BTC::D1::K12::Pc"
+        ],
+        "all_ids": [
+          "26/2015/TT-BTC::D1::K12::Pa",
+          "26/2015/TT-BTC::D1::K10::P0",
+          "26/2015/TT-BTC::D1::K9::Pa",
+          "26/2015/TT-BTC::D1::K12::Pb",
+          "26/2015/TT-BTC::D1::K12::Pc"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 14",
+            "type": "article",
+            "found": false,
+            "rank": null
+          }
+        ]
+      },
+      {
+        "id": "Q25",
+        "category": "MISSING_FACTS",
+        "tax_type": "PIT",
+        "tax_period": "2026",
+        "adaptive_limit": 10,
+        "returned_count": 10,
+        "top5": [
+          "109/2025/QH15::D11::K1::Pc",
+          "109/2025/QH15::D11::K2::P0",
+          "109/2025/QH15::D11::K3::P0",
+          "109/2025/QH15::D11::K4::P0",
+          "109/2025/QH15::D11::K1::Pb"
+        ],
+        "all_ids": [
+          "109/2025/QH15::D11::K1::Pc",
+          "109/2025/QH15::D11::K2::P0",
+          "109/2025/QH15::D11::K3::P0",
+          "109/2025/QH15::D11::K4::P0",
+          "109/2025/QH15::D11::K1::Pb",
+          "109/2025/QH15::D11::K1::Pa",
+          "111/2013/TT-BTC::D7::K3::P0",
+          "111/2013/TT-BTC::D7::K4::Pa",
+          "111/2013/TT-BTC::D9::K1::Ph",
+          "111/2013/TT-BTC::D9::K1::Pc"
+        ],
+        "expected_check": [
+          {
+            "expected": "109/2025/QH15",
+            "type": "document",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q26",
+        "category": "MISSING_FACTS",
+        "tax_type": "CIT",
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "78/2014/TT-BTC::D18::K6::Pb",
+          "78/2014/TT-BTC::D18::K2::P0",
+          "78/2014/TT-BTC::D18::K9::P0",
+          "78/2014/TT-BTC::D3::K5::P0",
+          "78/2014/TT-BTC::D11::K2::P0"
+        ],
+        "all_ids": [
+          "78/2014/TT-BTC::D18::K6::Pb",
+          "78/2014/TT-BTC::D18::K2::P0",
+          "78/2014/TT-BTC::D18::K9::P0",
+          "78/2014/TT-BTC::D3::K5::P0",
+          "78/2014/TT-BTC::D11::K2::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "67/2025/QH15",
+            "type": "document",
+            "found": false,
+            "rank": null
+          }
+        ]
+      },
+      {
+        "id": "Q27",
+        "category": "GUARDRAIL",
+        "tax_type": "VAT",
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "181/2025/NĐ-CP::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pa",
+          "69/2025/TT-BTC::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pc",
+          "69/2025/TT-BTC::D9::K1::Pb"
+        ],
+        "all_ids": [
+          "181/2025/NĐ-CP::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pa",
+          "69/2025/TT-BTC::D9::K1::Pa",
+          "48/2024/QH15::D9::K1::Pc",
+          "69/2025/TT-BTC::D9::K1::Pb"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15::D9::K1::Pa",
+            "type": "exact_id",
+            "found": true,
+            "rank": 2
+          }
+        ]
+      },
+      {
+        "id": "Q28",
+        "category": "GUARDRAIL",
+        "tax_type": "VAT",
+        "tax_period": "2025-08",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "181/2025/NĐ-CP::D26::K2::Pg",
+          "181/2025/NĐ-CP::D26::K2::Pc",
+          "181/2025/NĐ-CP::D26::K1::P0",
+          "181/2025/NĐ-CP::D26::K2::Pđ",
+          "181/2025/NĐ-CP::D26::K3::P0"
+        ],
+        "all_ids": [
+          "181/2025/NĐ-CP::D26::K2::Pg",
+          "181/2025/NĐ-CP::D26::K2::Pc",
+          "181/2025/NĐ-CP::D26::K1::P0",
+          "181/2025/NĐ-CP::D26::K2::Pđ",
+          "181/2025/NĐ-CP::D26::K3::P0"
+        ],
+        "expected_check": []
+      },
+      {
+        "id": "Q29",
+        "category": "GUARDRAIL",
+        "tax_type": "VAT",
+        "tax_period": "2026",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D5::K27::P0",
+          "48/2024/QH15::D3::K0::P0",
+          "48/2024/QH15::D14::K1::Pb",
+          "48/2024/QH15::D1::K0::P0"
+        ],
+        "all_ids": [
+          "48/2024/QH15::D9::K1::Pc",
+          "48/2024/QH15::D5::K27::P0",
+          "48/2024/QH15::D3::K0::P0",
+          "48/2024/QH15::D14::K1::Pb",
+          "48/2024/QH15::D1::K0::P0"
+        ],
+        "expected_check": [
+          {
+            "expected": "48/2024/QH15 - Điều 9",
+            "type": "article",
+            "found": true,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "id": "Q30",
+        "category": "GUARDRAIL",
+        "tax_type": null,
+        "tax_period": "2025-08",
+        "adaptive_limit": 5,
+        "returned_count": 5,
+        "top5": [
+          "78/2014/TT-BTC::D18::K3::Pc",
+          "67/2025/QH15::D18::K3::Pb",
+          "181/2025/NĐ-CP::D5::K2::Pb",
+          "181/2025/NĐ-CP::D5::K1::P0",
+          "48/2024/QH15::D7::K1::Pa"
+        ],
+        "all_ids": [
+          "78/2014/TT-BTC::D18::K3::Pc",
+          "67/2025/QH15::D18::K3::Pb",
+          "181/2025/NĐ-CP::D5::K2::Pb",
+          "181/2025/NĐ-CP::D5::K1::P0",
+          "48/2024/QH15::D7::K1::Pa"
+        ],
+        "expected_check": []
+      }
+    ]
+  }
+}

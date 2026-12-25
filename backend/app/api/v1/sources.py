@@ -22,14 +22,17 @@ router = APIRouter(prefix="/sources", tags=["Sources (Nguồn luật)"], depende
 def search_sources(
     q: str = Query(min_length=1, max_length=2000, description="Từ khóa / câu hỏi"),
     doc_type: str | None = Query(default=None, max_length=50, description="LUAT | NGHI_DINH | THONG_TU | CONG_VAN"),
-    as_of: date | None = Query(default=None, description="Chỉ lấy văn bản còn hiệu lực tại ngày này"),
+    as_of: date | None = Query(default=None, description="Lọc theo mốc hiệu lực đã biết khi thiếu kỳ thuế"),
     limit: int = Query(default=10, ge=1, le=50),
+    adaptive: bool = Query(default=False,
+                           description="Tự chọn 5 hoặc 10 đoạn theo độ rộng câu hỏi"),
     tax_type: TaxType | None = None,
     tax_period: str | None = Query(default=None, max_length=32),
     db: Session = Depends(get_db),
 ):
     try:
-        rows = source_service.search(db, q, doc_type, as_of, limit,
+        effective_limit = None if adaptive else limit
+        rows = source_service.search(db, q, doc_type, as_of, effective_limit,
                                      tax_type=tax_type.value if tax_type else None, tax_period=tax_period)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

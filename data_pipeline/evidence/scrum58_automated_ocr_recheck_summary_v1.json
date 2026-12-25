@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-18T13:59:18.215299+00:00",
+  "method": "re-extract native PDF text or run second-pass Tesseract vie+eng OCR against official source PDFs",
+  "tesseract_version": "5.5.3.20260724",
+  "similarity_threshold": 0.985,
+  "minimum_rerun_confidence": 70,
+  "source_page_total": 571,
+  "pages_rechecked": 519,
+  "crosscheck_status_counts": {
+    "difference": 5,
+    "match": 514
+  },
+  "all_pages_still_require_human_review": true,
+  "human_review_assigned_to": "Nguyen Gia Quy",
+  "results_csv": "data_pipeline\\evidence\\scrum58_automated_ocr_recheck_v1.csv",
+  "interpretation": "An automated OCR match is reproducibility evidence, not visual human verification or legal approval."
+}

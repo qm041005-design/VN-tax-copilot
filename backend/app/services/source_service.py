@@ -4,31 +4,77 @@ app/services/source_service.py  –  TÌM KIẾM & XEM NGUỒN LUẬT (đọc b�
 Văn bản pháp luật là dữ liệu CÔNG KHAI, dùng chung mọi tenant -> không lọc theo tenant_id
 (nhưng endpoint vẫn bắt đăng nhập).
 """
+from collections import OrderedDict
 from datetime import date, datetime, time
+from hashlib import blake2b
+from threading import RLock
 
-from sqlalchemy import select
+from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.orm.attributes import set_committed_value
 
-from app.models import LegalChunk, LegalDocument, LegalDocumentTaxScope
+from app.models import LegalApplicability, LegalChunk, LegalDocument, LegalDocumentTaxScope
 from app.models.legal_source import STATUS_UNKNOWN
 from app.schemas.source import SourceDetail, SourceHit
-from app.services.legal_metadata import clause_label, period_bounds
-from ai_engine.retrieval.bm25 import BM25Retriever, tokenize
+from app.services.legal_metadata import clause_label, date_status, period_bounds, tax_year_exception
+from ai_engine.retrieval.bm25 import BM25Retriever, recommend_limit, tokenize
 
 SNIPPET_LEN = 300
+RETRIEVER_CACHE_SIZE = 8
+_RETRIEVER_CACHE: OrderedDict[bytes, BM25Retriever] = OrderedDict()
+_RETRIEVER_CACHE_LOCK = RLock()
+_FINGERPRINT_FIELDS = (
+    "passage_id", "text", "article_title", "legal_identifier", "article_number",
+    "clause_number", "point_letter", "hierarchy_level", "doc_type",
+)
 
 
-def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None = None,
-           limit: int = 10, *, tax_type: str | None = None,
-           tax_period: str | None = None) -> list[tuple[LegalChunk, float]]:
+def _retriever_key(passages: list[dict]) -> bytes:
+    """Fingerprint every field used by ranking so edits naturally invalidate the cache."""
+    digest = blake2b(digest_size=20)
+    for passage in passages:
+        for field in _FINGERPRINT_FIELDS:
+            value = str(passage.get(field) or "").encode("utf-8")
+            digest.update(len(value).to_bytes(4, "big"))
+            digest.update(value)
+    return digest.digest()
+
+
+def _get_retriever(passages: list[dict]) -> BM25Retriever:
+    key = _retriever_key(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+
+    retriever = BM25Retriever(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+        _RETRIEVER_CACHE[key] = retriever
+        while len(_RETRIEVER_CACHE) > RETRIEVER_CACHE_SIZE:
+            _RETRIEVER_CACHE.popitem(last=False)
+    return retriever
+
+
+def load_search_candidates(db: Session, doc_type: str | None = None, as_of: date | None = None,
+                           *, tax_type: str | None = None,
+                           tax_period: str | None = None, text: str = "") -> list[LegalChunk]:
     """Filter candidates before BM25; date overlap is NOT legal applicability.
 
     A tax period takes precedence over the research date. Unknown legal dates
     remain candidates for expert checking, never verified authorities.
+    `text` (câu hỏi + tình tiết) quyết định ngoại lệ "áp dụng từ kỳ tính thuế năm X" có dùng được không.
     """
-    if limit <= 0 or not tokenize(q):
-        return []
     stmt = select(LegalChunk).join(LegalChunk.document).options(contains_eager(LegalChunk.document))
+    rules: dict[int, list[LegalApplicability]] = {}
+    # DB mẫu đo truy hồi (evaluation/datasets/legal_pilot) tạo trước khi có bảng này: coi như không có ngoại lệ
+    if inspect(db.connection()).has_table(LegalApplicability.__tablename__):
+        for rule in db.scalars(select(LegalApplicability)):
+            rules.setdefault(rule.doc_id, []).append(rule)
     if doc_type:
         stmt = stmt.where(LegalDocument.doc_type == doc_type.upper())
     if tax_type:
@@ -37,22 +83,50 @@ def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None 
     bounds = period_bounds(tax_period)
     if bounds or as_of:
         start, end = bounds or (as_of, as_of)
+        effective_date = func.coalesce(LegalChunk.effective_date, LegalDocument.effective_date)
+        early = [doc_id for doc_id, r in rules.items() if tax_year_exception(r, text, tax_period)]
         stmt = stmt.where(
-            (LegalDocument.effective_date.is_(None)) |
-            (LegalDocument.effective_date <= datetime.combine(end, time.max)),
+            effective_date.is_(None) | (effective_date <= datetime.combine(end, time.max)) |
+            (LegalDocument.id.in_(early) & (effective_date == LegalDocument.effective_date)),
             (LegalDocument.expiry_date.is_(None)) |
             (LegalDocument.expiry_date > datetime.combine(start, time.min)),
-            # Một Khoản/Điểm sửa đổi có thể có ngày hiệu lực riêng, muộn hơn văn bản chứa nó
-            (LegalChunk.effective_date.is_(None)) |
-            (LegalChunk.effective_date <= datetime.combine(end, time.max)))
+            (LegalChunk.expiry_date.is_(None)) |
+            (LegalChunk.expiry_date > datetime.combine(start, time.min)),
+        )
     chunks = list(db.scalars(stmt.order_by(LegalChunk.id)).all())
-    lookup = {str(c.id): c for c in chunks}
-    passages = [
+    for doc in {c.document for c in chunks}:
+        set_committed_value(doc, "applicability", rules.get(doc.id, []))  # đã đọc ở trên, khỏi truy vấn lại từng văn bản
+    return chunks
+
+
+def _chunks_to_passages(chunks: list[LegalChunk]) -> list[dict]:
+    return [
         {"passage_id": str(c.id), "text": c.content, "article_title": c.article_title,
-         "legal_identifier": c.document.doc_code}
+         "legal_identifier": c.document.doc_code, "article_number": c.article_number,
+         "clause_number": clause_label(c.clause_number), "point_letter": c.point_letter,
+         "hierarchy_level": c.hierarchy_level or c.document.hierarchy_level,
+         "doc_type": c.document.doc_type}
         for c in chunks
     ]
-    hits = BM25Retriever(passages).search(q, limit)
+
+
+def build_retriever(chunks: list[LegalChunk], *, use_legal_references: bool = True) -> BM25Retriever:
+    return BM25Retriever(_chunks_to_passages(chunks), use_legal_references=use_legal_references)
+
+
+def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None = None,
+           limit: int | None = 10, *, tax_type: str | None = None,
+           tax_period: str | None = None, facts: str | None = None) -> list[tuple[LegalChunk, float]]:
+    if not tokenize(q):
+        return []
+    if limit is None:
+        limit = recommend_limit(q)
+    if limit <= 0:
+        return []
+    chunks = load_search_candidates(db, doc_type, as_of, tax_type=tax_type, tax_period=tax_period,
+                                    text=f"{q} {facts or ''}")
+    lookup = {str(c.id): c for c in chunks}
+    hits = _get_retriever(_chunks_to_passages(chunks)).search(q, limit)
     return [(lookup[h["passage_id"]], h["score"]) for h in hits]
 
 
@@ -70,9 +144,11 @@ def to_hit(chunk: LegalChunk) -> SourceHit:
         url=chunk.source_url or doc.source_url, citation_path=chunk.citation_path,
         source_page=chunk.source_page, version=doc.version,
         doc_type=doc.doc_type, hierarchy_level=chunk.hierarchy_level,
-        # Trạng thái riêng của đoạn (vd 1 Khoản bị sửa đổi) ưu tiên hơn trạng thái cả văn bản
-        status=chunk.status if chunk.status and chunk.status != STATUS_UNKNOWN else doc.status or STATUS_UNKNOWN,
-        effective_date=chunk.effective_date or doc.effective_date, expiry_date=doc.expiry_date,
+        # Trạng thái riêng của đoạn (vd 1 Khoản bị sửa đổi) ưu tiên hơn trạng thái cả văn bản;
+        # chưa ai ghi trạng thái thì tính từ ngày tại hôm nay (importer không tin status của parser)
+        status=next((s for s in (chunk.status, doc.status) if s and s != STATUS_UNKNOWN), None)
+        or date_status(chunk.effective_date or doc.effective_date, chunk.expiry_date or doc.expiry_date, date.today()),
+        effective_date=chunk.effective_date or doc.effective_date, expiry_date=chunk.expiry_date or doc.expiry_date,
         snippet=chunk.content[:SNIPPET_LEN],
     )
 
