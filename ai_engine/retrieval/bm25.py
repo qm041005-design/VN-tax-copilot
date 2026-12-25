@@ -1,4 +1,4 @@
-﻿import re
+import re
 from heapq import nlargest
 from unicodedata import combining, normalize
 from collections import defaultdict
@@ -21,9 +21,12 @@ ANCHOR_PATTERNS = {
 BROAD_PROVISION_QUERY = re.compile(
     r"\b(?:nhung dieu kien|cac dieu kien|dieu kien nao|hai khoan|cac khoan|nhung nhom|cac nhom|liet ke)\b"
 )
+_LEGAL_POINT_TERM = (
+    r"(?<!thoi )(?<!dac )(?<!quan )(?<!dia )(?<!trong )(?<!uu )(?<!nhuoc )(?<!khuyet )diem"
+)
 MULTI_PROVISION_QUERY = re.compile(
-    r"\b(?:khoan|diem)\b[^.?!]{0,160}\b(?:va|dong thoi|cung nhu)\b"
-    r"[^.?!]{0,160}\b(?:khoan|diem)\b"
+    rf"\b(?:khoan|{_LEGAL_POINT_TERM})\b[^.?!]{{0,160}}\b(?:va|dong thoi|cung nhu)\b"
+    rf"[^.?!]{{0,160}}\b(?:khoan|{_LEGAL_POINT_TERM})\b"
 )
 POINT_ORDER = {"": 0, "a": 1, "b": 2, "c": 3, "d": 4, "đ": 5, "e": 6, "f": 7,
                "g": 8, "h": 9, "i": 10, "k": 11, "l": 12, "m": 13, "n": 14,
@@ -47,6 +50,9 @@ def plain_text(text: str) -> str:
 
 def recommend_limit(query: str) -> int:
     """Use a wider context only when the question asks for several provisions."""
+    _, anchors = query_references(query)
+    if anchors.get("clause_number") or anchors.get("point_letter"):
+        return 5
     normalized = plain_text(query)
     return 10 if (BROAD_PROVISION_QUERY.search(normalized)
                   or MULTI_PROVISION_QUERY.search(normalized)) else 5
@@ -119,6 +125,11 @@ class BM25Retriever:
         query_terms = set(query_tokens)
         identifiers, anchors = query_references(query) if self.use_legal_references else (set(), {})
         has_references = bool(identifiers or anchors)
+        matched_identifiers = (
+            {ref["legal_identifier"] for ref in self.references} & identifiers
+            if has_references and identifiers else set()
+        )
+        allow_anchor_without_doc = not identifiers or not matched_identifiers
         scores = self.index.get_scores(query_tokens)
         ranking_scores = scores
         if self.phrase_index is not None and len(query_tokens) > 1:
@@ -136,7 +147,7 @@ class BM25Retriever:
             if has_references:
                 reference = self.references[index]
                 document_match = reference["legal_identifier"] in identifiers
-                if anchors and (document_match or not identifiers):
+                if anchors and (document_match or allow_anchor_without_doc):
                     anchor_depth = matching_anchor_depth(reference, anchors)
             full_anchor_match = bool(anchors) and anchor_depth == len(anchors)
             if document_match or full_anchor_match or query_terms.intersection(tokens):
@@ -156,6 +167,9 @@ class BM25Retriever:
 
     def _needs_provision_coverage(self, query: str) -> bool:
         if not self.use_legal_references:
+            return False
+        _, anchors = query_references(query)
+        if anchors.get("clause_number") or anchors.get("point_letter"):
             return False
         normalized = plain_text(query)
         return bool(BROAD_PROVISION_QUERY.search(normalized)
@@ -211,7 +225,7 @@ class BM25Retriever:
             return []
         selected_group, _, _ = max(
             ranked_groups,
-            key=lambda item: (len(item[1]), -min(item[1])),
+            key=lambda item: (sum(1.0 / (rank ** 1.5) for rank in item[1]), -min(item[1])),
         )
 
         document_id, article = selected_group
@@ -223,18 +237,38 @@ class BM25Retriever:
         if len(article_indices) < 2:
             return []
 
-        hit_ranks = {index: rank for rank, (_, index) in enumerate(
-            nlargest(len(hits), hits, key=lambda item: item[0]), start=1
-        )}
         clauses = defaultdict(list)
         for index in article_indices:
             clauses[self.references[index]["clause_number"]].append(index)
+
+        condition_query = bool(re.search(r"\bdieu kien\b", plain_text(query)))
+        article_index_set = set(article_indices)
+        top_hits = nlargest(limit, hits, key=lambda item: item[0])
+        covered_clauses = {
+            self.references[idx]["clause_number"]
+            for _, idx in top_hits
+            if idx in article_index_set
+        }
+        if len(covered_clauses) >= min(len(clauses), limit):
+            return []
+        if (
+            not condition_query
+            and len(top_hits) >= 2
+            and top_hits[0][1] in article_index_set
+            and top_hits[1][1] in article_index_set
+            and self.references[top_hits[0][1]]["clause_number"]
+            != self.references[top_hits[1][1]]["clause_number"]
+        ):
+            return []
+
+        hit_ranks = {index: rank for rank, (_, index) in enumerate(
+            nlargest(len(hits), hits, key=lambda item: item[0]), start=1
+        )}
 
         def clause_order(value):
             match = re.match(r"\s*(\d+)", value)
             return (int(match.group(1)) if match else 999, value)
 
-        condition_query = bool(re.search(r"\bdieu kien\b", plain_text(query)))
         primary_condition_clause = None
         if condition_query:
             matching_clauses = [
@@ -266,10 +300,9 @@ class BM25Retriever:
 
         ordered = []
         clause_ordering = sorted(clauses, key=clause_order)
-        if (primary_condition_clause is not None
-                and len(clauses[primary_condition_clause]) < limit):
-            ordered.extend(clauses[primary_condition_clause])
+        if primary_condition_clause is not None:
             clause_ordering.remove(primary_condition_clause)
+            clause_ordering.insert(0, primary_condition_clause)
         for depth in range(max((len(clauses[clause]) for clause in clause_ordering), default=0)):
             for clause in clause_ordering:
                 if depth < len(clauses[clause]):
