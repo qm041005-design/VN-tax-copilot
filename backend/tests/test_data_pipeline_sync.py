@@ -53,7 +53,7 @@ ND_CODE = "Nghị định số 126/2020/NĐ-CP"
 UNK_CODE = "Văn bản chưa phân loại 01"
 
 # Khóa trong dict của parser là thông tin CẤP VĂN BẢN, bảng legal_chunks không có -> đưa sang LegalDocument
-DOC_LEVEL_KEYS = {"doc_type", "expiry_date", "amends_doc_code", "replaces_doc_code"}
+DOC_LEVEL_KEYS = {"doc_type", "expiry_date", "amends_doc_code", "replaces_doc_code", "preamble"}
 CHUNK_COLUMNS = {c.name for c in dp.LegalChunk.__table__.columns}
 
 
@@ -83,6 +83,7 @@ def loaded(request, client):
         Base.metadata.drop_all(engine, tables=backend_only + [Base.metadata.tables["legal_chunks"],
                                                               Base.metadata.tables["legal_documents"]])
     dp.Base.metadata.create_all(engine)  # bảng đã có thì giữ nguyên, chỉ tạo thêm legal_document_amendments
+    Base.metadata.create_all(engine, tables=backend_only)  # như lúc backend khởi động
     try:
         # chunk_legal_document không nhận tham số doc_type: phải truyền qua metadata, nếu không đoạn trích sẽ
         # mang doc_type "UNKNOWN" dù hierarchy_level = 2 (như test_run.py hiện tại) -> đã báo nhóm 5

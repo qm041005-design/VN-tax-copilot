@@ -4,6 +4,9 @@ WORKDIR /app
 # Không sinh file .pyc, log ra ngay (không bị đệm) -> xem `docker logs` realtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app:/app/backend
 # Copy requirements trước để Docker cache lớp cài thư viện (sửa code không phải cài lại)
+# LibreOffice (không giao diện) + font có tiếng Việt: đổi báo cáo Word sang PDF (GET .../export?format=pdf)
+RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-liberation fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend /app/backend
