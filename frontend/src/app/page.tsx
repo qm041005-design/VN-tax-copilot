@@ -12,7 +12,10 @@ import {
   type SourceDetail,
   type SourceHit,
   type TaxType,
+  type AuthUser,
+  getAccessToken,
 } from "@/services/api";
+import { LoginScreen, AdminPanel, ReviewPanel, AuditPanel, RoleLabel } from "@/components/Scrum64Panels";
 
 type ResearchStatus = "draft" | "clarify" | "abstain";
 type ResearchBlock = { text: string; citation_ids?: string[] };
@@ -237,6 +240,9 @@ function reviewLabel(status: string | undefined): string {
 }
 
 export default function Home() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [activeView, setActiveView] = useState<"workspace" | "admin" | "reviews" | "audit">("workspace");
   const [matters, setMatters] = useState<Matter[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const selectedIdRef = useRef("");
@@ -264,6 +270,9 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [editingRevision, setEditingRevision] = useState(false);
+  const [revisionText, setRevisionText] = useState("");
+  const [revisionSaving, setRevisionSaving] = useState(false);
   const [exportErrors, setExportErrors] = useState<Record<string, string>>({});
   const exportLock = useRef(false);
 
@@ -279,7 +288,24 @@ export default function Home() {
   const [sourceError, setSourceError] = useState("");
 
   useEffect(() => {
+    const onUnauthorized = () => { setAuthUser(null); setActiveView("workspace"); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); };
+    window.addEventListener("vntax:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("vntax:unauthorized", onUnauthorized);
+  }, []);
+
+  useEffect(() => {
     let active = true;
+    if (!getAccessToken()) { setAuthChecked(true); return () => { active = false; }; }
+    api.me().then(user => { if (active) setAuthUser(user); })
+      .catch(() => { /* token không hợp lệ đã bị xóa bởi lớp API */ })
+      .finally(() => { if (active) setAuthChecked(true); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!authUser) { setLoadingMatters(false); return () => { active = false; }; }
+    setLoadingMatters(true);
     api.getMatters()
       .then((data) => {
         if (!active) return;
@@ -292,10 +318,10 @@ export default function Home() {
       })
       .finally(() => { if (active) setLoadingMatters(false); });
     return () => { active = false; };
-  }, []);
+  }, [authUser]);
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!authUser || !selectedId) return;
     let active = true;
     const id = selectedId;
     setHistoryLoadingId(id);
@@ -330,7 +356,7 @@ export default function Home() {
         if (active) setHistoryLoadingId((current) => current === id ? null : current);
       });
     return () => { active = false; };
-  }, [selectedId]);
+  }, [authUser, selectedId]);
 
   useEffect(() => {
     // Không để nguồn luật từ hồ sơ A xuất hiện khi đang chọn hồ sơ B.
@@ -612,6 +638,13 @@ export default function Home() {
     }
   }
 
+  if (!authChecked) return <main className="auth-screen"><div className="auth-card">Đang kiểm tra phiên đăng nhập...</div></main>;
+  if (!authUser) return <LoginScreen onLogin={(user) => { setAuthUser(user); setActiveView("workspace"); }} />;
+
+  if (activeView === "admin") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><AdminPanel currentUser={authUser} /></main>;
+  if (activeView === "reviews") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><ReviewPanel /></main>;
+  if (activeView === "audit") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><AuditPanel currentUser={authUser} /></main>;
+
   return (
     <main className={`app-shell workspace-bounded${drawerOpen ? "" : " drawer-closed"}`}>
       <header className="topbar">
@@ -634,11 +667,15 @@ export default function Home() {
             <span className="status-dot" />
             Hệ thống hoạt động
           </span>
-          <div className="avatar">P</div>
+          {authUser.is_admin && <button className="top-nav-button" onClick={() => setActiveView("admin")}>Quản trị</button>}
+          {authUser.can_review && <button className="top-nav-button" onClick={() => setActiveView("reviews")}>Chờ thẩm định</button>}
+          {(authUser.is_admin || authUser.roles.includes("auditor")) && <button className="top-nav-button" onClick={() => setActiveView("audit")}>Kiểm toán</button>}
+          <div className="avatar">{(authUser.user_id[0] ?? "U").toUpperCase()}</div>
           <div className="user-info">
-            <strong>Phước</strong>
-            <span>Chuyên viên thuế</span>
+            <strong>{authUser.user_id}</strong>
+            <span><RoleLabel user={authUser} /></span>
           </div>
+          <button className="outline-button small" onClick={async () => { try { await api.logout(); } finally { setAuthUser(null); setMatters([]); setSelectedId(""); } }}>Đăng xuất</button>
         </div>
       </header>
 
@@ -917,7 +954,7 @@ export default function Home() {
                 Tiếp tục bổ sung lượt tra cứu gần nhất
               </button>
             )}
-            <form className="chat-input-area" onSubmit={sendMessage}>
+            {authUser.can_write ? <form className="chat-input-area" onSubmit={sendMessage}>
               <details key={`${selectedId}:${!!pending}`} className="case-facts-panel" open={!!pending || undefined}>
                 <summary>{pending ? "Bổ sung dữ kiện theo yêu cầu" : "Nhập tình tiết và dữ kiện vụ việc"}</summary>
                 {pending && (
@@ -975,7 +1012,7 @@ export default function Home() {
                   {sendingId === selectedId ? "Đang tra cứu..." : pending ? "Gửi lại câu hỏi bổ sung" : "Gửi câu hỏi"} <span>↑</span>
                 </button>
               </div>
-            </form>
+            </form> : <div className="read-only-notice">Tài khoản của bạn chỉ có quyền xem. Liên hệ quản trị viên nếu cần quyền nghiên cứu.</div>}
           </div>
         </section>
 
@@ -1120,17 +1157,43 @@ export default function Home() {
         ) : exportReason && (
           <span className="notice-message" role="status">{exportReason}</span>
         )}
+        {editingRevision && <div className="revision-editor">
+          <label htmlFor="revision-json">Nội dung 6 phần (JSON)</label>
+          <textarea id="revision-json" rows={10} value={revisionText} onChange={e => setRevisionText(e.target.value)} />
+          <div className="revision-editor-actions">
+            <button className="outline-button" onClick={() => setEditingRevision(false)}>Hủy</button>
+            <button className="primary-button" disabled={revisionSaving || !selectedId || !latestHistory} onClick={async () => {
+              if (!selectedId || !latestHistory) return;
+              let sections: Record<string, { text: string; citation_ids?: string[] }[]>;
+              try { sections = JSON.parse(revisionText); } catch { setNotice("JSON không hợp lệ. Kiểm tra lại nội dung sáu phần."); return; }
+              const note = window.prompt("Nhập lý do chỉnh sửa (bắt buộc):");
+              if (!note?.trim()) return;
+              setRevisionSaving(true);
+              try {
+                const updated = await api.reviseHistory(selectedId, latestHistory.id, sections, note.trim());
+                setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === latestHistory.id ? { ...h, review_status: "superseded" } : h).concat(updated).sort(byCreatedAt) }));
+                setEditingRevision(false); setNotice("Đã tạo phiên bản chỉnh sửa mới. Bản mới cần gửi thẩm định lại.");
+              } catch (e) { setNotice(getError(e)); }
+              finally { setRevisionSaving(false); }
+            }}>Lưu phiên bản mới</button>
+          </div>
+        </div>}
         <div className="review-actions">
-          <button className="reject-button" disabled title="Backend chưa cung cấp API từ chối kết quả">
-            Từ chối
-          </button>
-          <button className="approve-button" disabled title="Backend chưa cung cấp API phê duyệt kết quả">
-            ✓ Phê duyệt
-          </button>
+          {authUser.can_write && (latestHistory?.review_status === "draft" || latestHistory?.review_status === "rejected" || latestHistory?.review_status === "approved") && latestResult?.status === "draft" && <button className="outline-button" onClick={() => { setRevisionText(JSON.stringify(latestResult.sections ?? {}, null, 2)); setEditingRevision(true); }}>Chỉnh sửa bản nháp</button>}
+          {authUser.can_write && latestHistory?.review_status === "draft" && latestResult?.status === "draft" && <button className="outline-button" onClick={async () => {
+            if (!selectedId || !latestHistory) return;
+            try { const updated = await api.submitHistory(selectedId, latestHistory.id); setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === updated.id ? updated : h) })); setNotice("Đã gửi bản nháp để thẩm định."); }
+            catch (e) { setNotice(getError(e)); }
+          }}>Gửi thẩm định</button>}
+          {authUser.can_write && latestHistory?.review_status === "under_review" && latestHistory.submitted_by === authUser.user_id && <button className="outline-button" onClick={async () => {
+            if (!selectedId || !latestHistory) return;
+            try { const updated = await api.withdrawHistory(selectedId, latestHistory.id); setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === updated.id ? updated : h) })); setNotice("Đã thu hồi bản gửi thẩm định."); }
+            catch (e) { setNotice(getError(e)); }
+          }}>Thu hồi bản gửi</button>}
           <button className="export-button" onClick={exportReport}
-            disabled={exporting || !!exportReason}
-           title={exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
-            {exporting ? "Đang tải Word..." : "↓ Tải báo cáo Word"}
+            disabled={exporting || !!exportReason || !authUser.can_export}
+           title={!authUser.can_export ? "Vai trò hiện tại không được xuất báo cáo" : exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
+            {exporting ? "Đang tải Word..." : latestHistory?.review_status === "approved" ? "↓ Tải báo cáo chính thức" : "↓ Tải bản dự thảo"}
           </button>
         </div>
       </footer>

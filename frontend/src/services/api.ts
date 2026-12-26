@@ -2,7 +2,36 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ??
   "http://localhost:8000/api/v1";
 
-const TOKEN = process.env.NEXT_PUBLIC_DEV_API_TOKEN;
+const TOKEN_KEY = "vntax_access_token";
+
+export function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+export function setAccessToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export type Role = "researcher" | "reviewer" | "admin" | "auditor";
+export interface AuthUser {
+  user_id: string; tenant_id: string; role: Role; roles: Role[];
+  can_write: boolean; can_review: boolean; can_export: boolean; is_admin: boolean;
+}
+export interface AdminUser {
+  user_id: string; tenant_id: string; display_name: string; roles: Role[];
+  is_active: boolean; created_at: string; updated_at: string;
+}
+export interface AuditEntry {
+  id: string; actor: string; action: string; resource_type: string;
+  resource_id: string; detail: Record<string, unknown>; created_at: string; hash?: string | null;
+}
+export interface ReviewQueueItem {
+  id: string; matter_id: string; matter_title: string; client_name: string;
+  question: string; actor: string; submitted_by: string | null;
+  submitted_at: string | null; answer_version: number;
+}
 
 export type TaxType = "VAT" | "CIT" | "PIT";
 
@@ -93,6 +122,11 @@ export interface HistoryItem {
   citations: Citation[];
   warnings: string[];
   review_status: string;
+  submitted_by?: string | null;
+  submitted_at?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
   research_result?: ResearchResult | null;
   answer_version: number;
   created_at: string;
@@ -126,15 +160,20 @@ export interface ResearchResponse {
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 async function request(path: string, options: RequestInit = {}): Promise<Response> {
-  if (!TOKEN) throw new Error("Chưa cấu hình token API thử nghiệm.");
+  const token = getAccessToken();
+  if (!token) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
   const headers = new Headers(options.headers);
-  headers.set("Authorization", `Bearer ${TOKEN}`);
+  headers.set("Authorization", `Bearer ${token}`);
   if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers, cache: "no-store" });
   } catch {
     throw new Error("Không thể kết nối máy chủ. Kiểm tra backend và thử lại.");
+  }
+  if (response.status === 401) {
+    setAccessToken(null);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("vntax:unauthorized"));
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -156,6 +195,53 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 export const api = {
+  login: async (username: string, password: string) => {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }), cache: "no-store",
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(body?.detail ?? `Đăng nhập thất bại (HTTP ${response.status}).`);
+    setAccessToken(body.access_token);
+    return body as { access_token: string; token_type: string; expires_at: string; user: AuthUser };
+  },
+  logout: async () => {
+    try { await request("/auth/logout", { method: "POST" }); }
+    finally { setAccessToken(null); }
+  },
+  me: () => apiRequest<AuthUser>("/me"),
+  listUsers: () => apiRequest<AdminUser[]>("/admin/users"),
+  createUser: (data: { user_id: string; display_name: string; roles: Role[]; password: string }) =>
+    apiRequest<AdminUser>("/admin/users", { method: "POST", body: JSON.stringify(data) }),
+  updateUser: (userId: string, data: Partial<{ display_name: string; roles: Role[]; is_active: boolean; password: string }>) =>
+    apiRequest<AdminUser>(`/admin/users/${encodeURIComponent(userId)}`, { method: "PATCH", body: JSON.stringify(data) }),
+  pendingReviews: () => apiRequest<ReviewQueueItem[]>("/reviews/pending?limit=100&offset=0"),
+  submitHistory: (matterId: string, historyId: string) =>
+    apiRequest<HistoryItem>(`/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/submit`, { method: "POST" }),
+  withdrawHistory: (matterId: string, historyId: string) =>
+    apiRequest<HistoryItem>(`/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/withdraw`, { method: "POST" }),
+  reviewHistory: (matterId: string, historyId: string, decision: "approved" | "rejected", note?: string) =>
+    apiRequest<HistoryItem>(`/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/review`, {
+      method: "POST", body: JSON.stringify({ decision, note }),
+    }),
+  reviseHistory: (matterId: string, historyId: string, sections: Record<string, { text: string; citation_ids?: string[] }[]>, note: string) =>
+    apiRequest<HistoryItem>(`/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/revisions`, {
+      method: "POST", body: JSON.stringify({ sections, note }),
+    }),
+  listAudit: (params: { matter_id?: string; action?: string; actor?: string } = {}) => {
+    const query = new URLSearchParams({ limit: "100", offset: "0" });
+    if (params.matter_id) query.set("matter_id", params.matter_id);
+    if (params.action) query.set("action", params.action);
+    if (params.actor) query.set("actor", params.actor);
+    return apiRequest<AuditEntry[]>(`/audit?${query}`);
+  },
+  verifyAudit: () => apiRequest<{ ok: boolean; checked: number; broken_at: string | null; reason: string | null }>("/audit/verify"),
+  listMatterAccess: (matterId: string) => apiRequest<{ matter_id: string; user_id: string; granted_by: string; created_at: string }[]>(`/admin/matters/${encodeURIComponent(matterId)}/access`),
+  grantMatterAccess: (matterId: string, userId: string) =>
+    apiRequest(`/admin/matters/${encodeURIComponent(matterId)}/access/${encodeURIComponent(userId)}`, { method: "PUT" }),
+  revokeMatterAccess: (matterId: string, userId: string) =>
+    request(`/admin/matters/${encodeURIComponent(matterId)}/access/${encodeURIComponent(userId)}`, { method: "DELETE" }),
+
   exportWord: async (matterId: string, historyId: string): Promise<Blob> => {
     const response = await request(
       `/matters/${encodeURIComponent(matterId)}/history/${encodeURIComponent(historyId)}/export`,
