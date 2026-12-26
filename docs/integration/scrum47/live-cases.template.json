@@ -1,0 +1,9 @@
+{
+  "synthetic": false,
+  "reviewed_by": "",
+  "cases": [
+    {"question": "THAY BẰNG CÂU HỎI ĐÃ DUYỆT", "tax_period": "", "material_facts": "", "passages": [], "expected": "draft"},
+    {"question": "THAY BẰNG CÂU HỎI THIẾU DỮ KIỆN", "tax_period": null, "material_facts": null, "passages": [], "expected": "clarify"},
+    {"question": "THAY BẰNG CÂU HỎI NGOÀI TẬP NGUỒN", "tax_period": "", "material_facts": "", "passages": [], "expected": "abstain"}
+  ]
+}

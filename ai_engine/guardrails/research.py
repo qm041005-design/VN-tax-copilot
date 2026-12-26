@@ -11,7 +11,9 @@ from .pipeline import prepare_research
 from .redaction import redact_text
 from .contract import validate_output
 from .clarification import clarification_questions
-from .provider_errors import SafeProviderError
+from .intent import LOOKUP, classify_intent
+from .grounding import grounding_problem, section_warnings
+from .provider_errors import InvalidModelOutput, SafeProviderError, public_message
 import hashlib
 import json
 
@@ -106,11 +108,14 @@ def run_guarded_research(
 
     if not isinstance(query, str) or not query.strip():
         return finish("clarify", "empty_query", questions=("Bạn cần tra cứu vấn đề thuế nào?",))
-    domain_questions = clarification_questions(query, context.scenario, context.case_facts)
+    # SCRUM-54: câu hỏi tra cứu điều luật thuần túy không cần dữ kiện tình huống.
+    lookup = classify_intent(query, scenario=context.scenario, case_facts=context.case_facts,
+                             material_facts=context.material_facts) == LOOKUP
+    domain_questions = () if lookup else clarification_questions(query, context.scenario, context.case_facts)
     missing = list(domain_questions)
     if context.require_tax_period and not (context.tax_period or "").strip():
         missing.append("Bạn cần áp dụng cho kỳ thuế hoặc năm nào?")
-    if not domain_questions and context.require_material_facts and not (context.material_facts or "").strip() and not context.case_facts:
+    if not domain_questions and not lookup and context.require_material_facts and not (context.material_facts or "").strip() and not context.case_facts:
         missing.append("Vui lòng bổ sung tình huống, giao dịch và đối tượng áp dụng.")
     if missing:
         return finish("clarify", "missing_context", questions=tuple(missing))
@@ -170,6 +175,10 @@ def run_guarded_research(
             if payload["status"] != "draft":
                 return finish(payload["status"], "provider_requested_" + payload["status"],
                                       questions=tuple(payload["clarification_questions"]), payload=payload)
+            problem = grounding_problem(payload, selected)
+            if problem:
+                return finish("abstain", "ungrounded_reference", problem)
+            payload["warnings"].extend(section_warnings(payload))
             ids = tuple(dict.fromkeys(pid for entries in payload["sections"].values()
                                       for entry in entries for pid in entry["citation_ids"]))
             answer = "\n".join(entry["text"] for entries in payload["sections"].values() for entry in entries)
@@ -189,12 +198,18 @@ def run_guarded_research(
             payload = validate_output(payload, allowed)
         except (ValueError, TypeError):
             return finish("abstain", "invalid_citations_or_output", "Thiếu căn cứ hoặc cấu trúc sáu phần hợp lệ.")
+        problem = grounding_problem(payload, selected)
+        if problem:
+            return finish("abstain", "ungrounded_reference", problem)
+        payload["warnings"].extend(section_warnings(payload))
         ids = tuple(dict.fromkeys(pid for c in generated.claims for pid in c.citation_ids))
         answer = "\n".join(redact_text(c.text).text for c in generated.claims)
         payload["warnings"].append("Bản dự thảo AI; cần chuyên gia kiểm tra nội dung và căn cứ.")
         return finish("draft", "validated_source_ids", answer=answer, citation_ids=ids, payload=payload)
     except SafeProviderError as exc:
-        return finish("abstain", exc.code, "Dịch vụ AI chưa hoàn tất xử lý an toàn; vui lòng thử lại hoặc liên hệ quản trị.")
+        return finish("abstain", exc.code, public_message(exc.code))
+    except InvalidModelOutput:
+        return finish("abstain", "invalid_citations_or_output", "Thiếu căn cứ hoặc cấu trúc sáu phần hợp lệ.")
     except Exception:
         # Provider exceptions may embed prompts/PII; do not propagate their messages.
         return finish("abstain", "guardrail_or_provider_error", "Không thể hoàn tất kiểm tra an toàn; chưa phát hành câu trả lời.")
