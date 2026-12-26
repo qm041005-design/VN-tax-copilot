@@ -1,0 +1,43 @@
+services:
+  keycloak-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: "${TH_SSO_DB_PASSWORD:?Set TH_SSO_DB_PASSWORD}"
+    volumes:
+      - keycloak_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "${TH_SSO_DB_PASSWORD:?Set TH_SSO_DB_PASSWORD}"
+      KC_HOSTNAME: http://localhost:8080
+      KC_HTTP_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${TH_SSO_ADMIN_PASSWORD:?Set TH_SSO_ADMIN_PASSWORD}"
+      TH_DEMO_RESEARCHER_PASSWORD: "${TH_DEMO_RESEARCHER_PASSWORD:?Missing demo password}"
+      TH_DEMO_REVIEWER_PASSWORD: "${TH_DEMO_REVIEWER_PASSWORD:?Missing demo password}"
+      TH_DEMO_ADMIN_PASSWORD: "${TH_DEMO_ADMIN_PASSWORD:?Missing demo password}"
+      TH_DEMO_AUDITOR_PASSWORD: "${TH_DEMO_AUDITOR_PASSWORD:?Missing demo password}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/sso/thtax-realm.json:/opt/keycloak/data/import/thtax-realm.json:ro
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  keycloak_pgdata:

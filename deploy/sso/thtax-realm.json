@@ -1,0 +1,184 @@
+{
+  "realm": "thtax",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "editUsernameAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "researcher" },
+      { "name": "reviewer" },
+      { "name": "admin" },
+      { "name": "auditor" }
+    ]
+  },
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "authenticationFlows": [
+    {
+      "alias": "thtax-browser",
+      "description": "Reuse an authenticated browser session or require password and TOTP",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "thtax-password-otp",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "thtax-password-otp",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "browserFlow": "thtax-browser",
+  "clients": [
+    {
+      "clientId": "vntax-frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/auth/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "vntax-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "vntax-backend",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-researcher",
+      "firstName": "Demo",
+      "lastName": "Researcher",
+      "email": "demo-researcher@example.invalid",
+      "emailVerified": false,
+      "enabled": true,
+      "realmRoles": ["researcher"],
+      "clientRoles": {
+        "account": ["manage-account"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TH_DEMO_RESEARCHER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]
+    },
+    {
+      "username": "demo-reviewer",
+      "firstName": "Demo",
+      "lastName": "Reviewer",
+      "email": "demo-reviewer@example.invalid",
+      "emailVerified": false,
+      "enabled": true,
+      "realmRoles": ["reviewer"],
+      "clientRoles": {
+        "account": ["manage-account"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TH_DEMO_REVIEWER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]
+    },
+    {
+      "username": "demo-admin",
+      "firstName": "Demo",
+      "lastName": "Administrator",
+      "email": "demo-admin@example.invalid",
+      "emailVerified": false,
+      "enabled": true,
+      "realmRoles": ["admin"],
+      "clientRoles": {
+        "account": ["manage-account"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TH_DEMO_ADMIN_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]
+    },
+    {
+      "username": "demo-auditor",
+      "firstName": "Demo",
+      "lastName": "Auditor",
+      "email": "demo-auditor@example.invalid",
+      "emailVerified": false,
+      "enabled": true,
+      "realmRoles": ["auditor"],
+      "clientRoles": {
+        "account": ["manage-account"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TH_DEMO_AUDITOR_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]
+    }
+  ]
+}
