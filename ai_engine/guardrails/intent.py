@@ -27,7 +27,10 @@ _LEGAL_REF = re.compile(
 # Dấu hiệu tình huống cụ thể: có chủ thể/giả định/hồ sơ => cần dữ kiện, không phải tra cứu thuần túy.
 _SITUATIONAL_MARKERS = (
     "tôi", "chúng tôi", "của tôi", "công ty", "doanh nghiệp tôi", "khách hàng", "đơn vị tôi",
-    "trường hợp", "tình huống", "giả sử", "nếu ", "hợp đồng", "hóa đơn số",
+    # "trường hợp nào"/"tình huống nào" là cách hỏi tra cứu quen thuộc; chỉ cụm trỏ vào tình huống cụ thể mới tính.
+    "trường hợp này", "trường hợp sau", "trường hợp của", "trường hợp cụ thể", "trường hợp dưới đây",
+    "tình huống này", "tình huống sau", "tình huống của", "tình huống cụ thể", "tình huống dưới đây",
+    "giả sử", "nếu ", "hợp đồng", "hóa đơn số",
     "có được", "có phải", "có nên", "có bị", "phải nộp", "được khấu trừ", "áp dụng cho",
     "tính thuế", "tính giúp", "xác định giúp", "ông ", "bà ",
 )
