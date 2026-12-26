@@ -190,7 +190,9 @@ def log_denied(user: CurrentUser, method: str, path: str, reason: str) -> None:
     """RFP SEC 04 / DAT 04 / OPS 01: ghi lại quyết định từ chối quyền (403) vào nhật ký, session riêng vì request đã lỗi."""
     from app.core.database import SessionLocal
     with SessionLocal() as db:
-        _audit(db, user, "access.denied", "endpoint", f"{method} {path}"[:200], {"reason": reason[:200]})
+        # resource_id chỉ chứa 64 ký tự, PostgreSQL từ chối ghi nếu dài hơn -> đường dẫn đầy đủ nằm trong detail
+        call = f"{method} {path}"
+        _audit(db, user, "access.denied", "endpoint", call[:64], {"reason": reason[:200], "request": call[:200]})
         db.commit()
 
 
