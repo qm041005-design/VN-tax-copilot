@@ -5,6 +5,35 @@
     "doc_type": "LUAT",
     "effective_date": "2025-07-01",
     "expiry_date": null,
+    "legal_relations": [
+      {
+        "source_doc_code": "90/2025/QH15",
+        "target_doc_code": "48/2024/QH15",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 4 và khoản 1 Điều 9",
+        "target_scope": "Điểm a khoản 1 Điều 9",
+        "effective_date": "2025-07-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214558"
+      },
+      {
+        "source_doc_code": "149/2025/QH15",
+        "target_doc_code": "48/2024/QH15",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 1",
+        "target_scope": "Các quy định được liệt kê tại Điều 1",
+        "effective_date": "2026-01-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216588"
+      },
+      {
+        "source_doc_code": "09/2026/QH16",
+        "target_doc_code": "48/2024/QH15",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 2 và khoản 2 Điều 5",
+        "target_scope": "Phần sửa đổi Luật Thuế GTGT tại Điều 2",
+        "effective_date": "2026-01-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218095"
+      }
+    ],
     "tax_types": [
       "VAT"
     ]
@@ -15,6 +44,25 @@
     "doc_type": "LUAT",
     "effective_date": "2025-10-01",
     "expiry_date": null,
+    "applicability": [
+      {
+        "source_provision": "Khoản 1 Điều 19",
+        "scope": "Thuế thu nhập doanh nghiệp",
+        "first_tax_year": 2025,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214607"
+      }
+    ],
+    "legal_relations": [
+      {
+        "source_doc_code": "09/2026/QH16",
+        "target_doc_code": "67/2025/QH15",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 3 và khoản 2 Điều 5",
+        "target_scope": "Phần sửa đổi Luật Thuế TNDN tại Điều 3",
+        "effective_date": "2026-01-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218095"
+      }
+    ],
     "tax_types": [
       "TNDN"
     ]
@@ -25,6 +73,25 @@
     "doc_type": "LUAT",
     "effective_date": "2026-07-01",
     "expiry_date": null,
+    "applicability": [
+      {
+        "source_provision": "Khoản 2 Điều 29",
+        "scope": "Thu nhập từ kinh doanh, từ tiền lương, tiền công của cá nhân cư trú",
+        "first_tax_year": 2026,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=216495"
+      }
+    ],
+    "legal_relations": [
+      {
+        "source_doc_code": "09/2026/QH16",
+        "target_doc_code": "109/2025/QH15",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 1 và khoản 2 Điều 5",
+        "target_scope": "Phần sửa đổi Luật Thuế TNCN tại Điều 1",
+        "effective_date": "2026-01-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218095"
+      }
+    ],
     "tax_types": [
       "TNCN"
     ]
@@ -45,6 +112,18 @@
     "doc_type": "NGHI_DINH",
     "effective_date": "2025-06-01",
     "expiry_date": null,
+    "amends_doc_code": "123/2020/NĐ-CP",
+    "legal_relations": [
+      {
+        "source_doc_code": "70/2025/NĐ-CP",
+        "target_doc_code": "123/2020/NĐ-CP",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 1",
+        "target_scope": "Các điều, khoản được liệt kê tại Điều 1 về hóa đơn, chứng từ",
+        "effective_date": "2025-06-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=213179"
+      }
+    ],
     "tax_types": [
       "VAT"
     ]
@@ -54,7 +133,18 @@
     "title": "Thông tư hướng dẫn thực hiện Luật Thuế thu nhập cá nhân, Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân và Nghị định số 65/2013/NĐ-CP của Chính phủ quy định chi tiết một số điều của Luật Thuế thu nhập cá nhân và Luật sửa đổi, bổ sung một số điều của Luật thuế thu nhập cá nhân",
     "doc_type": "THONG_TU",
     "effective_date": "2013-10-01",
-    "expiry_date": null,
+    "expiry_date": "2026-07-01",
+    "legal_relations": [
+      {
+        "source_doc_code": "87/2026/TT-BTC",
+        "target_doc_code": "111/2013/TT-BTC",
+        "type": "THAY_THE",
+        "source_provision": "Khoản 2 Điều 6",
+        "target_scope": "Toàn văn",
+        "effective_date": "2026-07-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218772"
+      }
+    ],
     "tax_types": [
       "TNCN"
     ]
@@ -64,7 +154,18 @@
     "title": "Thông tư hướng dẫn thi hành Luật Thuế giá trị gia tăng và Nghị định số 209/2013/NĐ-CP ngày 18/12/2013 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số điều Luật Thuế giá trị gia tăng",
     "doc_type": "THONG_TU",
     "effective_date": "2014-01-01",
-    "expiry_date": null,
+    "expiry_date": "2025-07-01",
+    "legal_relations": [
+      {
+        "source_doc_code": "69/2025/TT-BTC",
+        "target_doc_code": "219/2013/TT-BTC",
+        "type": "THAY_THE",
+        "source_provision": "Điểm a khoản 2 Điều 10",
+        "target_scope": "Toàn văn",
+        "effective_date": "2025-07-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214417"
+      }
+    ],
     "tax_types": [
       "VAT"
     ]
@@ -75,6 +176,27 @@
     "doc_type": "THONG_TU",
     "effective_date": "2015-01-01",
     "expiry_date": null,
+    "amends_doc_code": "219/2013/TT-BTC",
+    "legal_relations": [
+      {
+        "source_doc_code": "26/2015/TT-BTC",
+        "target_doc_code": "219/2013/TT-BTC",
+        "type": "SUA_DOI_BO_SUNG",
+        "source_provision": "Điều 1",
+        "target_scope": "Các điều, khoản được liệt kê tại Điều 1",
+        "effective_date": "2015-01-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=179270"
+      },
+      {
+        "source_doc_code": "69/2025/TT-BTC",
+        "target_doc_code": "26/2015/TT-BTC",
+        "type": "BAI_BO",
+        "source_provision": "Điểm e khoản 3 Điều 10",
+        "target_scope": "Điều 1",
+        "effective_date": "2025-07-01",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=214417"
+      }
+    ],
     "tax_types": [
       "VAT"
     ]
@@ -84,7 +206,18 @@
     "title": "Thông tư hướng dẫn thi hành Nghị định số 218/2013/NĐ-CP ngày 26/12/2013 của Chính phủ quy định và hướng dẫn thi hành Luật Thuế thu nhập doanh nghiệp",
     "doc_type": "THONG_TU",
     "effective_date": "2014-08-02",
-    "expiry_date": null,
+    "expiry_date": "2026-03-12",
+    "legal_relations": [
+      {
+        "source_doc_code": "20/2026/TT-BTC",
+        "target_doc_code": "78/2014/TT-BTC",
+        "type": "THAY_THE",
+        "source_provision": "Điểm a khoản 6 Điều 10",
+        "target_scope": "Toàn văn",
+        "effective_date": "2026-03-12",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=217191"
+      }
+    ],
     "tax_types": [
       "TNDN"
     ]
@@ -94,7 +227,37 @@
     "title": "Thông tư hướng dẫn về thuế thu nhập doanh nghiệp tại Nghị định số 12/2015/NĐ-CP ngày 12/2/2015 của Chính phủ quy định chi tiết thi hành Luật sửa đổi, bổ sung một số điều của các Luật về thuế và sửa đổi, bổ sung một số điều của các Nghị định về thuế và sửa đổi, bổ sung một số điều của Thông tư số 78/2014/TT-BTC ngày 18/6/2014, Thông tư số 119/2014/TT-BTC ngày 25/8/2014, Thông tư số 151/2014/TT-BTC ngày 10/10/2014 của Bộ Tài chính",
     "doc_type": "THONG_TU",
     "effective_date": "2015-08-06",
-    "expiry_date": null,
+    "expiry_date": "2026-03-12",
+    "amends_doc_code": "78/2014/TT-BTC",
+    "legal_relations": [
+      {
+        "source_doc_code": "96/2015/TT-BTC",
+        "target_doc_code": "78/2014/TT-BTC",
+        "type": "BAI_BO",
+        "source_provision": "Khoản 2 Điều 14",
+        "target_scope": "Điểm 2.21 khoản 2 Điều 6 và khoản 5 Điều 20",
+        "effective_date": "2015-08-06",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=180650"
+      },
+      {
+        "source_doc_code": "20/2026/TT-BTC",
+        "target_doc_code": "96/2015/TT-BTC",
+        "type": "THAY_THE",
+        "source_provision": "Điểm b khoản 6 Điều 10",
+        "target_scope": "Toàn văn",
+        "effective_date": "2026-03-12",
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=217191"
+      }
+    ],
+    "applicability": [
+      {
+        "source_doc_code": "20/2026/TT-BTC",
+        "source_provision": "Khoản 2 Điều 10",
+        "scope": "Điều kiện, hồ sơ theo Thông tư 96/2015/TT-BTC đối với các khoản chi được trừ phát sinh trước ngày 12/03/2026 mà Thông tư 96 đã quy định cụ thể",
+        "tax_year": 2025,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=217191"
+      }
+    ],
     "tax_types": [
       "TNDN"
     ]

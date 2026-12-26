@@ -16,6 +16,7 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
     summary = snap.get("summary", {})
     version = summary.get("snapshot_version", snapshot_path.stem)
     docs = snap.get("documents", [])
+    legal_metadata = snap.get("legal_metadata", {})
     failed_docs = issues.get("failed_documents", [])
     seg_issues = issues.get("segment_issues", [])
 
@@ -29,23 +30,35 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
             except Exception:
                 pass
 
-    total_ocr_pages = sum(raw_pages_map.get(d.get("source_file", ""), d.get("total_pages") or 0) for d in docs)
+    total_ocr_pages = sum(
+        raw_pages_map.get(d.get("source_file", ""), d.get("total_pages") or 0)
+        for d in docs
+        if not legal_metadata.get(d.get("doc_code"), {}).get("source_review")
+    )
+    total_files = summary.get("total_files", len(docs) + len(failed_docs))
+    formats = summary.get("input_files_by_format")
+    input_label = (
+        f"- Dữ liệu đầu vào: **{total_files}** tệp ({formats['ocr_json']} OCR JSON và {formats['gazette_txt']} TXT Công báo)"
+        if formats else f"- Tổng số file OCR đầu vào: **{total_files}**"
+    )
 
     lines = [
         f"# Báo cáo độ phủ dữ liệu pháp luật — {version}",
         "",
         "## 1. Tổng quan snapshot",
         f"- Phiên bản snapshot: `{version}`",
-        f"- Tổng số file OCR đầu vào: **{summary.get('total_files', len(docs) + len(failed_docs))}**",
-        f"- Văn bản nạp thành công: **{len(docs)}/{summary.get('total_files', len(docs) + len(failed_docs))}**",
+        input_label,
+        f"- Văn bản có trong snapshot: **{len(docs)}/{total_files}**",
         f"- Văn bản bị từ chối (không ép tạo đoạn khi thiếu đầu vào): **{len(failed_docs)}**",
         f"- Tổng số trang PDF/OCR nguồn: **{total_ocr_pages}**",
         f"- Tổng số đoạn pháp lý (`chunks`): **{sum(len(d.get('chunks', [])) for d in docs)}**",
         f"- Tổng số cảnh báo đoạn (`segment_issues`): **{len(seg_issues)}**",
+        f"- Quan hệ văn bản được ghi nhận: **{sum(len(item.get('legal_relations', [])) for item in legal_metadata.values())}**",
+        f"- Ghi nhận kỳ áp dụng hoặc chuyển tiếp: **{sum(len(item.get('applicability', [])) for item in legal_metadata.values())}**",
         "",
         "## 2. Độ phủ văn bản / trang / điều khoản",
-        "| File nguồn | Số hiệu (`doc_code`) | Loại | Sắc thuế | Trang có đoạn / Tổng trang OCR | Số đoạn | Số Điều | Ngày hiệu lực |",
-        "| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |",
+        "| File nguồn | Số hiệu (`doc_code`) | Loại | Sắc thuế | Trang bắt đầu đoạn đã ghi / Tổng trang PDF | Số đoạn | Số Điều | Ngày hiệu lực | Ngày hết hiệu lực toàn văn |",
+        "| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |",
     ]
 
     undefined_meta_rows = []
@@ -77,8 +90,9 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
                     break
 
         eff = (d.get("effective_date") or "")[:10] or "null"
+        expiry = (d.get("expiry_date") or "")[:10] or "Chưa xác minh"
         lines.append(
-            f"| {src} | `{code}` | {dtype} | {taxes} | {page_col} | {len(chunks)} | {len(unique_articles)} | {eff} |"
+            f"| {src} | `{code}` | {dtype} | {taxes} | {page_col} | {len(chunks)} | {len(unique_articles)} | {eff} | {expiry} |"
         )
 
         # Kiểm tra metadata chưa xác định / chờ duyệt
@@ -87,10 +101,6 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
             missing.append("`issue_date` (null)")
         if not d.get("expiry_date"):
             missing.append("`expiry_date` (null)")
-        if not d.get("amends_doc_code"):
-            missing.append("`amends_doc_code` (null)")
-        if not d.get("replaces_doc_code"):
-            missing.append("`replaces_doc_code` (null)")
         if d.get("expert_review_status") != "APPROVED":
             missing.append(f"`expert_review_status={d.get('expert_review_status')}`")
         undefined_meta_rows.append(f"| `{code}` | {'; '.join(missing)} |")
@@ -101,13 +111,21 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
         for fd in failed_docs:
             lines.append(f"- **{fd.get('source_file')}**: {fd.get('error')}")
     else:
-        lines.append("- **Văn bản lỗi (`failed_documents`):** 0 — toàn bộ 10/10 văn bản (bao gồm `26/2015/TT-BTC`) đã đủ trang đầu vào để tách Điều hợp lệ.")
+        lines.append(f"- **Văn bản lỗi (`failed_documents`):** 0. Đã tách đoạn cho {len(docs)} văn bản.")
 
     if seg_issues:
         counts = Counter(i.get("issue_type") for i in seg_issues)
         lines.append(f"- **Cảnh báo `segment_issues`:** {len(seg_issues)} ({dict(counts)})")
     else:
         lines.append("- **Cảnh báo `segment_issues`:** 0 (0 trùng `stable_id`, 0 nhảy số Điều, 0 OCR chưa xác nhận).")
+
+    for code, metadata in legal_metadata.items():
+        source_review = metadata.get("source_review")
+        if source_review:
+            lines.append(
+                f"- `{code}`: đã xác minh trang bắt đầu cho **{source_review['verified_chunk_pages']}** đoạn. "
+                f"Còn **{source_review['unverified_chunk_pages']}** đoạn chưa có số trang PDF."
+            )
 
     lines.append(f"- **Kiểm tra rác OCR (BOM / số trang lạc):** {len(noise_hits)} lỗi phát hiện." + (f" Mẫu: {noise_hits[:5]}" if noise_hits else ""))
 
@@ -128,7 +146,7 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
         "| :--- | :--- |",
         *undefined_meta_rows,
         "",
-        "- **Lưu ý quan trọng:** Các Thông tư cũ (`219/2013/TT-BTC`, `26/2015/TT-BTC`, `78/2014/TT-BTC`, `96/2015/TT-BTC`, `111/2013/TT-BTC`) hiện vẫn để `expiry_date = null` theo thỏa thuận bản pilot, cần điền ngày hết hiệu lực và quan hệ `amends_doc_code`/`replaces_doc_code` trước đợt demo có AI.",
+        "- Giá trị `expiry_date = null` biểu thị chưa có mốc hết hiệu lực toàn văn được ghi nhận. Quan hệ theo điều khoản và ngoại lệ theo kỳ nằm trong `legal_metadata` khi có dữ liệu đối chiếu.",
         "- Quyền sử dụng dữ liệu và phạm vi áp dụng sản xuất (`rights and applicability review`) vẫn ở trạng thái chờ duyệt (`pending_rights_and_applicability_review`).",
         "",
     ])

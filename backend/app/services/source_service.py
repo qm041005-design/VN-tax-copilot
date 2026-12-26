@@ -4,7 +4,10 @@ app/services/source_service.py  –  TÌM KIẾM & XEM NGUỒN LUẬT (đọc b�
 Văn bản pháp luật là dữ liệu CÔNG KHAI, dùng chung mọi tenant -> không lọc theo tenant_id
 (nhưng endpoint vẫn bắt đăng nhập).
 """
+from collections import OrderedDict
 from datetime import date, datetime, time
+from hashlib import blake2b
+from threading import RLock
 
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session, contains_eager
@@ -14,9 +17,47 @@ from app.models import LegalApplicability, LegalChunk, LegalDocument, LegalDocum
 from app.models.legal_source import STATUS_UNKNOWN
 from app.schemas.source import SourceDetail, SourceHit
 from app.services.legal_metadata import clause_label, date_status, period_bounds, tax_year_exception
-from ai_engine.retrieval.bm25 import BM25Retriever, tokenize
+from ai_engine.retrieval.bm25 import BM25Retriever, recommend_limit, tokenize
 
 SNIPPET_LEN = 300
+RETRIEVER_CACHE_SIZE = 8
+_RETRIEVER_CACHE: OrderedDict[bytes, BM25Retriever] = OrderedDict()
+_RETRIEVER_CACHE_LOCK = RLock()
+_FINGERPRINT_FIELDS = (
+    "passage_id", "text", "article_title", "legal_identifier", "article_number",
+    "clause_number", "point_letter", "hierarchy_level", "doc_type",
+)
+
+
+def _retriever_key(passages: list[dict]) -> bytes:
+    """Fingerprint every field used by ranking so edits naturally invalidate the cache."""
+    digest = blake2b(digest_size=20)
+    for passage in passages:
+        for field in _FINGERPRINT_FIELDS:
+            value = str(passage.get(field) or "").encode("utf-8")
+            digest.update(len(value).to_bytes(4, "big"))
+            digest.update(value)
+    return digest.digest()
+
+
+def _get_retriever(passages: list[dict]) -> BM25Retriever:
+    key = _retriever_key(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+
+    retriever = BM25Retriever(passages)
+    with _RETRIEVER_CACHE_LOCK:
+        cached = _RETRIEVER_CACHE.get(key)
+        if cached is not None:
+            _RETRIEVER_CACHE.move_to_end(key)
+            return cached
+        _RETRIEVER_CACHE[key] = retriever
+        while len(_RETRIEVER_CACHE) > RETRIEVER_CACHE_SIZE:
+            _RETRIEVER_CACHE.popitem(last=False)
+    return retriever
 
 
 def load_search_candidates(db: Session, doc_type: str | None = None, as_of: date | None = None,
@@ -58,25 +99,34 @@ def load_search_candidates(db: Session, doc_type: str | None = None, as_of: date
     return chunks
 
 
-def build_retriever(chunks: list[LegalChunk], *, use_legal_references: bool = True) -> BM25Retriever:
-    passages = [
+def _chunks_to_passages(chunks: list[LegalChunk]) -> list[dict]:
+    return [
         {"passage_id": str(c.id), "text": c.content, "article_title": c.article_title,
          "legal_identifier": c.document.doc_code, "article_number": c.article_number,
-         "clause_number": clause_label(c.clause_number), "point_letter": c.point_letter}
+         "clause_number": clause_label(c.clause_number), "point_letter": c.point_letter,
+         "hierarchy_level": c.hierarchy_level or c.document.hierarchy_level,
+         "doc_type": c.document.doc_type}
         for c in chunks
     ]
-    return BM25Retriever(passages, use_legal_references=use_legal_references)
+
+
+def build_retriever(chunks: list[LegalChunk], *, use_legal_references: bool = True) -> BM25Retriever:
+    return BM25Retriever(_chunks_to_passages(chunks), use_legal_references=use_legal_references)
 
 
 def search(db: Session, q: str, doc_type: str | None = None, as_of: date | None = None,
-           limit: int = 10, *, tax_type: str | None = None,
+           limit: int | None = 10, *, tax_type: str | None = None,
            tax_period: str | None = None, facts: str | None = None) -> list[tuple[LegalChunk, float]]:
-    if limit <= 0 or not tokenize(q):
+    if not tokenize(q):
+        return []
+    if limit is None:
+        limit = recommend_limit(q)
+    if limit <= 0:
         return []
     chunks = load_search_candidates(db, doc_type, as_of, tax_type=tax_type, tax_period=tax_period,
                                     text=f"{q} {facts or ''}")
     lookup = {str(c.id): c for c in chunks}
-    hits = build_retriever(chunks).search(q, limit)
+    hits = _get_retriever(_chunks_to_passages(chunks)).search(q, limit)
     return [(lookup[h["passage_id"]], h["score"]) for h in hits]
 
 

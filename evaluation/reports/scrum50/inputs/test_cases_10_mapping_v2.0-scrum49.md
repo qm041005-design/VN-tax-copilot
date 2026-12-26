@@ -1,0 +1,27 @@
+# Bảng chốt dữ liệu phục vụ 10 ca kiểm thử E2E — v2.0-scrum49
+
+- **Snapshot đối chiếu:** `data_pipeline/local_data/snapshots/snapshot_v2.0-scrum49.json` (10/10 văn bản, 571 trang OCR, 1.676 đoạn, 0 lỗi).
+- **Bằng chứng đối chiếu OCR:** `data_pipeline/evidence/scrum39_handoff_v1.1/review_v1.1_44_pages.csv` (44 trang mẫu đại diện) + `issues_v1.1-scrum39.json` (2 trang độ tin cậy thấp đã duyệt: `123/2020/NĐ-CP` tr.120, `70/2025/NĐ-CP` tr.56). Tổng **46/571 trang đã đối chiếu OCR thủ công**, **525/571 trang chưa rà từng trang**.
+- **Kế hoạch ca kiểm thử tham chiếu:** `docs/integration/SCRUM-42-TEST-PLAN.md` (`AT-01` → `AT-10`, phụ trách: Mai Hoàng Đan & Đặng Minh Quân).
+- **Trạng thái:** Bản chỉnh sửa theo góp ý (ưu tiên đoạn thuộc 46 trang đã đối chiếu OCR và làm rõ ranh giới `AT-05`; chờ Quân & Đan chốt lần cuối).
+
+## 1. Đối chiếu dữ liệu cho 10 ca test (`AT-01` → `AT-10`)
+
+| Ca test | Chức năng | Nhu cầu dữ liệu pháp luật | Dữ liệu đề xuất trong `v2.0-scrum49` | Phạm vi đối chiếu OCR |
+| :--- | :--- | :--- | :--- | :--- |
+| **AT-01** | Tạo hồ sơ khách hàng | Hồ sơ thử nghiệm (`VAT`, kỳ thuế `2026`) | Dùng sắc thuế `VAT` khớp nhãn registry (`48/2024/QH15`, `219/2013/TT-BTC`, `26/2015/TT-BTC`) | Không phụ thuộc đoạn OCR |
+| **AT-02** | Chỉnh sửa hồ sơ | Đổi tên / kỳ thuế hồ sơ | Không phụ thuộc nguồn luật (kiểm tra CRUD hồ sơ trên DB backend) | Không phụ thuộc đoạn OCR |
+| **AT-03** | Quyền truy cập hồ sơ | Cô lập giữa 2 tổ chức (A & B) | Không phụ thuộc nguồn luật (kiểm tra phân quyền tài khoản/hồ sơ) | Không phụ thuộc đoạn OCR |
+| **AT-04** | Tra cứu pháp luật thuế | Câu hỏi có căn cứ (`answerable`) | **Đề xuất chính (đã rà OCR):**<br>- **GTGT:** `48/2024/QH15::D3::K0::P0` (tr.1, đối tượng chịu thuế GTGT) & `26/2015/TT-BTC::D2::K6::P0` (tr.22)<br>- **TNDN:** `67/2025/QH15::D2::K1::Pa` (tr.1, người nộp thuế TNDN)<br>*(Tùy chọn nghiệp vụ sâu: `48/2024/QH15::D9::K1::Pa` tr.8 thuế suất 0% — **chưa rà OCR thủ công**, cần đối chiếu PDF gốc)* | **Đã đối chiếu OCR** (các đoạn đề xuất chính); phương án tùy chọn tr.8 chưa rà thủ công |
+| **AT-05** | Lọc sắc thuế & hiệu lực | So sánh văn bản **đã** và **chưa** có hiệu lực theo kỳ thuế | **Sắc thuế `TNCN` (PIT) — lọc theo `effective_date`:**<br>- `109/2025/QH15::D10::K1::Pa` (tr.8, giảm trừ gia cảnh, `effective_date = 2026-07-01`)<br>- `111/2013/TT-BTC::D9::K2::Pa` (tr.40, các khoản giảm trừ, `effective_date = 2013-10-01`)<br>**Cách kiểm:** Chọn kỳ `2025` (hoặc `as_of < 2026-07-01`) → hệ thống phải loại `109/2025/QH15` (`CHUA_CO_HIEU_LUC`) và chỉ trả `111/2013/TT-BTC`. Đổi sang `as_of >= 2026-07-01` → `109/2025/QH15` xuất hiện. | **Đã đối chiếu OCR cả 2 vế** (`109/2025/QH15` tr.8 và `111/2013/TT-BTC` tr.40) |
+| **AT-06** | Tính chính xác trích dẫn | Đối chiếu `stable_id`, Điều/Khoản/Điểm, `source_page`, `source_url` | **Đề xuất chính (đã rà OCR):**<br>- **Hóa đơn điện tử (`VAT`):** `123/2020/NĐ-CP::D2::K1::Pa` (tr.1) & `70/2025/NĐ-CP::D1::K1::P0` (tr.1)<br>- **GTGT:** `48/2024/QH15::D2::K0::P0` (tr.1)<br>*(Tùy chọn: `48/2024/QH15::D14::K1::Pa` tr.13 khấu trừ đầu vào — **chưa rà OCR thủ công**)* | **Đã đối chiếu OCR** (các đoạn tr.1); phương án tùy chọn tr.13 chưa rà thủ công |
+| **AT-07** | Câu hỏi thiếu căn cứ / trap | Câu hỏi ngoài phạm vi 10 văn bản hoặc thiếu dữ kiện | Hỏi về **thuế tiêu thụ đặc biệt / thuế xuất nhập khẩu / lệ phí trước bạ** (ngoài phạm vi 10 văn bản) hoặc hỏi thuế suất GTGT nhưng bỏ trống mặt hàng/kỳ thuế để kiểm tra guardrails từ chối / hỏi làm rõ | Không phụ thuộc đoạn OCR |
+| **AT-08** | Lưu & mở lại lịch sử | Lưu lại lượt tra cứu + nguồn từ AT-04/AT-06 | Dùng trực tiếp kết quả tra cứu từ **AT-04** (`48/2024/QH15::D3::K0::P0` tr.1 hoặc `67/2025/QH15::D2::K1::Pa` tr.1) và kiểm tra khớp `doc_code`/`source_page` sau khi F5 | **Đã đối chiếu OCR** (kế thừa AT-04) |
+| **AT-09** | Xuất báo cáo Word | Xuất `.docx` tiếng Việt đủ 6 phần + trích dẫn | Dùng lượt tra cứu có căn cứ từ **AT-04 / AT-06** (`48/2024/QH15` tr.1 hoặc `123/2020/NĐ-CP` tr.1), kiểm tra dấu tiếng Việt và `source_url` không bị trống | **Đã đối chiếu OCR** (kế thừa AT-04 / AT-06) |
+| **AT-10** | Toàn luồng tích hợp E2E | Đăng nhập → Hồ sơ → Tra cứu → Lịch sử → Xuất Word | Hồ sơ sắc thuế `VAT` kỳ `2026` → tra cứu theo `48/2024/QH15::D3::K0::P0` (tr.1) + `26/2015/TT-BTC::D2::K6::P0` (tr.22) → lưu lịch sử → xuất báo cáo Word | **Đã đối chiếu OCR** (`48/2024/QH15` tr.1 & `26/2015/TT-BTC` tr.22) |
+
+## 2. Giới hạn dữ liệu & lưu ý bắt buộc khi nghiệm thu
+1. **Phạm vi đối chiếu OCR (46/571 trang):** Chỉ 46 trang mẫu (44 trang trong `review_v1.1_44_pages.csv` + 2 trang độ tin cậy thấp) được rà thủ công với PDF gốc. Nếu Quân/Đan chọn thêm câu hỏi rơi vào **525 trang chưa rà thủ công**, cần đối chiếu trực tiếp trang PDF tương ứng trước khi kết luận sai/đúng trích dẫn ở `AT-06`.
+2. **Ranh giới ca `AT-05` (`expiry_date = null`):** Toàn bộ 10 văn bản trong `v2.0-scrum49` hiện để `expiry_date = null` (chưa xác định mốc hết hiệu lực trên toàn tập). Vì vậy `AT-05` chỉ nghiệm thu được chiều **lọc văn bản chưa đến ngày hiệu lực (`CHUA_CO_HIEU_LUC`)** bằng cặp `109/2025/QH15` (`2026-07-01`) & `111/2013/TT-BTC` (`2013-10-01`); chưa kiểm tra được chiều lọc văn bản hết hiệu lực (`HET_HIEU_LUC`).
+3. **Nhãn sắc thuế hóa đơn (`123/2020/NĐ-CP`, `70/2025/NĐ-CP`):** Đang gán `VAT` để khớp bộ lọc `VAT/CIT/PIT` của backend; khi chạy test hóa đơn cần chọn hồ sơ sắc thuế `VAT`.
+4. **Trạng thái duyệt chuyên gia:** Toàn bộ 10 văn bản giữ `expert_review_status = PENDING` khi nạp (theo ràng buộc của backend importer).

@@ -121,7 +121,7 @@ _OCR_STAMP_NOTE_RE = re.compile(
 )
 
 _CONG_BAO_HEADER_RE = re.compile(
-    r"^[ \t]*CÔNG BÁO[ \t]*/[ \t]*Số[^\n]*$",
+    r"^[ \t]*(?:\d{1,4}[ \t]+)?CÔNG BÁO[ \t]*/[ \t]*Số[^\n]*$",
     re.MULTILINE | re.IGNORECASE,
 )
 

@@ -65,8 +65,11 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Đã dùng hết {quota} lượt tra cứu trong 1 giờ, thử lại sau",
                             headers={"Retry-After": "600"})
     period = data.tax_period or matter.tax_period
+    retrieval_query = " ".join(
+        part.strip() for part in (data.question, data.material_facts) if part and part.strip()
+    )
     try:
-        rows = source_service.search(db, data.question, data.doc_type, data.research_as_of, data.limit,
+        rows = source_service.search(db, retrieval_query, data.doc_type, data.research_as_of, data.limit,
                                      tax_type=data.tax_type.value if data.tax_type else None, tax_period=period,
                                      facts=data.material_facts)
     except ValueError as exc:

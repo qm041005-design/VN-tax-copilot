@@ -1188,6 +1188,49 @@ def test_metadata_catalog_uses_only_supported_tax_types():
         assert taxes, f"{code} bị thiếu tax_types"
         assert set(taxes).issubset(allowed), f"{code} chứa mã thuế không hợp lệ: {taxes}"
 
+@pytest.mark.skipif(not HAS_SQLALCHEMY, reason="SQLAlchemy chưa tải được trên môi trường này")
+def test_reviewed_legal_metadata_survives_snapshot_export(tmp_path):
+    from pathlib import Path
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from data_pipeline.registry.ingestor import ingest_batch_with_snapshot
+    from data_pipeline.registry.models import Base
+
+    handoff = Path(__file__).resolve().parents[1] / "evidence/scrum39_handoff_v1.1/documents"
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        snapshot_path, _, summary = ingest_batch_with_snapshot(
+            session, handoff, tmp_path, "legal-review", strict=True
+        )
+
+    assert summary["failed_documents"] == 0
+    assert summary["total_segment_issues"] == 0
+    snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    documents = {item["doc_code"]: item for item in snapshot["documents"]}
+    legal_metadata = snapshot["legal_metadata"]
+    vat_law = legal_metadata["48/2024/QH15"]
+    assert vat_law["legal_relations"][0]["target_scope"] == "Điểm a khoản 1 Điều 9"
+    pit_law = documents["109/2025/QH15"]
+    assert pit_law["effective_date"] == "2026-07-01T00:00:00"
+    assert legal_metadata["109/2025/QH15"]["applicability"][0]["first_tax_year"] == 2026
+    circular_219 = documents["219/2013/TT-BTC"]
+    assert circular_219["expiry_date"] == "2025-07-01T00:00:00"
+    assert circular_219["chunks"][0]["expiry_date"] == circular_219["expiry_date"]
+    circular_26 = documents["26/2015/TT-BTC"]
+    assert circular_26["expiry_date"] is None
+    assert legal_metadata["26/2015/TT-BTC"]["legal_relations"][1]["target_scope"] == "Điều 1"
+    assert documents["70/2025/NĐ-CP"]["amends_doc_code"] == "123/2020/NĐ-CP"
+
+    vat_chunks = {chunk["stable_id"]: chunk for chunk in documents["48/2024/QH15"]["chunks"]}
+    q2_source = vat_chunks["48/2024/QH15::D14::K1::Pb"]
+    assert q2_source["source_page"] == 13
+    assert "CÔNG BÁO" not in q2_source["content"]
+    assert "phải hạch toán riêng" in q2_source["content"]
+
+
 def test_clean_ocr_noise_strips_one_sided_dash_page_number():
     from data_pipeline.parser.chunker import clean_ocr_noise
 

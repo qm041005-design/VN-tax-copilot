@@ -1,0 +1,326 @@
+{
+  "generated_at_utc": "2026-12-25T11:05:28.711309+00:00",
+  "model": "gpt-5.4-mini",
+  "input_token_summary_27_cases": {
+    "top5": {
+      "assessor_input": 56582,
+      "synthesis_input": 79668,
+      "combined_input": 136250
+    },
+    "top10": {
+      "assessor_input": 117683,
+      "synthesis_input": 140769,
+      "combined_input": 258452
+    },
+    "adaptive": {
+      "assessor_input": 64475,
+      "synthesis_input": 87561,
+      "combined_input": 152036
+    }
+  },
+  "live_gpt_sample_3_cases": {
+    "model": "gpt-5.4-mini",
+    "runs": [
+      {
+        "case_id": "SCRUM50-ACC-01",
+        "mode": "top5",
+        "effective_limit": 5,
+        "passage_count": 5,
+        "stage1_assessor": {
+          "prompt_tokens": 1860,
+          "completion_tokens": 115,
+          "total_tokens": 1975,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 2204.1,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 1
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 2715,
+          "completion_tokens": 514,
+          "total_tokens": 3229,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 3449.2,
+          "status": "draft",
+          "citation_count": 1,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 4575,
+        "combined_completion_tokens": 629,
+        "combined_total_tokens": 5204
+      },
+      {
+        "case_id": "SCRUM50-ACC-01",
+        "mode": "top10",
+        "effective_limit": 10,
+        "passage_count": 10,
+        "stage1_assessor": {
+          "prompt_tokens": 2967,
+          "completion_tokens": 47,
+          "total_tokens": 3014,
+          "cached_tokens": 1664,
+          "reasoning_tokens": 0,
+          "latency_ms": 925.1,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 1
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 3822,
+          "completion_tokens": 735,
+          "total_tokens": 4557,
+          "cached_tokens": 2560,
+          "reasoning_tokens": 0,
+          "latency_ms": 3017.8,
+          "status": "draft",
+          "citation_count": 10,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 6789,
+        "combined_completion_tokens": 782,
+        "combined_total_tokens": 7571
+      },
+      {
+        "case_id": "SCRUM50-ACC-01",
+        "mode": "adaptive",
+        "effective_limit": 5,
+        "passage_count": 5,
+        "stage1_assessor": {
+          "prompt_tokens": 1860,
+          "completion_tokens": 115,
+          "total_tokens": 1975,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 2204.1,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 1
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 2715,
+          "completion_tokens": 514,
+          "total_tokens": 3229,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 3449.2,
+          "status": "draft",
+          "citation_count": 1,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 4575,
+        "combined_completion_tokens": 629,
+        "combined_total_tokens": 5204,
+        "reused_from": "top5"
+      },
+      {
+        "case_id": "SCRUM50-ACC-02",
+        "mode": "top5",
+        "effective_limit": 5,
+        "passage_count": 5,
+        "stage1_assessor": {
+          "prompt_tokens": 1586,
+          "completion_tokens": 116,
+          "total_tokens": 1702,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 1008.2,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 4
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 2442,
+          "completion_tokens": 1170,
+          "total_tokens": 3612,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 5572.7,
+          "status": "draft",
+          "citation_count": 5,
+          "clarification_count": 0,
+          "warnings_count": 2
+        },
+        "combined_prompt_tokens": 4028,
+        "combined_completion_tokens": 1286,
+        "combined_total_tokens": 5314
+      },
+      {
+        "case_id": "SCRUM50-ACC-02",
+        "mode": "top10",
+        "effective_limit": 10,
+        "passage_count": 10,
+        "stage1_assessor": {
+          "prompt_tokens": 3342,
+          "completion_tokens": 199,
+          "total_tokens": 3541,
+          "cached_tokens": 1408,
+          "reasoning_tokens": 0,
+          "latency_ms": 1529.9,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 3
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 4198,
+          "completion_tokens": 1266,
+          "total_tokens": 5464,
+          "cached_tokens": 2304,
+          "reasoning_tokens": 0,
+          "latency_ms": 5333.2,
+          "status": "draft",
+          "citation_count": 6,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 7540,
+        "combined_completion_tokens": 1465,
+        "combined_total_tokens": 9005
+      },
+      {
+        "case_id": "SCRUM50-ACC-02",
+        "mode": "adaptive",
+        "effective_limit": 10,
+        "passage_count": 10,
+        "stage1_assessor": {
+          "prompt_tokens": 3342,
+          "completion_tokens": 199,
+          "total_tokens": 3541,
+          "cached_tokens": 1408,
+          "reasoning_tokens": 0,
+          "latency_ms": 1529.9,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 3
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 4198,
+          "completion_tokens": 1266,
+          "total_tokens": 5464,
+          "cached_tokens": 2304,
+          "reasoning_tokens": 0,
+          "latency_ms": 5333.2,
+          "status": "draft",
+          "citation_count": 6,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 7540,
+        "combined_completion_tokens": 1465,
+        "combined_total_tokens": 9005,
+        "reused_from": "top10"
+      },
+      {
+        "case_id": "SCRUM50-ACC-03",
+        "mode": "top5",
+        "effective_limit": 5,
+        "passage_count": 5,
+        "stage1_assessor": {
+          "prompt_tokens": 1701,
+          "completion_tokens": 115,
+          "total_tokens": 1816,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 1493.9,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 3
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 2556,
+          "completion_tokens": 952,
+          "total_tokens": 3508,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 3573.3,
+          "status": "draft",
+          "citation_count": 4,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 4257,
+        "combined_completion_tokens": 1067,
+        "combined_total_tokens": 5324
+      },
+      {
+        "case_id": "SCRUM50-ACC-03",
+        "mode": "top10",
+        "effective_limit": 10,
+        "passage_count": 10,
+        "stage1_assessor": {
+          "prompt_tokens": 2854,
+          "completion_tokens": 81,
+          "total_tokens": 2935,
+          "cached_tokens": 1536,
+          "reasoning_tokens": 0,
+          "latency_ms": 1150.0,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 3
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 3709,
+          "completion_tokens": 1032,
+          "total_tokens": 4741,
+          "cached_tokens": 2432,
+          "reasoning_tokens": 0,
+          "latency_ms": 3558.3,
+          "status": "draft",
+          "citation_count": 4,
+          "clarification_count": 0,
+          "warnings_count": 2
+        },
+        "combined_prompt_tokens": 6563,
+        "combined_completion_tokens": 1113,
+        "combined_total_tokens": 7676
+      },
+      {
+        "case_id": "SCRUM50-ACC-03",
+        "mode": "adaptive",
+        "effective_limit": 5,
+        "passage_count": 5,
+        "stage1_assessor": {
+          "prompt_tokens": 1701,
+          "completion_tokens": 115,
+          "total_tokens": 1816,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 1493.9,
+          "context_complete": true,
+          "query_supported": true,
+          "conflicts_resolved": true,
+          "sufficient_passages": 3
+        },
+        "stage2_synthesis": {
+          "prompt_tokens": 2556,
+          "completion_tokens": 952,
+          "total_tokens": 3508,
+          "cached_tokens": 0,
+          "reasoning_tokens": 0,
+          "latency_ms": 3573.3,
+          "status": "draft",
+          "citation_count": 4,
+          "clarification_count": 0,
+          "warnings_count": 0
+        },
+        "combined_prompt_tokens": 4257,
+        "combined_completion_tokens": 1067,
+        "combined_total_tokens": 5324,
+        "reused_from": "top5"
+      }
+    ]
+  }
+}

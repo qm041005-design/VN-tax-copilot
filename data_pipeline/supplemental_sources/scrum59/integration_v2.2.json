@@ -1,0 +1,87 @@
+{
+  "base_snapshot_version": "v2.1-scrum58",
+  "base_normalized_sha256": "a6de236a7d0532ef10af3251b2c51a9d43a31fc0cd9a6ed3aaa9768ed3b5fb35",
+  "snapshot_version": "v2.2",
+  "created_at": "2026-12-24T09:03:38.750549+00:00",
+  "source_commit": "3dc72120b6fb900d53045bc727a9d37c1c37cdd4",
+  "sources": {
+    "181/2025/NĐ-CP": {
+      "article_chunk_count": 283,
+      "pdf_url": "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAQWsKg3tuqaY0aWypnY78U6M2BY68Ekp0Gvvr483flbRt-nY6TJUzJmwYz_BNLzHaVVQ7iWJHouyF3xvHaWM7TiYpBkw8dlijM69ef2Oiu9Q8dwTQBv4OlfIdEr4kDu0dQ~~&file_name=2025_899+%2B+900_181-2025-N%C4%90-CP.pdf",
+      "pdf_pages": 69,
+      "chunk_start_pages": {
+        "D25::K0::P0": 35,
+        "D26::K1::P0": 35,
+        "D26::K2::Pa": 35,
+        "D26::K2::Pb": 36,
+        "D26::K2::Pc": 36,
+        "D26::K2::Pd": 36,
+        "D26::K2::Pđ": 36,
+        "D26::K2::Pe": 36,
+        "D26::K2::Pg": 36,
+        "D26::K2::Ph": 37,
+        "D26::K2::Pi": 37,
+        "D26::K3::P0": 37
+      }
+    },
+    "69/2025/TT-BTC": {
+      "article_chunk_count": 69,
+      "pdf_url": "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAQWsKg3tuqaY0aWypnY78U6M2BY68Ekp0Gvvr483flbR0F1m9th2I-F3BolQWr59flfsDhlxjZSjgs27OnEJ9QdmtufFEcrtbAIUL-u66CQUKiiK81zyqlIPAu-_a9oeNg~~&file_name=2025_923+%2B+924_69-2025-TT-BTC.pdf",
+      "pdf_pages": 25,
+      "chunk_start_pages": {
+        "D6::K0::P0": 4,
+        "D10::K1::P0": 13,
+        "D10::K2::Pa": 13,
+        "D10::K3::Pe": 15,
+        "D10::K4::P0": 15
+      }
+    }
+  },
+  "legal_metadata": {
+    "48/2024/QH15": {
+      "supporting_sources": [
+        {
+          "source_doc_code": "90/2025/QH15",
+          "source_provision": "Điều 4",
+          "target_scope": "Điểm a khoản 1 Điều 9",
+          "effective_date": "2025-07-01",
+          "source_pdf_url": "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAQWsKg3tuqaY0aWypnY78U6M2BY68Ekp0Gvvr483flbRxZp-9WwkwCdV1YLM7ke54slbCKjFVtKvUvVTT35MUfy7zrNZRsW8r7SZmajbGx6C3gc6NFWKZyrbDP8HMnwRTw~~&file_name=2025_907+%2B+908_90-2025-QH15.pdf",
+          "source_page": 37,
+          "summary": "Bổ sung hàng hóa xuất khẩu tại chỗ vào nhóm hàng hóa xuất khẩu của điểm a khoản 1 Điều 9.",
+          "indexed": false
+        }
+      ]
+    },
+    "181/2025/NĐ-CP": {
+      "legal_relations": [
+        {
+          "source_doc_code": "359/2025/NĐ-CP",
+          "target_doc_code": "181/2025/NĐ-CP",
+          "type": "SUA_DOI_BO_SUNG",
+          "source_provision": "Điều 1",
+          "target_scope": "Các quy định được sửa đổi, bổ sung theo Điều 1",
+          "effective_date": "2026-01-01",
+          "source_url": "https://vanban.chinhphu.vn/?docid=216388&pageid=27160&typegroupid=4"
+        },
+        {
+          "source_doc_code": "144/2026/NĐ-CP",
+          "target_doc_code": "181/2025/NĐ-CP",
+          "type": "SUA_DOI_BO_SUNG",
+          "source_provision": "Điều 1",
+          "target_scope": "Các quy định được sửa đổi, bổ sung theo Điều 1",
+          "effective_date": "2026-06-20",
+          "source_url": "https://vanban.chinhphu.vn/?docid=218020&pageid=27160"
+        },
+        {
+          "source_doc_code": "421/2026/NĐ-CP",
+          "target_doc_code": "181/2025/NĐ-CP",
+          "type": "THAY_THE",
+          "source_provision": "Điều 1",
+          "target_scope": "Phụ lục II",
+          "effective_date": "2026-11-26",
+          "source_url": "https://vanban.chinhphu.vn/?docid=220382&pageid=27160"
+        }
+      ]
+    }
+  }
+}
