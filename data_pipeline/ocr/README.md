@@ -1,4 +1,4 @@
-# Thu thập 10 văn bản và thử OCR tiếng Việt
+# Thu thập 13 văn bản và thử OCR tiếng Việt
 
 Chạy tại gốc monorepo, Python 3.11+. Tesseract phải được cài và có hai ngôn ngữ
 `vie`, `eng`. Không cần API AI/cloud. Công cụ đọc dữ liệu nguồn, không thực hiện
@@ -17,9 +17,11 @@ $env:TESSDATA_PREFIX = 'C:/hkdn/data_pipeline/local_data/tessdata'
 Mô hình tiếng Việt: https://github.com/tesseract-ocr/tessdata_fast/blob/main/vie.traineddata
 Nếu Tesseract đã có vie/eng trong tessdata mặc định thì không cần đặt TESSDATA_PREFIX.
 
-Danh mục nguồn trong `pilot.py`: Thông tư 219/2013, 111/2013, 96/2015, 26/2015,
-78/2014; Nghị định 123/2020, 70/2025; Luật 48/2024, 67/2025, 109/2025.
-Đây là 10 văn bản pháp luật gồm Luật, Nghị định và Thông tư, phục vụ kiểm tra
+Danh mục nguồn trong `pilot.py`: Luật 90/2025; Nghị định 181/2025;
+Thông tư 69/2025;
+Thông tư 219/2013, 111/2013, 96/2015, 26/2015, 78/2014; Nghị định 123/2020,
+70/2025; Luật 48/2024, 67/2025, 90/2025, 109/2025. Đây là 13 văn bản pháp luật gồm
+Luật, Nghị định và Thông tư, phục vụ kiểm tra
 pipeline với cả nguồn lịch sử và nguồn mới; không phải danh sách đầy đủ luật hiện hành.
 
 Mỗi PDF lấy từ tệp đính kèm hồ sơ chính thức, lưu cục bộ cùng SHA-256, URL nguồn,
@@ -37,7 +39,7 @@ lưu ở `data_pipeline/evidence/ocr_pilot_manifest.json` để đối chiếu.
 
 ## Bằng chứng chạy ngày 12/11/2026
 
-Đã tải đủ 10 PDF (tổng cộng 571 trang). Lượt thử cuối dùng
+Đã tải đủ 10 PDF của lượt chạy ban đầu (tổng cộng 571 trang). Lượt thử cuối dùng
 `--max-pages 1 --force-ocr`: OCR 10 trang đầu, mỗi văn bản một trang;
 không trang nào bị cách ly theo ngưỡng công cụ. Kết quả trang nằm cạnh manifest.
 Chưa OCR toàn bộ 571 trang, chưa đo CER/WER và chưa nghiệm thu độ đúng pháp lý.
@@ -50,3 +52,17 @@ trang native đã đạt. Bộ test này chưa thay thế việc đánh giá OCR
 Cần hoàn thiện trước bàn giao: rà soát quyền sử dụng nguồn, xác minh metadata/hiệu lực,
 review chữ số và bảng, đánh giá CER/WER bằng nhãn thủ công, nối parser/registry,
 kiểm soát quyền truy cập và xử lý giới hạn tải/redirect cho nguồn ngoài phạm vi pilot.
+
+## Bổ sung SCRUM-66
+
+Luật 90/2025/QH15 (60 trang), Nghị định 181/2025/NĐ-CP (75 trang) và
+Thông tư 69/2025/TT-BTC (21 trang) được bổ sung từ hồ sơ Chính phủ chính thức.
+OCR đầy đủ 156 trang được lưu trong [`LUAT90_2025.pages.json`](../evidence/LUAT90_2025.pages.json),
+[`ND181_2025.pages.json`](../evidence/ND181_2025.pages.json) và
+[`TT69_2025.pages.json`](../evidence/TT69_2025.pages.json); chi tiết hash,
+trang đã spot-check và hàng đợi rà soát nằm trong
+[`scrum66_ocr_verification_v1.md`](../evidence/scrum66_ocr_verification_v1.md).
+Kết quả đối chiếu OCR lượt hai nằm trong
+[`scrum66_ai_review_v1.json`](../evidence/scrum66_ai_review_v1.json).
+Các trang vẫn `pending_human_review`; rà soát OCR này không xác nhận hiệu lực
+pháp lý hay thay thế thẩm định của người có chuyên môn.

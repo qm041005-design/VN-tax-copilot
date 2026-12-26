@@ -1,6 +1,6 @@
 # OCR đầy đủ + đánh giá chất lượng (SCRUM-8)
 
-Bổ sung cho `pilot.py` (tải 10 văn bản, OCR trang đầu). Phần này OCR **toàn bộ trang**, gắn cờ trang
+Bổ sung cho `pilot.py` (tải 13 văn bản, OCR trang đầu). Phần này OCR **toàn bộ trang**, gắn cờ trang
 cần người xem lại và **đo chất lượng**. Kết quả & lỗi đã biết: `data_pipeline/evidence/ocr_full_report_2026-11-12.md`.
 
 ```bash
@@ -30,7 +30,7 @@ nguồn + URL, **mã băm PDF** (đối chiếu manifest) và **mã băm text**,
 Trang lỗi tự động vào hàng đợi xử lý lại (có thử lại bằng bỏ mực màu / 200 DPI + adaptive, **không** thay kết quả gốc).
 
 ```bash
-python -m data_pipeline.ocr.pilot --max-pages 1     # tải đủ 10 PDF vào data_pipeline/local_data
+python -m data_pipeline.ocr.pilot --max-pages 1     # tải đủ 13 PDF vào data_pipeline/local_data
 python -m data_pipeline.ocr.intake run              # >= 20 trang; ghi data_pipeline/evidence/ocr_intake_*.json|csv
 python -m data_pipeline.ocr.intake annotate --notes <json>        # (tuỳ chọn) ghi chú sơ bộ
 python -m data_pipeline.ocr.intake apply-review --csv <phiếu đã điền>   # nạp kết quả đối chiếu thủ công

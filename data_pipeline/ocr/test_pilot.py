@@ -5,9 +5,12 @@ from data_pipeline.ocr.pilot import SOURCES, official, pdf_links, extract
 
 
 class PilotTests(unittest.TestCase):
-    def test_ten_unique_sources(self):
-        self.assertEqual(len(SOURCES), 10)
-        self.assertEqual(len({s[0] for s in SOURCES}), 10)
+    def test_thirteen_unique_sources(self):
+        self.assertEqual(len(SOURCES), 13)
+        self.assertEqual(len({s[0] for s in SOURCES}), 13)
+        self.assertIn(('LUAT90_2025', '90/2025/QH15', '214558'), SOURCES)
+        self.assertIn(('ND181_2025', '181/2025/NĐ-CP', '214336'), SOURCES)
+        self.assertIn(('TT69_2025', '69/2025/TT-BTC', '214417'), SOURCES)
 
     def test_source_allowlist(self):
         self.assertTrue(official('https://datafiles.chinhphu.vn/file.pdf'))
