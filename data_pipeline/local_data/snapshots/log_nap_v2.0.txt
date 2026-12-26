@@ -1,0 +1,21 @@
+# Log nap snapshot v2.0-scrum49 bang importer backend
+# Ngay chay: 2026-12-09 22:43 +0700
+# Snapshot: data_pipeline/local_data/snapshots/snapshot_v2.0-scrum49.json (nhanh feature/05-data-legal-registry, commit 7ebe615)
+# SHA-256: ce7bc8d8abf228999ae569f7ee3ea5dac6eb59463b342a1fc1f4b639217930ea
+# DB: PostgreSQL 16 moi tao (chua co du lieu); schema tao tu model + migration 001-006
+# Lenh (chay trong thu muc backend/, PYTHONPATH=..):
+#   python -m scripts.import_legal_document --input ../data_pipeline/local_data/snapshots/snapshot_v2.0-scrum49.json --as-of 2026-12-08
+
+OK   109/2025/QH15      document_id=1   so_doan=156  chunk_id 1-156  trang_thai=CON_HIEU_LUC
+OK   48/2024/QH15       document_id=2   so_doan=151  chunk_id 157-307  trang_thai=CON_HIEU_LUC
+OK   67/2025/QH15       document_id=3   so_doan=171  chunk_id 308-478  trang_thai=CON_HIEU_LUC
+OK   123/2020/NĐ-CP     document_id=4   so_doan=392  chunk_id 479-870  trang_thai=CON_HIEU_LUC
+OK   70/2025/NĐ-CP      document_id=5   so_doan=82   chunk_id 871-952  trang_thai=CON_HIEU_LUC
+OK   111/2013/TT-BTC    document_id=6   so_doan=217  chunk_id 953-1169  trang_thai=CON_HIEU_LUC
+OK   219/2013/TT-BTC    document_id=7   so_doan=226  chunk_id 1170-1395  trang_thai=CON_HIEU_LUC
+OK   26/2015/TT-BTC     document_id=8   so_doan=61   chunk_id 1396-1456  trang_thai=CON_HIEU_LUC
+OK   78/2014/TT-BTC     document_id=9   so_doan=180  chunk_id 1457-1636  trang_thai=CON_HIEU_LUC
+OK   96/2015/TT-BTC     document_id=10  so_doan=40   chunk_id 1637-1676  trang_thai=CON_HIEU_LUC
+
+KET QUA: nap 10/10 van ban, 1676 doan, 0 loi
+exit_code=0
