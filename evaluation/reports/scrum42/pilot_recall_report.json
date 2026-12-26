@@ -1,0 +1,417 @@
+{
+  "evaluation_scope": "DRAFT_PILOT",
+  "benchmark_version": "legal-pilot-v1",
+  "answerable_case_count": 24,
+  "required_evidence": 30,
+  "matched_evidence": 30,
+  "macro_recall_at_10": 1.0,
+  "pilot_threshold": 0.9,
+  "pilot_status": "PASS",
+  "official_at03_status": "NOT_EVALUATED",
+  "by_category": {
+    "VAT": {
+      "case_count": 8,
+      "macro_recall_at_10": 1.0
+    },
+    "CIT": {
+      "case_count": 7,
+      "macro_recall_at_10": 1.0
+    },
+    "PIT": {
+      "case_count": 9,
+      "macro_recall_at_10": 1.0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "VN-TAX-001",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-002",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-003",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-004",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-005",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-006",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-007",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-008",
+      "category": "VAT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT48_2024"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-009",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-010",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-011",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-012",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-013",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-014",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-015",
+      "category": "CIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT67_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-016",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-017",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-018",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-019",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-020",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-021",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-022",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-023",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 2,
+      "matched_count": 2,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        },
+        {
+          "evidence_id": "E2",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    },
+    {
+      "case_id": "VN-TAX-024",
+      "category": "PIT",
+      "review_status": "draft",
+      "recall_at_10": 1.0,
+      "required_count": 1,
+      "matched_count": 1,
+      "evidence_results": [
+        {
+          "evidence_id": "E1",
+          "found": true,
+          "source_id": "LUAT109_2025"
+        }
+      ]
+    }
+  ]
+}
