@@ -1,0 +1,643 @@
+{
+  "snapshot_version": "v1.1-scrum39",
+  "duplicate_stable_id_count_after_fix": 0,
+  "coordinate_groups_with_multiple_occurrences": 28,
+  "occurrence_chunk_count": 73,
+  "groups": [
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "base_stable_id": "123/2020/NĐ-CP::D2::K1::Pđ",
+      "occurrences": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D2::K1::Pđ::O1",
+          "source_page": 2,
+          "citation_path": "Điểm đ, Khoản 1, Điều 2, 123/2020/NĐ-CP",
+          "content_sha256": "cdb13c8b8bc4c992491f00b164694e426feba40375dafa804a5a415ff49fe8f4"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D2::K1::Pđ::O2",
+          "source_page": 2,
+          "citation_path": "Điểm đ, Khoản 1, Điều 2, 123/2020/NĐ-CP",
+          "content_sha256": "83a60123d2e785781d3ddb04aa6eb77d7493d6167659aaee23194d506107866d"
+        }
+      ]
+    },
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "base_stable_id": "123/2020/NĐ-CP::D36::K3::Pd",
+      "occurrences": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D36::K3::Pd::O1",
+          "source_page": 48,
+          "citation_path": "Điểm d, Khoản 3, Điều 36, 123/2020/NĐ-CP",
+          "content_sha256": "e1c7c75caf189ac235d94fb18e9dea3103a9b5b7736240f43484af865d5796c0"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D36::K3::Pd::O2",
+          "source_page": 48,
+          "citation_path": "Điểm d, Khoản 3, Điều 36, 123/2020/NĐ-CP",
+          "content_sha256": "eed94562908e83064d07555d5ddf07e0da9a8f6dc17acfd7c85d4eb34956b2be"
+        }
+      ]
+    },
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "base_stable_id": "123/2020/NĐ-CP::D55::K1::Pd",
+      "occurrences": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pd::O1",
+          "source_page": 62,
+          "citation_path": "Điểm d, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content_sha256": "0784d2133460a1a5dce14996dc9393e5cd011ac66d48369a92cc1ad8191aca28"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D55::K1::Pd::O2",
+          "source_page": 62,
+          "citation_path": "Điểm d, Khoản 1, Điều 55, 123/2020/NĐ-CP",
+          "content_sha256": "79a930a784eabb35cff72b96ec0407661d9baf48f15dc8e169f0a5f22a3a7cd2"
+        }
+      ]
+    },
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "base_stable_id": "123/2020/NĐ-CP::D8::K3::Pe",
+      "occurrences": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D8::K3::Pe::O1",
+          "source_page": 9,
+          "citation_path": "Điểm e, Khoản 3, Điều 8, 123/2020/NĐ-CP",
+          "content_sha256": "09d11850c9567335a4e5c91d2168effa330ff4dfc02cbe34a48964f3ce4d4752"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D8::K3::Pe::O2",
+          "source_page": 9,
+          "citation_path": "Điểm e, Khoản 3, Điều 8, 123/2020/NĐ-CP",
+          "content_sha256": "140bcbdc72a9755ec1cb1bf9c57d1d9881d2d72ede05d4578cc6e6ccab9cf80b"
+        }
+      ]
+    },
+    {
+      "source_file": "ND123_2020.json",
+      "doc_code": "123/2020/NĐ-CP",
+      "base_stable_id": "123/2020/NĐ-CP::D8::K3::Pđ",
+      "occurrences": [
+        {
+          "stable_id": "123/2020/NĐ-CP::D8::K3::Pđ::O1",
+          "source_page": 9,
+          "citation_path": "Điểm đ, Khoản 3, Điều 8, 123/2020/NĐ-CP",
+          "content_sha256": "34dd7e87883b6c7c160170f7909587b1b433e36b4ed7a39a1534151d8bbfefa4"
+        },
+        {
+          "stable_id": "123/2020/NĐ-CP::D8::K3::Pđ::O2",
+          "source_page": 9,
+          "citation_path": "Điểm đ, Khoản 3, Điều 8, 123/2020/NĐ-CP",
+          "content_sha256": "eed6b513350c42a61ce77c1f320659256353bd1c90111a0b1e0cb0784e03d9ac"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D1::K6::Pa",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pa::O1",
+          "source_page": 6,
+          "citation_path": "Điểm a, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "411e3bb4517f297640be6bdcf85e3947c8c332b9331e60c36693fcd860b82e41"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pa::O2",
+          "source_page": 9,
+          "citation_path": "Điểm a, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "0f37bacf5e11c0594e7f55543fe5a0babc1b985fce1fdd31c2e196250fe995d2"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D1::K6::Pb",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pb::O1",
+          "source_page": 7,
+          "citation_path": "Điểm b, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "0a08df0464df17d355740e3f44a09a76bf9f17c628a41121cb09865a6de0b8b8"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pb::O2",
+          "source_page": 10,
+          "citation_path": "Điểm b, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "3505a2c6b59addb142abc6a76e463d9be89e59dce1402930665dffd33218694a"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D1::K6::Pc",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pc::O1",
+          "source_page": 8,
+          "citation_path": "Điểm c, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "b78eec779ae7847ce0981a2bc330b86d86daabb93aeeae7a6d02fe614ba08e4f"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D1::K6::Pc::O2",
+          "source_page": 11,
+          "citation_path": "Điểm c, Khoản 6, Điều 1, 70/2025/NĐ-CP",
+          "content_sha256": "b3d3abfd68c2f30d004f3ad8b218f3f976df43aad34e218187cc0b033a7368be"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D3::K1::P0",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K1::P0::O1",
+          "source_page": 44,
+          "citation_path": "Khoản 1, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "3a030ea7f0d6ee806be6c427d85e94c2f6bdadc584bbcc61402954d677ad43e5"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K1::P0::O2",
+          "source_page": 46,
+          "citation_path": "Khoản 1, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "13664b6f73a4c8fcffb6158a67b746740bb4da4e0005e8aba175723b0fc2ecd5"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K1::P0::O3",
+          "source_page": 47,
+          "citation_path": "Khoản 1, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "900eca1eb0a1d72687e5a7f9a7aed81ce4fc030ad7bf9e5f4a05ae8b81635ce1"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D3::K2::P0",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K2::P0::O1",
+          "source_page": 44,
+          "citation_path": "Khoản 2, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "1e648314a9c653e9de30291774c97f0b5641aedd7ad2d077af23d8f32a567aca"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K2::P0::O2",
+          "source_page": 46,
+          "citation_path": "Khoản 2, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "79b36878c8957a6e89845efdde5af41b110caf4441819ff910ef2dc16139a7d6"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K2::P0::O3",
+          "source_page": 47,
+          "citation_path": "Khoản 2, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "b50acff671bf086f5df3e22bfd97c2874a24ba29b9ce483dbaf237ec3d26e9e4"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K2::P0::O4",
+          "source_page": 52,
+          "citation_path": "Khoản 2, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "22f0842ee74e4c301b1602b247c8249f9c799b3cd8bdaca67b52b861b806ec0a"
+        }
+      ]
+    },
+    {
+      "source_file": "ND70_2025.json",
+      "doc_code": "70/2025/NĐ-CP",
+      "base_stable_id": "70/2025/NĐ-CP::D3::K3::P0",
+      "occurrences": [
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K3::P0::O1",
+          "source_page": 45,
+          "citation_path": "Khoản 3, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "e1c85012e120688d4daca4e71b6b32de55a01aab66d290ba3a10264dfde74447"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K3::P0::O2",
+          "source_page": 48,
+          "citation_path": "Khoản 3, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "776d3442fa9bbad3ac248928fe2b1449488cd026276ddf6d5e31dea0a95ff27a"
+        },
+        {
+          "stable_id": "70/2025/NĐ-CP::D3::K3::P0::O3",
+          "source_page": 52,
+          "citation_path": "Khoản 3, Điều 3, 70/2025/NĐ-CP",
+          "content_sha256": "2481d179edb9b93574f26f74eea13c44fb2d6f8bb0f029f926fb5c577b556864"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D1::K3::Pa",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D1::K3::Pa::O1",
+          "source_page": 3,
+          "citation_path": "Điểm a, Khoản 3, Điều 1, 111/2013/TT-BTC",
+          "content_sha256": "6fc054597e163aef5fb7b4f691d92f0136dcebc331fb9d084d21703a63401af2"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D1::K3::Pa::O2",
+          "source_page": 4,
+          "citation_path": "Điểm a, Khoản 3, Điều 1, 111/2013/TT-BTC",
+          "content_sha256": "3faffcd79e2a1c7897dbd444c5c2409acb081a6af7649e0ebff6a9c9b3787a46"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D1::K3::Pb",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D1::K3::Pb::O1",
+          "source_page": 3,
+          "citation_path": "Điểm b, Khoản 3, Điều 1, 111/2013/TT-BTC",
+          "content_sha256": "863b2abe2575a34f110af5cf1f4fafb2559afad6949034d299e35ce727eb3b82"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D1::K3::Pb::O2",
+          "source_page": 4,
+          "citation_path": "Điểm b, Khoản 3, Điều 1, 111/2013/TT-BTC",
+          "content_sha256": "2a884f336aeec13e9da148e1f2c1b76dce97c7bea98c01cbb9b29e14037f0733"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D22::K1::Pa",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D22::K1::Pa::O1",
+          "source_page": 60,
+          "citation_path": "Điểm a, Khoản 1, Điều 22, 111/2013/TT-BTC",
+          "content_sha256": "d12df362d3dc58438920af76705d42df7c5ee7a48ef5b39937ce6c95d7a8651a"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D22::K1::Pa::O2",
+          "source_page": 60,
+          "citation_path": "Điểm a, Khoản 1, Điều 22, 111/2013/TT-BTC",
+          "content_sha256": "ce5c2953272a574a5d7947954d59012623ff8a3aa0c7087882ff9db09c32909e"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D22::K1::Pb",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D22::K1::Pb::O1",
+          "source_page": 60,
+          "citation_path": "Điểm b, Khoản 1, Điều 22, 111/2013/TT-BTC",
+          "content_sha256": "00ddaecb1808782eac410b4265296e7892400de3f0cdac764e58e95f19382d83"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D22::K1::Pb::O2",
+          "source_page": 60,
+          "citation_path": "Điểm b, Khoản 1, Điều 22, 111/2013/TT-BTC",
+          "content_sha256": "65e18233b76de9933f9b3459534c48452489ef1ccee0100cb90a557013ca532d"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D26::K3::Pb",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D26::K3::Pb::O1",
+          "source_page": 71,
+          "citation_path": "Điểm b, Khoản 3, Điều 26, 111/2013/TT-BTC",
+          "content_sha256": "d3977e5d007f8f0c17e288d293dbfc5c7d0c2680704834f61e6c0eeca05f6fda"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D26::K3::Pb::O2",
+          "source_page": 71,
+          "citation_path": "Điểm b, Khoản 3, Điều 26, 111/2013/TT-BTC",
+          "content_sha256": "3adbeac68bbf7080be4355b23694f4a1b913ef33c93f82483ecb9c06e323b7f8"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D26::K5::Pd",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D26::K5::Pd::O1",
+          "source_page": 72,
+          "citation_path": "Điểm d, Khoản 5, Điều 26, 111/2013/TT-BTC",
+          "content_sha256": "76409c24082da2795fab2600445f69ccd650a09d2e96a8e4010f293ca23aecd6"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D26::K5::Pd::O2",
+          "source_page": 73,
+          "citation_path": "Điểm d, Khoản 5, Điều 26, 111/2013/TT-BTC",
+          "content_sha256": "bfd8497b3be7830903f86b34a42b5ed3fe62f1c2c235e21a9824b60103f743f0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT111_2013.json",
+      "doc_code": "111/2013/TT-BTC",
+      "base_stable_id": "111/2013/TT-BTC::D2::K6::Pd",
+      "occurrences": [
+        {
+          "stable_id": "111/2013/TT-BTC::D2::K6::Pd::O1",
+          "source_page": 11,
+          "citation_path": "Điểm d, Khoản 6, Điều 2, 111/2013/TT-BTC",
+          "content_sha256": "b731a611d27c9972bba1738049311998f624530d8ad997daeec73c5a7ba27fb9"
+        },
+        {
+          "stable_id": "111/2013/TT-BTC::D2::K6::Pd::O2",
+          "source_page": 11,
+          "citation_path": "Điểm d, Khoản 6, Điều 2, 111/2013/TT-BTC",
+          "content_sha256": "2ccec0d42caff74ff7d78eb606f621839a39608b259cb77563c7f6854483a759"
+        }
+      ]
+    },
+    {
+      "source_file": "TT219_2013.json",
+      "doc_code": "219/2013/TT-BTC",
+      "base_stable_id": "219/2013/TT-BTC::D7::K9::Pa",
+      "occurrences": [
+        {
+          "stable_id": "219/2013/TT-BTC::D7::K9::Pa::O1",
+          "source_page": 20,
+          "citation_path": "Điểm a, Khoản 9, Điều 7, 219/2013/TT-BTC",
+          "content_sha256": "9ebdce779c7ddfbb95d47fe6e838233f6b4f49c1e2e678e7e0b08d7b132f1554"
+        },
+        {
+          "stable_id": "219/2013/TT-BTC::D7::K9::Pa::O2",
+          "source_page": 21,
+          "citation_path": "Điểm a, Khoản 9, Điều 7, 219/2013/TT-BTC",
+          "content_sha256": "e6456ff1471b443ebcb9dbda9987211511b1edcd46638d1efe68acabeaa247e4"
+        }
+      ]
+    },
+    {
+      "source_file": "TT219_2013.json",
+      "doc_code": "219/2013/TT-BTC",
+      "base_stable_id": "219/2013/TT-BTC::D7::K9::Pb",
+      "occurrences": [
+        {
+          "stable_id": "219/2013/TT-BTC::D7::K9::Pb::O1",
+          "source_page": 20,
+          "citation_path": "Điểm b, Khoản 9, Điều 7, 219/2013/TT-BTC",
+          "content_sha256": "13c7c9759bb5de8da4cf06a287b166d89b1e4a1d52502ff5b8640b2072520dcf"
+        },
+        {
+          "stable_id": "219/2013/TT-BTC::D7::K9::Pb::O2",
+          "source_page": 25,
+          "citation_path": "Điểm b, Khoản 9, Điều 7, 219/2013/TT-BTC",
+          "content_sha256": "f491b388b7a9ac9496943b17b15832d8a739ee5a454f4e0706581d0e8019fb0c"
+        }
+      ]
+    },
+    {
+      "source_file": "TT26_2015.json",
+      "doc_code": "26/2015/TT-BTC",
+      "base_stable_id": "26/2015/TT-BTC::D2::K11::Pc",
+      "occurrences": [
+        {
+          "stable_id": "26/2015/TT-BTC::D2::K11::Pc::O1",
+          "source_page": 26,
+          "citation_path": "Điểm c, Khoản 11, Điều 2, 26/2015/TT-BTC",
+          "content_sha256": "228714e864cd3ab1477439d25acdd9dfc9153b14f673cbbdfb70d299652b1708"
+        },
+        {
+          "stable_id": "26/2015/TT-BTC::D2::K11::Pc::O2",
+          "source_page": 26,
+          "citation_path": "Điểm c, Khoản 11, Điều 2, 26/2015/TT-BTC",
+          "content_sha256": "20c83d252f61cfc378d14042867b5d648b349dcbf23131aa50830d3fb167efcd"
+        }
+      ]
+    },
+    {
+      "source_file": "TT26_2015.json",
+      "doc_code": "26/2015/TT-BTC",
+      "base_stable_id": "26/2015/TT-BTC::D5::K2::P0",
+      "occurrences": [
+        {
+          "stable_id": "26/2015/TT-BTC::D5::K2::P0::O1",
+          "source_page": 35,
+          "citation_path": "Khoản 2, Điều 5, 26/2015/TT-BTC",
+          "content_sha256": "488482adb1abc0c4c17cdfa96de257c101ab842ce2d011bb0d1e041b661c8bdc"
+        },
+        {
+          "stable_id": "26/2015/TT-BTC::D5::K2::P0::O2",
+          "source_page": 38,
+          "citation_path": "Khoản 2, Điều 5, 26/2015/TT-BTC",
+          "content_sha256": "a6a2834d92ba4aca1afc88ad8cad9e831c7daef59b950b6838d0be0132b0a1a9"
+        }
+      ]
+    },
+    {
+      "source_file": "TT26_2015.json",
+      "doc_code": "26/2015/TT-BTC",
+      "base_stable_id": "26/2015/TT-BTC::D5::K3::P0",
+      "occurrences": [
+        {
+          "stable_id": "26/2015/TT-BTC::D5::K3::P0::O1",
+          "source_page": 35,
+          "citation_path": "Khoản 3, Điều 5, 26/2015/TT-BTC",
+          "content_sha256": "2de5a4d3a06349ce21adadae976f11b7188fe31de99cc225dcb2967c0d8f8dac"
+        },
+        {
+          "stable_id": "26/2015/TT-BTC::D5::K3::P0::O2",
+          "source_page": 38,
+          "citation_path": "Khoản 3, Điều 5, 26/2015/TT-BTC",
+          "content_sha256": "84532037edea21ce18bbdc63cb78c064ed9d23b245b0fad0d8876da555114442"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "base_stable_id": "78/2014/TT-BTC::D24::K1::P0",
+      "occurrences": [
+        {
+          "stable_id": "78/2014/TT-BTC::D24::K1::P0::O1",
+          "source_page": 66,
+          "citation_path": "Khoản 1, Điều 24, 78/2014/TT-BTC",
+          "content_sha256": "6a846e8a1d65749f65b78a3a9ba2daa14feb76a0fc1f75933eb878b1e07cad5f"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D24::K1::P0::O2",
+          "source_page": 75,
+          "citation_path": "Khoản 1, Điều 24, 78/2014/TT-BTC",
+          "content_sha256": "db42f98888087e60ad4706da795fcdebe0d9ba1796b0870107b6a8cf40bf9601"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "base_stable_id": "78/2014/TT-BTC::D6::K2::Pa",
+      "occurrences": [
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O1",
+          "source_page": 10,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "8c05aefb2fca380b7c1ac170123d01aa9858ceec39b9850740304075b27b848c"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O2",
+          "source_page": 12,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "20610031285abc5492ec468ebf96e0ffb6496c59e70d9775ea53acfb4667a3ba"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O3",
+          "source_page": 15,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "cfbc2a2cca4d2aac6929fffff21276c1e696f3ce943816b01081ec55552f7d82"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O4",
+          "source_page": 18,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "a6b4cac4dc86cdcceb3dcea768f3e42341134adbe346314e25cb191f3ea0571b"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O5",
+          "source_page": 21,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "db906de66708f984060e3561328b85b23f631011718640bcc1b0607e64aac899"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O6",
+          "source_page": 22,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "372e45b02bb562f026bdec6d689f3b9decbb5423ef02d093fcf6c4615b07be17"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O7",
+          "source_page": 22,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "d100ace7e8035b2bbdcd8ef6ff0453ee5988693a62f229c3293bee880e944dc8"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pa::O8",
+          "source_page": 22,
+          "citation_path": "Điểm a, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "9bf77e413574debbe6d54de34c75f3954c448965e2826d80f7a16b56c7a13004"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "base_stable_id": "78/2014/TT-BTC::D6::K2::Pb",
+      "occurrences": [
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O1",
+          "source_page": 11,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "a6d1a486e2994ea24eda66e3873e444873e2205724640101b2af627dde163819"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O2",
+          "source_page": 12,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "5b1de05660c979c7f0d2714989d18052413509c80dc7b6d3a427d46140656be3"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O3",
+          "source_page": 18,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "d1fdeff9447f7f3fd964a71818c233626556d45135c0bca921a9a7e5cb131e2f"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O4",
+          "source_page": 19,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "6e6928c34dcfe0ce9087268ee18a9cd83e8912834642629dd65629e358b98365"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O5",
+          "source_page": 22,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "b45b686519370b894acebd00ad8dcc8cc6328c8f13b6ee22b65dd4d337059d4e"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O6",
+          "source_page": 22,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "7a803f7b1bfec38b750e1ae651a20876167a31bd824b1908c1e51f2320fb7428"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O7",
+          "source_page": 22,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "42df88843d5cd33e7d1893f9c5117a4f5e50196dcc346fb44ad497d04eb04a60"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pb::O8",
+          "source_page": 23,
+          "citation_path": "Điểm b, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "639700cc454e559852a55d01050c72224d41eef2331411edeee548553d8ebf8b"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "base_stable_id": "78/2014/TT-BTC::D6::K2::Pc",
+      "occurrences": [
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pc::O1",
+          "source_page": 11,
+          "citation_path": "Điểm c, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "cbed2a3258cb5b752b4d39a2a004bae4482c9b568cbbf786711d66cf546f9f76"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pc::O2",
+          "source_page": 12,
+          "citation_path": "Điểm c, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "b83b7abe22679ef19e69a0ffcb081096800f3cbfd639f4d29072c6691ae23f5f"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pc::O3",
+          "source_page": 16,
+          "citation_path": "Điểm c, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "1f9e217dc49f75ddce8311d2868a0f7b7520562ef22a1b7624ab65c0b15b9be0"
+        }
+      ]
+    },
+    {
+      "source_file": "TT78_2014.json",
+      "doc_code": "78/2014/TT-BTC",
+      "base_stable_id": "78/2014/TT-BTC::D6::K2::Pd",
+      "occurrences": [
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pd::O1",
+          "source_page": 12,
+          "citation_path": "Điểm d, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "9cc6e53d3ed869073e5eea34917a3d7e9430a6553b6a4ee2818903b20bd90807"
+        },
+        {
+          "stable_id": "78/2014/TT-BTC::D6::K2::Pd::O2",
+          "source_page": 16,
+          "citation_path": "Điểm d, Khoản 2, Điều 6, 78/2014/TT-BTC",
+          "content_sha256": "32111303baf9863ebaed5352699e279eb5835dba0af8ac853a887066601b6bd1"
+        }
+      ]
+    }
+  ],
+  "issue_counts": {}
+}

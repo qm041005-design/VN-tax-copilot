@@ -1,0 +1,59 @@
+{
+  "jira_issue": "SCRUM-39",
+  "package_version": "v1.2-scrum39",
+  "accepted_on": "2026-12-06",
+  "acceptance_status": "accepted_with_representative_sampling",
+  "scope": "Internal OCR handoff and strict legal-registry batch; not enterprise production authorization.",
+  "human_signoff": {
+    "responsible_person": "Nguyen Gia Quy",
+    "reviewer": "Nguyen Gia Quy",
+    "approver": "Nguyen Gia Quy",
+    "attribution_basis": "User confirmation on 2026-12-06"
+  },
+  "automated_validation": "PDF hashes, page coverage, registry batch counts, and regression tests were checked by local automated tools; these checks are not represented as manual page-by-page review.",
+  "source_validation": {
+    "documents": 10,
+    "pdf_sha256_matches": 10,
+    "pdf_pages": 571,
+    "ocr_pages": 571,
+    "pdf_ocr_page_counts_match": true,
+    "page_numbers_contiguous": true,
+    "empty_ocr_pages": 0
+  },
+  "human_review_evidence": {
+    "representative_pages": 44,
+    "representative_pages_accepted": 44,
+    "additional_low_confidence_pages": 2,
+    "additional_low_confidence_pages_accepted": 2,
+    "pages_not_individually_reviewed": 525,
+    "sampling_basis": "SCRUM-39 acceptance evidence uses a 44-page representative sample across all 10 documents; the 2 low-confidence pages have separate accepted reviews."
+  },
+  "nd70_page_56_table_validation": {
+    "result": "pass",
+    "evidence": "table_validation_nd70_2025_p56.json",
+    "form": "Mẫu 01/BK-ĐCTT",
+    "validated_total_columns_including_stt": 28,
+    "validated_visible_example_rows": 3,
+    "cell_values_transcribed": false
+  },
+  "strict_registry_rebuild": {
+    "snapshot_version": "v1.2-scrum39",
+    "input_documents": 10,
+    "ingested_documents": 10,
+    "failed_documents": 0,
+    "total_pages": 571,
+    "total_chunks": 1676,
+    "total_segment_issues": 0,
+    "issues": {
+      "DUPLICATE_STABLE_ID": 0,
+      "MISSING_ARTICLE_SEQUENCE": 0,
+      "UNVERIFIED_OCR": 0
+    }
+  },
+  "limitations": [
+    "The 525 non-sample pages were not individually reviewed; acceptance is based on the documented representative sample and full-page completeness checks.",
+    "The ND70 page 56 table's structure is validated, but its example cell values were not transcribed.",
+    "Source collection records still mark rights and applicability review as pending; this package acceptance does not authorize enterprise production ingestion."
+  ],
+  "enterprise_ingestion_status": "pending_rights_and_applicability_review"
+}
