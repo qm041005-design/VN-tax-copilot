@@ -102,7 +102,8 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
                    for h in cited],
         warnings=warnings, research_result=contract,
     ), provenance={"request_id": current_request_id.get(), "prompt_version": PROMPT_VERSION,
-                    "policy_version": POLICY_VERSION, "model": (settings.research_ai_model or None) if generate else None,
+                    "policy_version": POLICY_VERSION, "retrieval_mode": settings.retrieval_mode,
+                    "model": (settings.research_ai_model or None) if generate else None,
                     "source_snapshot": [f"{c.id}@{c.version}" for c, _ in rows]},
        guardrail_audit={"policy_version": POLICY_VERSION, "status": result.status, "reason": result.reason,
                        "assessment_records": list(result.assessment_records)})

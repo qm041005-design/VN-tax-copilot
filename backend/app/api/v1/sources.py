@@ -5,6 +5,7 @@ app/api/v1/sources.py  –  TÌM KIẾM ĐIỀU LUẬT & XEM NGUYÊN VĂN NGUỒ
     GET /api/v1/sources/{source_id}                                            -> SourceDetail (Citation Drawer)
 """
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -26,6 +27,10 @@ def search_sources(
     limit: int = Query(default=10, ge=1, le=50),
     adaptive: bool = Query(default=False,
                            description="Tự chọn 5 hoặc 10 đoạn theo độ rộng câu hỏi"),
+    mode: Literal["bm25", "semantic", "hybrid", "hybrid_rerank"] | None = Query(
+        default=None,
+        description="Chế độ truy xuất (RFP RES 02 / M AI 01): bm25 | semantic | hybrid | hybrid_rerank",
+    ),
     tax_type: TaxType | None = None,
     tax_period: str | None = Query(default=None, max_length=32),
     db: Session = Depends(get_db),
@@ -33,7 +38,8 @@ def search_sources(
     try:
         effective_limit = None if adaptive else limit
         rows = source_service.search(db, q, doc_type, as_of, effective_limit,
-                                     tax_type=tax_type.value if tax_type else None, tax_period=tax_period)
+                                     tax_type=tax_type.value if tax_type else None,
+                                     tax_period=tax_period, mode=mode)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return [source_service.to_hit(c) for c, _ in rows]

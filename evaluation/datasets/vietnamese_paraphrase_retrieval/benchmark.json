@@ -1,0 +1,200 @@
+{
+  "benchmark_version": "vietnamese-paraphrase-v1-draft",
+  "snapshot_reference": "data_pipeline/local_data/snapshots/snapshot_v2.2.json",
+  "review_status": "draft",
+  "note": "Internal engineering benchmark of 24 colloquial/paraphrased Vietnamese tax questions (without article numbers or statutory citations) to compare Keyword-only (BM25) vs Dense Semantic vs Hybrid RRF vs Hybrid + Cross-Encoder Reranking per RFP M AI 01 & RES 02. Not independently signed off by THTax acceptance reviewers.",
+  "cases": [
+    {
+      "case_id": "PARA-VAT-01",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Công ty bán sản phẩm sang thị trường nước ngoài thì chịu VAT mấy phần trăm?",
+      "acceptable_stable_ids": ["48/2024/QH15::D9::K1::Pa", "48/2024/QH15::D9::K1::Pb"]
+    },
+    {
+      "case_id": "PARA-VAT-02",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Hàng thông thường không nằm trong diện ưu đãi hay miễn thì đóng VAT mức chuẩn bao nhiêu?",
+      "acceptable_stable_ids": ["48/2024/QH15::D9::K3::P0"]
+    },
+    {
+      "case_id": "PARA-VAT-03",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Mua đơn hàng trả bằng tiền mặt hay phải chuyển khoản ngân hàng mới được trừ VAT đầu vào?",
+      "acceptable_stable_ids": ["48/2024/QH15::D14::K2::Pb", "181/2025/NĐ-CP::D26::K1::P0"]
+    },
+    {
+      "case_id": "PARA-VAT-04",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Bán hàng ra nước ngoài bị âm tiền VAT đầu vào từ 300 triệu trở lên có lấy lại tiền thuế được không?",
+      "acceptable_stable_ids": ["48/2024/QH15::D15::K1::Pa"]
+    },
+    {
+      "case_id": "PARA-VAT-05",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Nông dân tự trồng trọt nuôi cá đem bán tươi chưa chế biến có phải tính VAT không?",
+      "acceptable_stable_ids": ["48/2024/QH15::D5::K1::P0"]
+    },
+    {
+      "case_id": "PARA-VAT-06",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Trường học mở lớp giảng dạy và đào tạo nghề có thuộc diện không chịu VAT không?",
+      "acceptable_stable_ids": ["48/2024/QH15::D5::K13::P0"]
+    },
+    {
+      "case_id": "PARA-VAT-07",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Tiệm tạp hóa hộ gia đình doanh thu cả năm dưới 200 triệu có phải đóng VAT không?",
+      "acceptable_stable_ids": ["48/2024/QH15::D5::K25::P0"]
+    },
+    {
+      "case_id": "PARA-VAT-08",
+      "category": "VAT",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Bán hàng online qua Shopee TikTok có thanh toán tích hợp thì ai đứng ra trừ và nộp thuế thay?",
+      "acceptable_stable_ids": ["48/2024/QH15::D4::K5::P0"]
+    },
+    {
+      "case_id": "PARA-CIT-01",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Mức thuế thu nhập doanh nghiệp phổ thông chuẩn đang áp dụng là bao nhiêu phần trăm?",
+      "acceptable_stable_ids": ["67/2025/QH15::D10::K1::P0"]
+    },
+    {
+      "case_id": "PARA-CIT-02",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Công ty siêu nhỏ tổng thu một năm không vượt quá 3 tỷ đồng được áp dụng mức thuế TNDN bao nhiêu?",
+      "acceptable_stable_ids": ["67/2025/QH15::D10::K2::P0"]
+    },
+    {
+      "case_id": "PARA-CIT-03",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Doanh nghiệp quy mô vừa doanh thu năm từ trên 3 tỷ tới tối đa 50 tỷ đóng thuế TNDN mức nào?",
+      "acceptable_stable_ids": ["67/2025/QH15::D10::K3::P0"]
+    },
+    {
+      "case_id": "PARA-CIT-04",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Năm nay làm ăn bị thua lỗ thì công ty có được mang số lỗ sang bù trừ cho lãi những năm sau không?",
+      "acceptable_stable_ids": ["67/2025/QH15::D16::K1::P0"]
+    },
+    {
+      "case_id": "PARA-CIT-05",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Khoản chi phí thực tế phục vụ kinh doanh cần điều kiện hóa đơn chứng từ gì để được trừ khi tính thuế TNDN?",
+      "acceptable_stable_ids": ["67/2025/QH15::D9::K1::Pa", "67/2025/QH15::D9::K1::Pb", "67/2025/QH15::D9::K1::Pc"]
+    },
+    {
+      "case_id": "PARA-CIT-06",
+      "category": "CIT",
+      "tax_type": "CIT",
+      "tax_period": "2026",
+      "question": "Tiền bị nhà nước phạt vi phạm hành chính có được hạch toán làm chi phí hợp lệ khi tính thuế TNDN không?",
+      "acceptable_stable_ids": ["67/2025/QH15::D9::K2::Pb"]
+    },
+    {
+      "case_id": "PARA-PIT-01",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Bán căn nhà duy nhất đang đứng tên tại Việt Nam có được miễn thuế thu nhập cá nhân không?",
+      "acceptable_stable_ids": ["109/2025/QH15::D4::K2::P0"]
+    },
+    {
+      "case_id": "PARA-PIT-02",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Gửi tiết kiệm lấy lãi ở ngân hàng có bị tính thuế thu nhập cá nhân không?",
+      "acceptable_stable_ids": ["109/2025/QH15::D4::K6::P0"]
+    },
+    {
+      "case_id": "PARA-PIT-03",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Người thân ở nước ngoài gửi tiền về Việt Nam có phải nộp thuế cá nhân không?",
+      "acceptable_stable_ids": ["109/2025/QH15::D4::K7::P0"]
+    },
+    {
+      "case_id": "PARA-PIT-04",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Tiền làm tăng ca ban đêm và làm thêm giờ có được miễn thuế TNCN không?",
+      "acceptable_stable_ids": ["109/2025/QH15::D4::K8::P0"]
+    },
+    {
+      "case_id": "PARA-PIT-05",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Bán cổ phiếu trên sàn chứng khoán thì cá nhân bị khấu trừ thuế bao nhiêu phần trăm giá bán?",
+      "acceptable_stable_ids": ["109/2025/QH15::D13::K2::P0"]
+    },
+    {
+      "case_id": "PARA-PIT-06",
+      "category": "PIT",
+      "tax_type": "PIT",
+      "tax_period": "2026-08",
+      "question": "Trúng xổ số hoặc nhận giải thưởng trên 20 triệu đồng phải đóng thuế thu nhập cá nhân bao nhiêu?",
+      "acceptable_stable_ids": ["109/2025/QH15::D15::K1::P0", "109/2025/QH15::D15::K2::P0"]
+    },
+    {
+      "case_id": "PARA-INV-01",
+      "category": "E-INVOICE",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Khi bán hàng cho khách thì phải xuất hóa đơn vào lúc giao hàng hay lúc thu được tiền?",
+      "acceptable_stable_ids": ["123/2020/NĐ-CP::D9::K1::P0"]
+    },
+    {
+      "case_id": "PARA-INV-02",
+      "category": "E-INVOICE",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Cung ứng dịch vụ xong mà khách chưa trả tiền thì thời điểm xuất hóa đơn tính thế nào?",
+      "acceptable_stable_ids": ["123/2020/NĐ-CP::D9::K2::P0"]
+    },
+    {
+      "case_id": "PARA-INV-03",
+      "category": "E-INVOICE",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Lỡ xuất hóa đơn điện tử có mã bị viết nhầm nhưng chưa gửi cho người mua thì xử lý hủy sửa ra sao?",
+      "acceptable_stable_ids": ["123/2020/NĐ-CP::D19::K1::P0"]
+    },
+    {
+      "case_id": "PARA-INV-04",
+      "category": "E-INVOICE",
+      "tax_type": "VAT",
+      "tax_period": "2025-08",
+      "question": "Quán ăn bán lẻ dùng máy tính tiền xuất hóa đơn kết nối chuyển dữ liệu thẳng lên cơ quan thuế phải đảm bảo nguyên tắc gì?",
+      "acceptable_stable_ids": ["123/2020/NĐ-CP::D11::K1::P0", "123/2020/NĐ-CP::D11::K2::P0", "123/2020/NĐ-CP::D11::K3::P0"]
+    }
+  ]
+}

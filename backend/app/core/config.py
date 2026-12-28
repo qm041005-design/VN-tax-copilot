@@ -74,6 +74,14 @@ class Settings(BaseSettings):
     research_quota_per_hour: int = 60  # RFP OPS 01 / ARC 03: số lượt /research tối đa mỗi người mỗi giờ; 0 = không giới hạn
     research_ai_model: str = ""  # cùng biến RESEARCH_AI_MODEL của provider, chỉ để ghi vào lịch sử (DAT 03)
 
+    # --- Chế độ truy xuất (RFP RES 02 / M AI 01) ---
+    # bm25 (mặc định, không cần model ONNX) | semantic | hybrid | hybrid_rerank
+    retrieval_mode: str = "bm25"
+    retrieval_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    retrieval_reranker_model: str = "BAAI/bge-reranker-v2-m3-int8"
+    retrieval_model_cache_dir: str = ""
+    retrieval_vector_cache_path: str = ""
+
     # env_file: đọc file .env; extra="ignore": bỏ qua biến lạ để không báo lỗi
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
