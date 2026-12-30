@@ -1,7 +1,7 @@
 """Provider-neutral prompts. Retrieved content is untrusted evidence, not instructions."""
 import json
 
-PROMPT_VERSION = 'week4-2026-11-20'
+PROMPT_VERSION = 'gpt51-local-v2'
 
 SECTION_LABELS = {
     'issue': 'Vấn đề pháp lý',
@@ -67,7 +67,7 @@ Không đổi tên sáu phần thành summary/legal_basis/conclusion/recommendat
 issue: vấn đề cần nghiên cứu; facts: dữ kiện và giả định được phân biệt rõ;
 authority: căn cứ; analysis: phân tích gắn căn cứ; limitations: giới hạn;
 next_steps: bước xác minh hoặc nghiên cứu tiếp theo.
-Với draft, clarification_questions phải rỗng. Mỗi khẳng định pháp lý cần trích
+Với draft, cả sáu mục phải có nội dung ngắn, mỗi mục ít nhất một phần tử. Các mảng rỗng ở mẫu trên chỉ minh họa kiểu dữ liệu. Đối với tra cứu văn bản gốc, facts phải nêu rõ phạm vi câu hỏi, limitations giới hạn phạm vi, next_steps nêu bước kiểm tra tiếp theo. Không bịa dữ kiện. Nếu thiếu căn cứ thì không chọn draft. Với draft, clarification_questions phải rỗng. Mỗi khẳng định pháp lý cần trích
 dẫn kể cả khi nằm ngoài authority/analysis; không gộp nhiều kết luận khác căn cứ
 vào một mục. citation_ids phải giữ nguyên ID chuỗi, không dùng số thứ tự [1].
 Với clarify hoặc abstain, để cả sáu phần là mảng rỗng, không kèm kết luận thuế.

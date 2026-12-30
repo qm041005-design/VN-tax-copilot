@@ -143,6 +143,10 @@ class ChatJSON:
             raise SafeProviderError("provider_configuration")
         payload = {"model": self.config.model, "messages": messages, "response_format": {"type": "json_object"},
                    "max_completion_tokens": self.config.max_tokens}
+        structured_assessment = False
+        if os.getenv("DEMO_STRUCTURED") == "1" and urlsplit(self.config.url).hostname == "api.openai.com" and self.transport is None:
+            from .structured51 import constrain
+            structured_assessment = constrain(payload)
         body = json.dumps(payload, ensure_ascii=False).encode()
         if len(body) > MAX_REQUEST_BYTES:
             raise SafeProviderError("provider_limit")
@@ -181,7 +185,11 @@ class ChatJSON:
             if message.get("refusal") or message.get("tool_calls"):
                 raise ValueError("unsupported output")
             self.last_metadata["finish_reason"] = "stop"
-            return json_object(message["content"])
+            result = json_object(message["content"])
+            if structured_assessment:
+                from .structured51 import unpack
+                return unpack(result)
+            return result
         except SafeProviderError:
             raise
         except httpx.TimeoutException:

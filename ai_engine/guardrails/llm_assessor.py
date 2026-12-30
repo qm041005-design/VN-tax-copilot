@@ -3,6 +3,7 @@
 Not a legal opinion or independent proof. Only call after server authorization
 and redaction in run_guarded_research. It cannot grant expert approval.
 """
+import os
 import json
 from datetime import date
 
@@ -23,6 +24,8 @@ Giữ đủ mỗi ID một lần, không thêm ID/khóa/tự phê duyệt/URL/n�
 reason_code: sufficient/irrelevant/temporal_unknown/conflict/missing_facts/unsupported/not_assessed.
 Các cờ tổng chỉ true khi toàn bộ câu hỏi có đủ dữ kiện/căn cứ và mọi xung đột đã giải quyết.
 Nếu chưa chắc, không đặt true. Chỉ JSON, không Markdown hoặc chuỗi suy luận.'''
+if os.getenv("DEMO_STRUCTURED") == "1":
+    PROMPT = PROMPT.split("Trả đúng JSON:")[0] + """Trả JSON theo schema, assessments là đối tượng có từng khóa đúng bằng ID nguồn. Đánh giá từng đoạn riêng. Chỉ dùng sufficient=true cùng reason_code=sufficient. Các cờ tổng trả về false nếu thiếu dữ kiện, không có nguồn hỗ trợ hoặc còn xung đột tương ứng. Với câu hỏi chỉ yêu cầu nội dung nguyên văn một điều khoản, không đòi dữ kiện giao dịch. Không kết luận áp dụng thực tế nếu chưa đủ căn cứ."""
 REASONS = {"sufficient", "irrelevant", "temporal_unknown", "conflict", "missing_facts", "unsupported", "not_assessed"}
 
 

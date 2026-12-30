@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
 import "./globals.css";
-
-export const metadata: Metadata = {
-  title: "VN Tax Copilot | Tax Research Workspace",
-  description:
-    "Nền tảng nghiên cứu và hỗ trợ tra cứu pháp luật thuế Việt Nam.",
+export const metadata = {
+  title: "THTax · Không gian nghiên cứu",
+  description: "Bản xem thử giao diện của Nhóm A",
 };
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="vi">
+      <body>{children}</body>
     </html>
   );
 }
