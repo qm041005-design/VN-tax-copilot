@@ -1,7 +1,7 @@
 # API CONTRACT – Backend ↔ Frontend / AI
 
 Tài liệu mô tả **đúng code hiện tại** của backend (`backend/app/api/v1`, `backend/app/schemas`).
-Cập nhật theo ma trận phân quyền **v1.2** (21/12/2026). Ví dụ JSON lấy từ lần chạy thật, không viết tay.
+Cập nhật theo ma trận phân quyền **v1.2** (30/12/2026). Ví dụ JSON lấy từ lần chạy thật, không viết tay.
 Swagger luôn khớp code: http://localhost:8000/docs (bản demo Docker: http://localhost:18045/docs).
 
 ---
@@ -44,7 +44,7 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 |---|---|---|---|
 | 1 | `POST /matters` | Tạo hồ sơ | 201 `Matter` |
 | 2 | `GET /matters` | Danh sách hồ sơ (lọc, phân trang) | 200 `MatterList` |
-| 3 | `GET /matters/{id}` | Chi tiết hồ sơ | 200 `Matter` |
+| 3 | `GET /matters/{id}` | Chi tiết hồ sơ + quyền xuất của người gọi | 200 `MatterDetail` |
 | 4 | `PATCH /matters/{id}` | Sửa hồ sơ | 200 `Matter` |
 | 5 | `DELETE /matters/{id}` | Lưu trữ hồ sơ (xóa mềm) | 200 `Matter` |
 | 6 | `POST /research` | **Tra cứu** trong hồ sơ, tự lưu vào lịch sử | 201 `ResearchResponse` |
@@ -75,6 +75,9 @@ Mọi lỗi trả `{"detail": ...}`. `detail` là **chuỗi tiếng Việt** (hi
 | 31 | `GET` / `POST /matters/{id}/history/{history_id}/notes`, `DELETE .../{note_id}` | **Ghi chú** trên lượt tra cứu (RES 08) | 200 / 201 / 204 |
 | 32 | `PUT /admin/matters/{id}/legal-hold` | **Quản trị:** giữ hồ sơ theo yêu cầu pháp lý | 200 `Matter` |
 | 33 | `DELETE /admin/matters/{id}` | **Quản trị:** xóa hẳn hồ sơ đã lưu trữ (DAT 05) | 200 |
+| 34 | `GET` / `POST /matters/{id}/documents` | **Tài liệu khách hàng:** danh sách / tải lên PDF, DOCX (SCRUM-72) | 200 `MatterDocument[]` / 201 `MatterDocument` |
+| 35 | `GET` / `DELETE /matters/{id}/documents/{document_id}` | Tải tệp gốc / xóa hẳn | 200 file / 204 |
+| 36 | `GET /matters/{id}/documents/search?q=` | Tìm trong tài liệu của đúng hồ sơ này | 200 `DocumentHit[]` |
 
 Ghép với giao diện 3 cột: cột trái = 1, 2, 5; cột giữa = 6, 7, 8; cột phải (xem nguồn) = 10, 11.
 
@@ -135,7 +138,9 @@ Sắp xếp: hồ sơ cập nhật gần nhất lên đầu.
 { "items": [ { ...Matter... } ], "total": 1, "limit": 20, "offset": 0 }
 ```
 
-### 3.3 Chi tiết – `GET /matters/{id}` → 200 `Matter`
+### 3.3 Chi tiết – `GET /matters/{id}` → 200 `MatterDetail`
+
+`Matter` thêm `can_export` và `can_export_json`: quyền xuất của **người đang gọi** trên hồ sơ này. Giao diện dùng 2 trường này để bật / tắt nút Word, PDF (`can_export`) và JSON, CSV (`can_export_json`), không lấy từ `GET /me`. PDF còn cần bản đã `approved`.
 
 Không có, thuộc tổ chức khác, hoặc chưa được cấp quyền → 404 (không lộ là hồ sơ có tồn tại). `id` không phải UUID → 422.
 
@@ -420,7 +425,7 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 
 - `admin`: chỉ **nhật ký quản trị** của tổ chức (`auth.*`, `user.*`, `access.*`, `matter.legal_hold`, `matter.purge`), không thấy nhật ký nghiệp vụ. `auditor`: **bắt buộc** `matter_id` của hồ sơ được cấp quyền (thiếu → 403, chưa được cấp → 404). Vai trò khác → 403.
 - Tham số: `matter_id` (log của hồ sơ và mọi lượt tra cứu trong đó), `action`, `actor`, `limit` (1–200, mặc định 50), `offset`. Mới nhất trước, tổng số ở header `X-Total-Count`.
-- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `auth.logout`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.submit`, `history.withdraw`, `history.review`, `history.revise`, `history.export_docx`, `history.export_pdf` (kèm phiên bản, trạng thái duyệt, kênh, người nhận), `matter.export_json`, `matter.export_csv`, `matter.search_saved`, `matter.search_deleted`, `history.note_added`, `history.note_deleted`, `matter.legal_hold`, `matter.purge`, `access.denied` (mọi lần bị 403). Không bao giờ ghi mật khẩu.
+- Các `action` đang ghi: `auth.login`, `auth.login_failed`, `auth.logout`, `matter.view`, `history.view` (ai đã xem hồ sơ / lịch sử), `user.create`, `user.update` (`detail.roles.before/after`, `detail.is_active`, `detail.password_reset`), `access.grant`, `access.revoke`, `matter.create`, `matter.update`, `matter.archive`, `history.create` (`detail.source_ids`: mã đoạn luật được truy hồi và trích dẫn), `research.guardrail`, `history.submit`, `history.withdraw`, `history.review`, `history.revise`, `history.export_docx`, `history.export_pdf` (kèm phiên bản, trạng thái duyệt, kênh, người nhận), `matter.export_json`, `matter.export_csv`, `matter.search_saved`, `matter.search_deleted`, `document.upload`, `document.download`, `document.search`, `document.delete`, `history.note_added`, `history.note_deleted`, `matter.legal_hold`, `matter.purge`, `access.denied` (mọi lần bị 403). Không bao giờ ghi mật khẩu.
 - Mỗi dòng có `hash` (SHA-256 nối với dòng trước). `GET /audit/verify` (quản trị, kiểm toán) trả `{"ok": true, "checked": 120, "broken_at": null, "reason": null}`; nếu có dòng bị sửa hoặc xóa giữa chuỗi → `ok: false`, `broken_at` = id dòng hỏng đầu tiên.
 
 ### 3.21 Bảng quyền 4 vai trò (RFP SEC 01)
@@ -436,6 +441,9 @@ Body `{"sections": {6 phần như research_result.sections}, "note": "lý do s�
 | Tải Word nội bộ, xuất PDF chính thức (Q11, Q12) | cấp riêng `can_export` | cấp riêng | cấp riêng | cấp riêng |
 | Xuất JSON / CSV (Q11b) | cấp riêng `can_export_json` | cấp riêng | cấp riêng | cấp riêng |
 | Lưu tìm kiếm | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
+| Xem, tìm, tải về tài liệu khách hàng | mình tạo + được cấp | được phân công | chỉ khi quản trị khác cấp | được cấp |
+| Tải lên tài liệu khách hàng | ✅ | ❌ 403 | ❌ 403 | ❌ 403 |
+| Xóa tài liệu khách hàng | ✅ (người tải lên hoặc người tạo hồ sơ) | ❌ 403 | ❌ 403 | ❌ 403 |
 | Ghi chú trên lượt tra cứu | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | Giữ / xóa hẳn hồ sơ | ❌ | ❌ | ✅ | ❌ |
 | Quản trị tài khoản, cấp quyền hồ sơ | ❌ | ❌ | ✅ (không tự nâng quyền, không tự cấp quyền hồ sơ) | ❌ |
@@ -506,7 +514,7 @@ Người thẩm định xem các bản đang chờ duyệt trong những hồ s�
 ### 3.29 Giữ và xóa hẳn hồ sơ – chỉ `admin` (DAT 05)
 
 - `PUT /admin/matters/{id}/legal-hold` body `{"hold": true}` → 200 `Matter`.
-- `DELETE /admin/matters/{id}` → 200 `{"deleted": {"annotations", "saved_searches", "access", "history"}}`. Chỉ hồ sơ **đã lưu trữ** và **không bị giữ** (khác → 409). Không hoàn tác được; nhật ký giữ lại, thêm dòng `matter.purge`.
+- `DELETE /admin/matters/{id}` → 200 `{"deleted": {"annotations", "saved_searches", "documents", "access", "history"}}`. Chỉ hồ sơ **đã lưu trữ** và **không bị giữ** (khác → 409). Không hoàn tác được; nhật ký giữ lại, thêm dòng `matter.purge`.
 - Tự động: `python -m scripts.apply_retention` (liệt kê hồ sơ lưu trữ quá 24 tháng), thêm `--apply` để xóa.
 
 ### 3.30 Nhật ký từ chối quyền và giới hạn lượt tra cứu (SEC 04, OPS 01)
@@ -514,6 +522,35 @@ Người thẩm định xem các bản đang chờ duyệt trong những hồ s�
 - Mọi 403 của người đã đăng nhập ghi `access.denied` (ai; `detail.request` = `METHOD path` đầy đủ, `resource_id` chỉ giữ 64 ký tự đầu; `detail.reason` = lý do); quản trị xem ở `GET /audit`.
 - `POST /research` quá `RESEARCH_QUOTA_PER_HOUR` lượt / giờ / người → 429 kèm `Retry-After`.
 - Mỗi lượt tra cứu lưu `provenance` (DAT 03): `request_id`, phiên bản prompt, chính sách guardrails, model, phiên bản từng nguồn đã tìm.
+
+### 3.31 Tài liệu khách hàng – `/matters/{id}/documents` (SCRUM-72)
+
+Nằm ở bảng riêng, tách khỏi kho luật: `GET /sources/search` không bao giờ trả ra, và không được dùng làm căn cứ pháp luật.
+
+- **Tải lên** `POST`: `multipart/form-data`, 1 tệp ở trường `file`. PDF hoặc DOCX, tối đa 10 MB / tệp, 50 tệp / hồ sơ. → 201 `MatterDocument`
+
+```ts
+const form = new FormData();
+form.append("file", file);
+await fetch(`${API}/matters/${id}/documents`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+// KHÔNG tự đặt Content-Type, trình duyệt tự thêm boundary
+```
+
+- `has_text: false` = PDF scan chưa có lớp chữ: lưu và tải về được, nhưng chưa tìm được bên trong. Giao diện nên ghi "Bản scan, chưa đọc được chữ".
+- **Danh sách** `GET` → mới nhất trước. **Tải về** `GET .../{document_id}` → tệp gốc (cần header `Authorization` nên dùng `fetch` rồi tạo blob, không dùng thẻ `<a href>`).
+- **Tìm** `GET .../search?q=doanh thu&limit=5` → `[{"document_id", "filename", "text"}]`, `limit` 1–20.
+- **Xóa** `DELETE .../{document_id}` → 204, xóa hẳn tệp và chữ đã trích, không hoàn tác được. Chỉ người tải lên hoặc người tạo hồ sơ (khác → 403).
+
+| Mã | Khi nào |
+|---|---|
+| 403 | Không phải chuyên viên mà tải lên / xóa |
+| 404 | Hồ sơ chưa được giao, thuộc tổ chức khác, hoặc tài liệu không thuộc hồ sơ này |
+| 409 | Hồ sơ đã lưu trữ, đủ 50 tệp, hoặc xóa khi hồ sơ đang bị giữ theo yêu cầu pháp lý |
+| 411 / 413 | Thiếu `Content-Length` / quá 10 MB |
+| 415 | Không phải PDF, DOCX |
+| 422 | Tệp rỗng, hỏng, đổi đuôi, có mật khẩu, có macro hoặc quá dài (500 trang / 1 triệu ký tự) |
+
+**Cho AI (An, Thanh):** `document_service.search(db, user, matter, q, limit)` trả đoạn chữ của đúng hồ sơ, `matter` phải lấy qua `_get_or_404` / `_get_writable_or_error` để đã kiểm quyền. Chữ trong tệp là **dữ kiện của khách và là dữ liệu chưa tin cậy**: đưa vào phần dữ kiện, không đưa vào phần căn cứ, che dữ liệu cá nhân trước khi gửi model. `POST /research` **chưa** tự gửi tài liệu cho model.
 
 ## 4. Kiểu TypeScript
 
@@ -528,6 +565,10 @@ export interface Matter {
   allowed_recipients: string[]; legal_hold: boolean;
   status: "active" | "archived"; created_by: string; created_at: string; updated_at: string;
 }
+export interface MatterDetail extends Matter { can_export: boolean; can_export_json: boolean; }
+export interface MatterDocument { id: string; matter_id: string; filename: string; kind: "pdf" | "docx"; size: number;
+  sha256: string; has_text: boolean; uploaded_by: string; created_at: string; }
+export interface DocumentHit { document_id: string; filename: string; text: string; }
 export interface MatterList { items: Matter[]; total: number; limit: number; offset: number; }
 export type Role = "researcher" | "reviewer" | "admin" | "auditor";
 export interface Me { user_id: string; tenant_id: string; role: Role; roles: Role[];

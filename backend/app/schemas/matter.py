@@ -119,6 +119,12 @@ class MatterOut(BaseModel):
     updated_at: datetime
 
 
+class MatterDetail(MatterOut):
+    """GET /matters/{id}: thêm quyền xuất của NGƯỜI ĐANG GỌI trên hồ sơ này để giao diện bật / tắt nút Word, PDF, JSON."""
+    can_export: bool = False
+    can_export_json: bool = False
+
+
 class MatterList(BaseModel):
     """Kết quả danh sách có phân trang: items + tổng số bản ghi để frontend vẽ nút trang."""
     items: list[MatterOut]
