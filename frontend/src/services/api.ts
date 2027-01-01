@@ -18,6 +18,13 @@ export type Role = "researcher" | "reviewer" | "admin" | "auditor";
 export interface AuthUser {
   user_id: string; tenant_id: string; role: Role; roles: Role[];
   can_write: boolean; can_review: boolean; can_export: boolean; is_admin: boolean;
+  // Q11b: quyền xuất JSON tách riêng. Không có trong phản hồi hiện tại -> coi như chưa có quyền.
+  can_export_json?: boolean;
+}
+export interface MatterPermission {
+  matter_id: string; user_id: string;
+  granted_by: string; created_at: string;
+  can_read?: boolean; can_export?: boolean; can_export_json?: boolean;
 }
 export interface AdminUser {
   user_id: string; tenant_id: string; display_name: string; roles: Role[];
@@ -169,7 +176,7 @@ async function request(path: string, options: RequestInit = {}): Promise<Respons
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers, cache: "no-store" });
   } catch {
-    throw new Error("Không thể kết nối máy chủ. Kiểm tra backend và thử lại.");
+    throw new Error("Không thể kết nối máy chủ. Kiểm tra kết nối và thử lại.");
   }
   if (response.status === 401) {
     setAccessToken(null);
@@ -179,11 +186,11 @@ async function request(path: string, options: RequestInit = {}): Promise<Respons
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
     const messages: Record<number, string> = {
-      401: "Token API không hợp lệ.", 403: "Bạn không có quyền thực hiện thao tác này.",
-      404: "Không tìm thấy dữ liệu hoặc API chưa được tích hợp.",
+      401: "Phiên đăng nhập không hợp lệ.", 403: "Bạn không có quyền thực hiện thao tác này.",
+      404: "Không tìm thấy dữ liệu hoặc chức năng chưa được hỗ trợ.",
       409: "Chưa đủ điều kiện xuất báo cáo.", 422: "Dữ liệu không hợp lệ hoặc chưa đầy đủ.",
     };
-    const fallback = messages[response.status] ?? (response.status >= 500 ? "Máy chủ gặp lỗi. Vui lòng thử lại." : "Yêu cầu API thất bại.");
+    const fallback = messages[response.status] ?? (response.status >= 500 ? "Máy chủ gặp lỗi. Vui lòng thử lại." : "Yêu cầu không thành công.");
     const extra = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((e) => e.msg).filter(Boolean).join("; ") : "";
     throw new Error(`${fallback} (HTTP ${response.status})${extra ? `: ${extra}` : ""}`);
   }
@@ -236,11 +243,16 @@ export const api = {
     return apiRequest<AuditEntry[]>(`/audit?${query}`);
   },
   verifyAudit: () => apiRequest<{ ok: boolean; checked: number; broken_at: string | null; reason: string | null }>("/audit/verify"),
-  listMatterAccess: (matterId: string) => apiRequest<{ matter_id: string; user_id: string; granted_by: string; created_at: string }[]>(`/admin/matters/${encodeURIComponent(matterId)}/access`),
+  listMatterAccess: (matterId: string) => apiRequest<MatterPermission[]>(`/admin/matters/${encodeURIComponent(matterId)}/access`),
   grantMatterAccess: (matterId: string, userId: string) =>
     apiRequest(`/admin/matters/${encodeURIComponent(matterId)}/access/${encodeURIComponent(userId)}`, { method: "PUT" }),
   revokeMatterAccess: (matterId: string, userId: string) =>
     request(`/admin/matters/${encodeURIComponent(matterId)}/access/${encodeURIComponent(userId)}`, { method: "DELETE" }),
+
+  exportMatterJson: async (matterId: string): Promise<Blob> => {
+    const response = await request(`/matters/${encodeURIComponent(matterId)}/export`, { method: "GET", headers: { Accept: "application/json" } });
+    return response.blob();
+  },
 
   exportWord: async (matterId: string, historyId: string): Promise<Blob> => {
     const response = await request(
@@ -248,7 +260,7 @@ export const api = {
       { method: "GET", headers: { Accept: DOCX_TYPE } }
     );
     if (response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== DOCX_TYPE) {
-      throw new Error("Backend không trả về đúng định dạng Word (.docx).");
+      throw new Error("Hệ thống không trả về đúng định dạng Word (.docx).");
     }
     const blob = await response.blob();
     const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());

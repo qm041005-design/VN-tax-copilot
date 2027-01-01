@@ -15,7 +15,10 @@ import {
   type AuthUser,
   getAccessToken,
 } from "@/services/api";
-import { LoginScreen, AdminPanel, ReviewPanel, AuditPanel, RoleLabel } from "@/components/Scrum64Panels";
+import { LoginScreen, RoleLabel } from "@/components/Scrum64Panels";
+import { ReviewWorkspace } from "@/components/ReviewWorkspace";
+import { AdminWorkspace } from "@/components/AdminWorkspace";
+import { AuditWorkspace } from "@/components/AuditWorkspace";
 
 type ResearchStatus = "draft" | "clarify" | "abstain";
 type ResearchBlock = { text: string; citation_ids?: string[] };
@@ -87,6 +90,44 @@ const sectionOrder = [
   "next_steps",
 ] as const;
 
+type SectionKey = (typeof sectionOrder)[number];
+type SectionDraft = Record<SectionKey, string>;
+
+const EMPTY_SECTION_DRAFT: SectionDraft = {
+  issue: "", facts: "", authority: "", analysis: "", limitations: "", next_steps: "",
+};
+
+// Gộp các block của một phần thành văn bản để hiển thị trong ô nhập.
+function blocksToText(blocks: ResearchBlock[] | undefined): string {
+  return (blocks ?? []).map((block) => block.text ?? "").join("\n\n");
+}
+
+// Tách văn bản người dùng nhập trở lại thành mảng block; giữ citation_ids cũ của phần đó
+// theo thứ tự block để không làm mất liên kết trích dẫn khi chỉ sửa chữ.
+function textToBlocks(text: string, previous: ResearchBlock[] | undefined): ResearchBlock[] {
+  const parts = text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) return [];
+  return parts.map((part, index) => {
+    const citationIds = previous?.[index]?.citation_ids;
+    return citationIds && citationIds.length > 0 ? { text: part, citation_ids: citationIds } : { text: part };
+  });
+}
+
+function draftFromSections(sections: Record<string, ResearchBlock[]> | undefined): SectionDraft {
+  const draft = { ...EMPTY_SECTION_DRAFT };
+  for (const key of sectionOrder) draft[key] = blocksToText(sections?.[key]);
+  return draft;
+}
+
+function sectionsFromDraft(
+  draft: SectionDraft,
+  previous: Record<string, ResearchBlock[]> | undefined,
+): Record<string, ResearchBlock[]> {
+  const sections: Record<string, ResearchBlock[]> = {};
+  for (const key of sectionOrder) sections[key] = textToBlocks(draft[key] ?? "", previous?.[key]);
+  return sections;
+}
+
 function ResearchPanel({
   result,
   citations,
@@ -120,7 +161,7 @@ function ResearchPanel({
 
             {blocks.length === 0 && (
               <p className="research-empty">
-                Chưa có nội dung từ backend.
+                Chưa có nội dung.
               </p>
             )}
 
@@ -211,7 +252,7 @@ function fromApiMatter(item: ApiMatter): Matter {
 }
 
 function getError(error: unknown): string {
-  return error instanceof Error ? error.message : "Có lỗi khi kết nối API.";
+  return error instanceof Error ? error.message : "Có lỗi khi kết nối máy chủ.";
 }
 
 function citationLabel(item: Citation): string {
@@ -232,8 +273,8 @@ function reviewLabel(status: string | undefined): string {
   switch (status) {
     case "draft": return "Bản nháp — chưa thẩm định";
     case "under_review": return "Đang thẩm định";
-    case "approved": return "Đã duyệt trên backend";
-    case "rejected": return "Bị từ chối trên backend";
+    case "approved": return "Đã duyệt";
+    case "rejected": return "Bị từ chối";
     case "superseded": return "Đã thay thế";
     default: return "Chưa có kết quả tra cứu";
   }
@@ -271,8 +312,11 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
   const [editingRevision, setEditingRevision] = useState(false);
-  const [revisionText, setRevisionText] = useState("");
+  const [revisionDraft, setRevisionDraft] = useState<SectionDraft>(EMPTY_SECTION_DRAFT);
   const [revisionSaving, setRevisionSaving] = useState(false);
+  // Khoá chung cho mọi thao tác thẩm định: đang gửi, đang thu hồi hoặc đang lưu phiên bản.
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const reviewLock = useRef(false);
   const [exportErrors, setExportErrors] = useState<Record<string, string>>({});
   const exportLock = useRef(false);
 
@@ -357,6 +401,13 @@ export default function Home() {
       });
     return () => { active = false; };
   }, [authUser, selectedId]);
+
+  useEffect(() => {
+    // Đóng khung chỉnh sửa khi đổi hồ sơ để không gửi nội dung của hồ sơ cũ sang hồ sơ mới.
+    setEditingRevision(false);
+    setRevisionDraft(EMPTY_SECTION_DRAFT);
+    setNotice("");
+  }, [selectedId]);
 
   useEffect(() => {
     // Không để nguồn luật từ hồ sơ A xuất hiện khi đang chọn hồ sơ B.
@@ -496,7 +547,7 @@ export default function Home() {
       setSearch("");
       setTaxFilter("Tất cả");
       setSelectedId(created.id);
-      setNotice("Đã tạo hồ sơ và lưu vào PostgreSQL.");
+      setNotice("Đã tạo và lưu hồ sơ.");
     } catch (error) {
       setMattersError(getError(error));
     } finally {
@@ -602,7 +653,7 @@ export default function Home() {
     try {
       if (!navigator.clipboard) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(`${citationLabel(sourceDetail)}\n${sourceDetail.content}\n${sourceDetail.url ?? ""}`);
-      setNotice("Đã sao chép nguyên văn nguồn luật từ API.");
+      setNotice("Đã sao chép nguyên văn nguồn luật.");
     } catch {
       setNotice("Không thể sao chép. Vui lòng sao chép thủ công.");
     }
@@ -638,12 +689,28 @@ export default function Home() {
     }
   }
 
+  async function exportJsonReport() {
+    if (!selectedMatter || exportReason || exportLock.current || authUser === null || authUser.can_export_json !== true) return;
+    const matterId = selectedMatter.id;
+    exportLock.current = true; setExporting(true); setExportErrors((c) => ({ ...c, [matterId]: "" }));
+    try {
+      const blob = await api.exportMatterJson(matterId);
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement("a"); link.href = url; link.download = `ho-so-${matterId}.json`;
+        document.body.appendChild(link); link.click(); link.remove();
+      } finally { window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+      if (selectedIdRef.current === matterId) setNotice("Đã gửi file JSON của hồ sơ tới trình duyệt để tải xuống.");
+    } catch (e) { setExportErrors((c) => ({ ...c, [matterId]: getError(e) })); }
+    finally { exportLock.current = false; setExporting(false); }
+  }
+
   if (!authChecked) return <main className="auth-screen"><div className="auth-card">Đang kiểm tra phiên đăng nhập...</div></main>;
   if (!authUser) return <LoginScreen onLogin={(user) => { setAuthUser(user); setActiveView("workspace"); }} />;
 
-  if (activeView === "admin") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><AdminPanel currentUser={authUser} /></main>;
-  if (activeView === "reviews") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><ReviewPanel /></main>;
-  if (activeView === "audit") return <main className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark">V</div><div><div className="brand-name">VN TAX COPILOT</div><div className="brand-subtitle">Secure Workspace</div></div></div><div className="topbar-actions"><button className="outline-button" onClick={() => setActiveView("workspace")}>Về Workspace</button><button className="outline-button" onClick={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }}>Đăng xuất</button></div></header><AuditPanel currentUser={authUser} /></main>;
+  if (activeView === "admin") return <AdminWorkspace currentUser={authUser} onOpenAudit={() => setActiveView("audit")} onOpenLibrary={() => { setDrawerOpen(true); setActiveView("workspace"); }} onBack={() => setActiveView("workspace")} />;
+  if (activeView === "reviews") return <ReviewWorkspace user={authUser} onBack={() => setActiveView("workspace")} onOpenLibrary={() => { setDrawerOpen(true); setActiveView("workspace"); }} onLogout={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }} />;
+  if (activeView === "audit") return <AuditWorkspace currentUser={authUser} onBack={() => setActiveView("workspace")} onOpenAdmin={() => setActiveView("admin")} onOpenLibrary={() => { setDrawerOpen(true); setActiveView("workspace"); }} onLogout={async () => { await api.logout().catch(() => undefined); setAuthUser(null); setMatters([]); setSelectedId(""); setHistories({}); setDrafts({}); }} />;
 
   return (
     <main className={`app-shell workspace-bounded${drawerOpen ? "" : " drawer-closed"}`}>
@@ -652,12 +719,12 @@ export default function Home() {
           <div className="brand-mark">V</div>
           <div>
             <div className="brand-name">VN TAX COPILOT</div>
-            <div className="brand-subtitle">Tax Research Workspace</div>
+            <div className="brand-subtitle">Nghiên cứu pháp luật thuế</div>
           </div>
         </div>
 
         <div className="topbar-center">
-          <span className="workspace-label">WORKSPACE</span>
+          <span className="workspace-label">KHÔNG GIAN LÀM VIỆC</span>
           <span className="topbar-divider">/</span>
           <span className="topbar-current">Nghiên cứu thuế</span>
         </div>
@@ -681,9 +748,16 @@ export default function Home() {
 
       <div className="workspace-grid">
         <aside className="sidebar">
+          <div className="rv-ws-nav">
+            <div className="rv-ws-brand">THTax</div>
+            <button type="button" className="ws-nav-item active" aria-current="page">Tra cứu AI</button>
+            <button type="button" className="ws-nav-item" onClick={() => setDrawerOpen(true)}>Kho pháp luật</button>
+            {authUser.can_review && <button type="button" className="ws-nav-item" onClick={() => setActiveView("reviews")}>Chờ duyệt</button>}
+            {authUser.is_admin && <button type="button" className="ws-nav-item" onClick={() => setActiveView("admin")}>Quản trị</button>}
+          </div>
           <div className="sidebar-heading">
             <div>
-              <span className="eyebrow">WORKSPACE</span>
+              <span className="eyebrow">LÀM VIỆC</span>
               <h2>Hồ sơ vụ việc</h2>
             </div>
             <button
@@ -756,14 +830,14 @@ export default function Home() {
           </div>
 
           <div className="sidebar-bottom">
-            <div className="storage-card">
+            <button type="button" className="storage-card" onClick={() => { setDrawerOpen(true); window.setTimeout(() => document.getElementById("source-search")?.focus(), 0); }}>
               <div className="storage-icon">▤</div>
               <div>
                 <strong>Kho dữ liệu pháp luật</strong>
                 <span>Tra cứu văn bản và điều khoản</span>
               </div>
               <span className="arrow">→</span>
-            </div>
+            </button>
             <div className="sidebar-footer">
               VN Tax Copilot <span>v1.0.0</span>
             </div>
@@ -891,18 +965,18 @@ export default function Home() {
                          const structured = (item as ResearchHistory).research_result ?? researchResults[item.id];
                          return structured ? (
                            <ResearchPanel result={structured} citations={item.citations} onOpenCitation={openCitation} />
-                         ) : (item.answer?.trim() || "Backend chưa cung cấp câu trả lời AI cho lượt tra cứu này.");
+                         ) : (item.answer?.trim() || "Chưa có câu trả lời AI cho lượt tra cứu này.");
                        })()}
                     </div>
                     {item.warnings.length > 0 && (
                       <div className="highlight-note" style={{ marginTop: 8 }} role="status">
-                        <div className="note-heading">Lưu ý từ backend</div>
+                        <div className="note-heading">Lưu ý từ hệ thống</div>
                         {item.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
                       </div>
                     )}
                     {item.citations.length > 0 && (
                       <div className="citation-preview">
-                        <div className="citation-label"><span>▤</span> CĂN CỨ TỪ API · CHƯA THẨM ĐỊNH</div>
+                        <div className="citation-label"><span>▤</span> CĂN CỨ TỪ HỆ THỐNG · CHƯA THẨM ĐỊNH</div>
                         {item.citations.map((citation, index) => (
                           <button
                             key={`${item.id}-${citation.source_id}-${index}`}
@@ -919,7 +993,7 @@ export default function Home() {
               </Fragment>
             ))}
             {sendingId === selectedId && (
-              <div className="empty-state" role="status">Đang tra cứu và lưu lịch sử trên backend...</div>
+              <div className="empty-state" role="status">Đang tra cứu và lưu lịch sử...</div>
             )}
             {sendErrors[selectedId] && (
               <div className="empty-state" role="alert" style={{ color: "#dc2626" }}>
@@ -968,7 +1042,7 @@ export default function Home() {
                       disabled={sendingId === selectedId}>Soạn câu hỏi mới</button>
                   </div>
                 )}
-                <label htmlFor="material-facts">Tình tiết vụ việc (material_facts)</label>
+                <label htmlFor="material-facts">Tình tiết vụ việc</label>
                 <textarea id="material-facts" rows={3} value={caseInput.material}
                   disabled={!selectedId || sendingId === selectedId}
                   onChange={(event) => updateCaseInput({ material: event.target.value })}
@@ -1018,9 +1092,9 @@ export default function Home() {
 
         {drawerOpen && (
           <aside className="legal-panel">
-            <div className="legal-header">
+            <div className="legal-header" id="legal-header">
               <div>
-                <span className="eyebrow">LEGAL REFERENCE</span>
+                <span className="eyebrow">THAM CHIẾU PHÁP LÝ</span>
                 <h2>Trích dẫn pháp lý</h2>
               </div>
               <button
@@ -1031,7 +1105,7 @@ export default function Home() {
             </div>
 
             <div className="legal-toolbar">
-              <span className="verified-tag">NGUỒN API · CHƯA THẨM ĐỊNH</span>
+              <span className="verified-tag">NGUỒN HỆ THỐNG · CHƯA THẨM ĐỊNH</span>
               <button className="copy-button" onClick={copyCitation} disabled={!sourceDetail}>
                 Sao chép
               </button>
@@ -1042,7 +1116,7 @@ export default function Home() {
               <div className="search-box" style={{ display: "flex", gap: 6, marginTop: 8 }}>
                 <input
                   id="source-search"
-                  aria-label="Tìm nguồn luật qua API"
+                  aria-label="Tìm nguồn luật"
                   placeholder="Nhập từ khóa hoặc điều luật..."
                   value={sourceQuery}
                   onChange={(event) => setSourceQuery(event.target.value)}
@@ -1080,7 +1154,7 @@ export default function Home() {
             {!selectedCitation && !sourceLoading && (
               <div className="legal-content">
                 <h3>Chưa chọn nguồn luật</h3>
-                <p>Gửi câu hỏi hoặc tìm nguồn luật ở phía trên để xem điều khoản thật từ backend.</p>
+                <p>Gửi câu hỏi hoặc tìm nguồn luật ở phía trên để xem điều khoản.</p>
                 <div className="highlight-note">
                   <div className="note-heading"><span>i</span> Lưu ý pháp lý</div>
                   Không sử dụng nội dung minh họa làm căn cứ pháp luật. Mọi kết quả tra cứu cần được chuyên viên đối chiếu trước khi sử dụng.
@@ -1114,7 +1188,7 @@ export default function Home() {
                   <p style={{ whiteSpace: "pre-wrap" }}>{sourceDetail.content}</p>
                   <div className="highlight-note">
                     <div className="note-heading"><span>i</span> Lưu ý pháp lý</div>
-                    Nguồn được trả về từ backend, chưa đồng nghĩa đã được chuyên viên thẩm định hoặc xác nhận hiệu lực.
+                    Nguồn do hệ thống trả về, chưa đồng nghĩa đã được chuyên viên thẩm định hoặc xác nhận hiệu lực.
                   </div>
                 </div>
                 <div className="source-details">
@@ -1136,7 +1210,7 @@ export default function Home() {
               </>
             )}
             <div className="legal-footer">
-              <span>VN Tax Copilot · Legal Research</span>
+              <span>VN Tax Copilot · Nghiên cứu pháp lý</span>
               <span>↗</span>
             </div>
           </aside>
@@ -1158,43 +1232,86 @@ export default function Home() {
           <span className="notice-message" role="status">{exportReason}</span>
         )}
         {editingRevision && <div className="revision-editor">
-          <label htmlFor="revision-json">Nội dung 6 phần (JSON)</label>
-          <textarea id="revision-json" rows={10} value={revisionText} onChange={e => setRevisionText(e.target.value)} />
+          <p className="revision-editor-title">Chỉnh sửa nội dung 6 phần</p>
+          <p className="revision-editor-hint">Mỗi đoạn cách nhau bằng một dòng trống. Liên kết trích dẫn của đoạn giữ nguyên theo thứ tự đoạn.</p>
+          {sectionOrder.map((key) => (
+            <div className="revision-field" key={key}>
+              <label htmlFor={`revision-${key}`}>{sectionTitles[key]}</label>
+              <textarea
+                id={`revision-${key}`}
+                rows={4}
+                value={revisionDraft[key]}
+                disabled={revisionSaving || reviewBusy}
+                onChange={(event) => setRevisionDraft((current) => ({ ...current, [key]: event.target.value }))}
+              />
+            </div>
+          ))}
           <div className="revision-editor-actions">
-            <button className="outline-button" onClick={() => setEditingRevision(false)}>Hủy</button>
-            <button className="primary-button" disabled={revisionSaving || !selectedId || !latestHistory} onClick={async () => {
+            <button type="button" className="outline-button" disabled={revisionSaving || reviewBusy}
+              onClick={(event) => { event.preventDefault(); event.stopPropagation();
+                if (revisionSaving || reviewBusy) return;
+                setEditingRevision(false); setRevisionDraft(EMPTY_SECTION_DRAFT); }}>Hủy</button>
+            <button className="primary-button" disabled={revisionSaving || reviewBusy || !selectedId || !latestHistory} onClick={async () => {
+              if (revisionSaving || reviewBusy || reviewLock.current) return;
               if (!selectedId || !latestHistory) return;
-              let sections: Record<string, { text: string; citation_ids?: string[] }[]>;
-              try { sections = JSON.parse(revisionText); } catch { setNotice("JSON không hợp lệ. Kiểm tra lại nội dung sáu phần."); return; }
+              const sections = sectionsFromDraft(revisionDraft, latestResult?.sections);
+              if (sectionOrder.every((key) => (sections[key]?.length ?? 0) === 0)) {
+                setNotice("Cần nhập nội dung cho ít nhất một trong sáu phần."); return;
+              }
               const note = window.prompt("Nhập lý do chỉnh sửa (bắt buộc):");
               if (!note?.trim()) return;
-              setRevisionSaving(true);
+              setRevisionSaving(true); setReviewBusy(true); reviewLock.current = true;
               try {
                 const updated = await api.reviseHistory(selectedId, latestHistory.id, sections, note.trim());
                 setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === latestHistory.id ? { ...h, review_status: "superseded" } : h).concat(updated).sort(byCreatedAt) }));
-                setEditingRevision(false); setNotice("Đã tạo phiên bản chỉnh sửa mới. Bản mới cần gửi thẩm định lại.");
+                setEditingRevision(false); setRevisionDraft(EMPTY_SECTION_DRAFT); setNotice("Đã tạo phiên bản chỉnh sửa mới. Bản mới cần gửi thẩm định lại.");
               } catch (e) { setNotice(getError(e)); }
-              finally { setRevisionSaving(false); }
+              finally { setRevisionSaving(false); setReviewBusy(false); reviewLock.current = false; }
             }}>Lưu phiên bản mới</button>
           </div>
         </div>}
         <div className="review-actions">
-          {authUser.can_write && (latestHistory?.review_status === "draft" || latestHistory?.review_status === "rejected" || latestHistory?.review_status === "approved") && latestResult?.status === "draft" && <button className="outline-button" onClick={() => { setRevisionText(JSON.stringify(latestResult.sections ?? {}, null, 2)); setEditingRevision(true); }}>Chỉnh sửa bản nháp</button>}
-          {authUser.can_write && latestHistory?.review_status === "draft" && latestResult?.status === "draft" && <button className="outline-button" onClick={async () => {
-            if (!selectedId || !latestHistory) return;
-            try { const updated = await api.submitHistory(selectedId, latestHistory.id); setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === updated.id ? updated : h) })); setNotice("Đã gửi bản nháp để thẩm định."); }
+          {authUser.can_write && (latestHistory?.review_status === "draft" || latestHistory?.review_status === "rejected" || latestHistory?.review_status === "approved") && latestResult?.status === "draft" && <button type="button" className="outline-button" disabled={reviewBusy || revisionSaving} onClick={() => { if (reviewBusy || revisionSaving) return; setRevisionDraft(draftFromSections(latestResult.sections)); setEditingRevision(true); }}>Chỉnh sửa bản nháp</button>}
+          {authUser.can_write && latestHistory?.review_status === "draft" && latestResult?.status === "draft" && <button type="button" className="outline-button" disabled={reviewBusy || revisionSaving} title={reviewBusy ? "Đang xử lý yêu cầu khác" : "Gửi bản nháp để thẩm định"} onClick={async () => {
+            if (!selectedId || !latestHistory || reviewLock.current || reviewBusy || revisionSaving) return;
+            if (editingRevision) { setNotice("Đang mở khung chỉnh sửa. Hãy lưu hoặc bấm Hủy trước khi gửi thẩm định."); return; }
+            if (!window.confirm("Gửi bản nháp này để thẩm định?")) return;
+            reviewLock.current = true; setReviewBusy(true);
+            try { const updated = await api.submitHistory(selectedId, latestHistory.id); setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === updated.id ? updated : h) })); setEditingRevision(false); setRevisionDraft(EMPTY_SECTION_DRAFT); setNotice("Đã gửi bản nháp để thẩm định."); }
             catch (e) { setNotice(getError(e)); }
+            finally { reviewLock.current = false; setReviewBusy(false); }
           }}>Gửi thẩm định</button>}
-          {authUser.can_write && latestHistory?.review_status === "under_review" && latestHistory.submitted_by === authUser.user_id && <button className="outline-button" onClick={async () => {
-            if (!selectedId || !latestHistory) return;
+          {authUser.can_write && latestHistory?.review_status === "under_review" && latestHistory.submitted_by === authUser.user_id && <button type="button" className="outline-button" disabled={reviewBusy || revisionSaving} onClick={async () => {
+            if (!selectedId || !latestHistory || reviewLock.current || reviewBusy || revisionSaving) return;
+            if (!window.confirm("Thu hồi bản gửi thẩm định này?")) return;
+            reviewLock.current = true; setReviewBusy(true);
             try { const updated = await api.withdrawHistory(selectedId, latestHistory.id); setHistories(old => ({ ...old, [selectedId]: (old[selectedId] ?? []).map(h => h.id === updated.id ? updated : h) })); setNotice("Đã thu hồi bản gửi thẩm định."); }
             catch (e) { setNotice(getError(e)); }
+            finally { reviewLock.current = false; setReviewBusy(false); }
           }}>Thu hồi bản gửi</button>}
+          {authUser.can_export_json === true && (
+            <button type="button" className="export-button" onClick={exportJsonReport}
+              disabled={exporting || !!exportReason}
+              title={exportReason || "Tải toàn bộ hồ sơ dạng JSON"}>
+              {exporting ? "Đang tải JSON..." : "↓ Tải hồ sơ (JSON)"}
+            </button>
+          )}
           <button className="export-button" onClick={exportReport}
             disabled={exporting || !!exportReason || !authUser.can_export}
-           title={!authUser.can_export ? "Vai trò hiện tại không được xuất báo cáo" : exportReason || "Tải báo cáo Word của lượt tra cứu mới nhất"}>
-            {exporting ? "Đang tải Word..." : latestHistory?.review_status === "approved" ? "↓ Tải báo cáo chính thức" : "↓ Tải bản dự thảo"}
+           title={!authUser.can_export ? "Vai trò hiện tại không được xuất báo cáo" : exportReason || (latestHistory?.review_status === "approved" ? "Tải báo cáo Word của lượt tra cứu mới nhất" : "Tải Word nội bộ — bản chưa được phê duyệt, không gửi khách hàng")}>
+            {exporting ? "Đang tải Word..." : latestHistory?.review_status === "approved"
+              ? "↓ Tải báo cáo chính thức"
+              : latestHistory?.review_status === "rejected"
+                ? "↓ Tải bản ĐÃ BỊ TỪ CHỐI (nội bộ)"
+                : "↓ Tải bản DỰ THẢO (nội bộ)"}
           </button>
+          {latestHistory && latestHistory.review_status !== "approved" && (
+            <span className="export-warning" role="status">
+              {latestHistory.review_status === "rejected"
+                ? "Bản này đã bị chuyên gia từ chối — chỉ dùng nội bộ, không gửi khách hàng."
+                : "Bản chưa được phê duyệt — chỉ dùng nội bộ, không gửi khách hàng."}
+            </span>
+          )}
         </div>
       </footer>
     </main>
