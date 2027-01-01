@@ -8,7 +8,8 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.security import CurrentUser, hash_password
-from app.models import Annotation, AuditLog, Matter, MatterAccess, MatterStatus, ResearchHistory, SavedSearch, User
+from app.models import (Annotation, AuditLog, Matter, MatterAccess, MatterDocument, MatterStatus, ResearchHistory, SavedSearch,
+                        User)
 from app.models.audit import audit_digest
 from app.schemas.admin import AccessGrant, UserCreate, UserUpdate
 from app.services.matter_service import _audit
@@ -119,7 +120,7 @@ def set_legal_hold(db: Session, admin: CurrentUser, matter: Matter, hold: bool) 
 
 
 def purge_matter(db: Session, actor: CurrentUser, matter: Matter) -> dict:
-    """RFP DAT 05: xóa hẳn hồ sơ đã lưu trữ cùng lịch sử, ghi chú, tìm kiếm đã lưu, quyền hồ sơ.
+    """RFP DAT 05: xóa hẳn hồ sơ đã lưu trữ cùng lịch sử, ghi chú, tìm kiếm đã lưu, tài liệu khách, quyền hồ sơ.
     Chưa lưu trữ hoặc đang giữ theo yêu cầu pháp lý -> ValueError. Nhật ký kiểm toán được giữ lại, có thêm dòng
     matter.purge ghi số bản ghi đã xóa (bản ghi xóa dữ liệu theo RFP). Xóa từng bảng con vì SQLite không tự xóa theo khóa ngoại."""
     if matter.status != MatterStatus.ARCHIVED.value:
@@ -127,7 +128,7 @@ def purge_matter(db: Session, actor: CurrentUser, matter: Matter) -> dict:
     if matter.legal_hold:
         raise ValueError("Hồ sơ đang được giữ theo yêu cầu pháp lý, không được xóa")
     counts = {}
-    for name, model in (("annotations", Annotation), ("saved_searches", SavedSearch),
+    for name, model in (("annotations", Annotation), ("saved_searches", SavedSearch), ("documents", MatterDocument),
                         ("access", MatterAccess), ("history", ResearchHistory)):
         counts[name] = db.execute(delete(model).where(model.matter_id == matter.id)).rowcount
     _audit(db, actor, "matter.purge", "matter", matter.id, counts)  # không ghi tên hồ sơ / khách hàng đã xóa

@@ -40,7 +40,7 @@ from app.core.security import CurrentUser, get_current_user, require_writer
 from app.models import MatterStatus, ReviewStatus
 from app.core.config import settings
 from app.models.base_mixins import utcnow
-from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterList, MatterOut,
+from app.schemas.matter import (HistoryCreate, HistoryOut, MatterCreate, MatterDetail, MatterList, MatterOut,
                                 MatterUpdate, ReviewCreate, RevisionCreate)
 from app.services import matter_service as svc
 from app.services import source_service
@@ -92,12 +92,13 @@ def list_matters(
     return MatterList(items=items, total=total, limit=limit, offset=offset)
 
 
-@router.get("/{matter_id}", response_model=MatterOut, summary="Chi tiết hồ sơ")
+@router.get("/{matter_id}", response_model=MatterDetail, summary="Chi tiết hồ sơ")
 def get_matter(matter_id: uuid.UUID, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
     # matter_id kiểu uuid.UUID: gửi chuỗi không phải UUID -> tự trả 422
     matter = _get_or_404(db, user, matter_id, content=False)
     svc.log_view(db, user, matter, "matter")
-    return matter
+    return MatterDetail.model_validate(matter).model_copy(
+        update={flag: svc.can_export(db, user, matter, flag) for flag in ("can_export", "can_export_json")})
 
 
 @router.patch("/{matter_id}", response_model=MatterOut, summary="Cập nhật hồ sơ")

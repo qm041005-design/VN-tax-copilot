@@ -185,6 +185,10 @@ Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
 | Kiểm toán thử tạo hồ sơ → quản trị xem `GET /audit?action=access.denied` | Có dòng ghi ai, gọi gì, lý do |
 | Quản trị `DELETE /admin/matters/{id}` khi hồ sơ chưa lưu trữ / đang `legal-hold` / đã lưu trữ | **409** / **409** / **200** |
 | Mở `history[i].provenance` của lượt vừa tra cứu | Có `request_id`, `prompt_version`, `source_snapshot` |
+| Chuyên viên `POST /matters/{id}/documents` 1 tệp Word → `GET .../documents` → `GET .../documents/search?q=...` | **201**, thấy tệp, tìm ra đúng đoạn chữ |
+| Tải lên tệp `.exe` / tệp `.exe` đổi đuôi `.pdf` / PDF có mật khẩu / tệp trên 10 MB | **415** / **422** / **422** / **413**, danh sách không thêm tệp |
+| Chuyên viên khác chưa được giao mở `GET .../documents/{document_id}` | **404** |
+| `GET /matters/{id}` bằng tài khoản chưa được cấp quyền xuất | `can_export: false`, `can_export_json: false` |
 
 ## Bước 6 – Test tự động
 
