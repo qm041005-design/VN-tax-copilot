@@ -1,0 +1,11 @@
+question_id,document,source_page,stable_id,review_status,review_finding
+Q1,LUAT48_2024,8,48/2024/QH15::D9::K1::Pa,verified,Four export-goods groups match the PDF
+Q2,LUAT48_2024,13,48/2024/QH15::D14::K1::Pa,verified,Full-credit principle matches the PDF
+Q2,LUAT48_2024,13,48/2024/QH15::D14::K1::Pb,verified,Shared taxable and non-taxable use rule matches the PDF
+Q2,LUAT48_2024,14,48/2024/QH15::D14::K1::Pđ,verified,Monthly or quarterly deduction period matches the PDF
+Q2,LUAT48_2024,15,48/2024/QH15::D14::K2::Pa,verified,Invoice or import-tax evidence requirement matches the PDF
+Q2,LUAT48_2024,15,48/2024/QH15::D14::K2::Pb,verified,Non-cash payment requirement matches the PDF
+Q2,LUAT48_2024,15,48/2024/QH15::D14::K3::P0,verified,No-deduction cases match the PDF
+Q2,LUAT48_2024,15,48/2024/QH15::D14::K4::P0,verified,Government is authorized to prescribe implementation details
+Q3,LUAT109_2025,14,109/2025/QH15::D29::K1::P0,verified,General effective date 2026-07-01 matches the PDF
+Q3,LUAT109_2025,15,109/2025/QH15::D29::K2::P0,verified,Tax year 2026 exception matches the PDF

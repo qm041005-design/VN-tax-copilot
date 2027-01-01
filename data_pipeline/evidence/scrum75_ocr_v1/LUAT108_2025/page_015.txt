@@ -1,0 +1,49 @@
+15.-
+
+thi déng thoi chuyén thong tin cho co quan quan lý thuế dé hạch toán, thanh
+toán nghĩa vụ nộp thuế, khoản thu khác, tiền chậm nộp, tiền phạt cho người
+nộp thuế.
+
+Mã định danh khoản phải nộp là một dãy các ký tự được tạo trên Hệ
+thống thông tin quản lý thuế, có tính duy nhất cho từng khoản phải nộp của
+người nộp thuế.
+
+5. Việc xác định ngày nộp thuế, khoản thu khác, tiền chậm nộp, tiền phạt
+được quy định như sau:
+
+a) Truong hop nộp theo phương thức điện tử thì ngày nộp thuế, khoản thu
+khác, tiền chậm nộp, tiền phạt là ngày cơ quan, tổ chức quy định tại điểm a khoản
+2 Điều này trích tiền từ tài khoản của người nộp thuế hoặc người nộp thay và được
+ghi trên chứng từ nộp tiền;
+
+b) Trường hợp nộp trực tiếp thì ngày nộp thuế, khoản thu khác, tiền chậm
+nộp, tiền phạt là ngày cơ quan, tổ chức quy định tại điểm b khoản 2 Điều này thu
+tiền của người nộp thuế và được ghi nhận trên chứng từ thu tiên.
+
+6. Việc nộp tiền phạt đối với hàng hóa xuất khẩu, nhập khẩu thực hiện theo
+quy định của pháp luật về xử lý vi phạm hành chỉnh. Việc gia hạn nộp tiên phạt
+đôi với hàng hóa xuất khẩu, nhập khẩu thực hiện theo quy định của Luật này.
+
+7. Người nộp thuế được gia hạn nộp thuế, khoản thu khác, tiền chậm nộp,
+tiền phạt trong các trường hợp sau:
+
+a) Bị thiệt hại vật chất, gây ảnh hưởng trực tiếp đến sản xuất, kinh doanh
+do gặp trường hợp bất khả kháng theo quy định của Luật này;
+
+b) Phải ngừng hoạt động do đi dời cơ sở sản xuất, kinh doanh theo yêu
+cầu của cơ quan nhà nước có thâm quyền làm ảnh hưởng đến kết quả sản xuất,
+kinh doanh;
+
+c) Gia hạn nộp thuế, khoản thu khác, tiền chậm nộp, tiền phạt trong trường
+hợp đặc biệt do Chính phủ quy định. Việc gia hạn nộp thuế, khoản thu khác, tiền
+chậm nộp, tiền phạt không dẫn đến điều chỉnh dự toán thu ngân sách nhà nước đã
+được Quốc hội quyết định.
+
+Người nộp thuế được gia hạn theo quy định tại khoản này không phải nộp
+tiền chậm nộp tính trên số tiền thuế nợ được gia hạn trong thời gian gia hạn.
+
+8. Chính phủ quy định chỉ tiết khoản 1 Điều này và các nội dung sau: thời
+hạn cơ quan, tổ chức thu tiền thuế, khoản thu khác, tiền chậm nộp, tiền phạt nộp
+tiền vào ngân sách nhà nước; thời gian gia hạn nộp thuế, khoản thu khác, tiền
+chậm nộp, tiền phạt; hé sơ, thủ tục gia hạn nộp thuế, khoản thu khác, tiền chậm
+nộp, tiền phạt đối với trường hợp quy định tại điểm c khoản 7 Điều này.
