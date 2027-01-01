@@ -42,9 +42,13 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
       DEMO_STRUCTURED: '1'
-      AUTH_TOKENS: ""
       AUTH_USERS: "${AUTH_USERS:-}"
       AUTH_SECRET: "${AUTH_SECRET:-}"
+      RETRIEVAL_MODE: "${RETRIEVAL_MODE:-bm25}"
+      RETRIEVAL_MODEL_CACHE_DIR: /models
+      AUTH_TOKENS: ""
+
+
       APP_ENV: "${APP_ENV:-dev}"
       CORS_ORIGINS: "${CORS_ORIGINS:?Set CORS_ORIGINS}"
       RESEARCH_ASSESSOR: "${RESEARCH_ASSESSOR:-}"
@@ -58,15 +62,18 @@ services:
       OIDC_ISSUER: "${OIDC_ISSUER:-}"
       OIDC_AUDIENCE: "${OIDC_AUDIENCE:-vntax-backend}"
       OIDC_JWKS_URL: "${OIDC_JWKS_URL:-}"
-      AUTH_USERS: "${AUTH_USERS:-}"
-      AUTH_SECRET: "${AUTH_SECRET:-}"
+
+
       AUTH_TOKEN_MINUTES: "${AUTH_TOKEN_MINUTES:-480}"
 
     depends_on:
       db:
         condition: service_healthy
 
-  # Frontend Web Client
+    volumes:
+      - models:/models
+      - ./data_pipeline/local_data/snapshots:/snapshots:ro
 
 volumes:
+  models:
   pgdata:

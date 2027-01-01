@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
+    "keycloak-js": "26.2.5",
     "lucide-react": "^1.97.0",
     "next": "16.4.6",
     "react": "19.3.0",

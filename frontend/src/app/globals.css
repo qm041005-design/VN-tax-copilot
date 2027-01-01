@@ -1493,3 +1493,10 @@ blockquote {
 .citeGroup .row { flex-wrap: wrap; }
 .citeGroup button { padding: 6px 9px; border: 1px solid var(--line); margin: 0 5px 10px 0; }
 .citeGroup button[aria-pressed=true] { color: white; background: var(--green); }
+
+.clientDocs {display:grid;gap:14px;overflow-wrap:anywhere}
+.clientDocs .card {padding:16px;display:grid;gap:10px}
+.clientDocs label.outline {display:flex;flex-wrap:wrap;gap:8px;padding:14px;cursor:pointer}
+.clientDocs input {min-width:0;max-width:100%;flex:1}
+.casehead .meta {min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1}
+.casehead .history {flex-shrink:0}

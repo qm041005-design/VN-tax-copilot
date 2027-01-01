@@ -1,7 +1,7 @@
 const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:18051/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:18052/api/v1";
 
-const TOKEN_KEY = "thtax51_session";
+const TOKEN_KEY = "thtax52_session";
 
 export function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -197,7 +197,11 @@ async function request(
     throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
-  if (options.body && !headers.has("Content-Type"))
+  if (
+    options.body &&
+    !(options.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  )
     headers.set("Content-Type", "application/json");
   let response: Response;
   try {
@@ -252,7 +256,31 @@ async function apiRequest<T>(
   return (await request(path, options)).json() as Promise<T>;
 }
 
+export interface ClientDocument {
+  id: string;
+  filename: string;
+  size: number;
+  uploaded_by: string;
+}
 export const api = {
+  documents: (id: string) =>
+    apiRequest<ClientDocument[]>("/matters/" + id + "/documents"),
+  documentSearch: (id: string, q: string) =>
+    apiRequest<{ document_id: string; text: string }[]>(
+      "/matters/" + id + "/documents/search?q=" + encodeURIComponent(q),
+    ),
+  uploadDocument: (id: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return apiRequest<ClientDocument>("/matters/" + id + "/documents", {
+      method: "POST",
+      body,
+    });
+  },
+  downloadDocument: async (id: string, key: string) =>
+    (await request("/matters/" + id + "/documents/" + key)).blob(),
+  removeDocument: (id: string, key: string) =>
+    request("/matters/" + id + "/documents/" + key, { method: "DELETE" }),
   login: async (username: string, password: string) => {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: "POST",

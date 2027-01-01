@@ -1,4 +1,6 @@
 "use client";
+import Documents from "./Documents";
+import { startSso, resumeSso, endSso } from "@/services/sso";
 import SourcePanel from "./SourcePanel";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
@@ -189,7 +191,7 @@ export default function Home() {
       E("Phiên đã hết hạn. Vui lòng đăng nhập lại.");
     };
     window.addEventListener("vntax:unauthorized", reset);
-    Promise.resolve()
+    resumeSso()
       .then(() => (getAccessToken() ? api.me() : null))
       .then((u) => {
         if (active) set(u);
@@ -266,6 +268,16 @@ export default function Home() {
             <KeyRound />
             {busy ? "Đang kết nối…" : "Đăng nhập"}
           </button>
+          <button
+            type="button"
+            className="outline wide"
+            disabled={busy}
+            onClick={() =>
+              startSso().catch(() => E("Chưa kết nối được Keycloak."))
+            }
+          >
+            Đăng nhập SSO và OTP
+          </button>
           <small>
             Bản thử nghiệm cục bộ · GPT thật
             <br />
@@ -313,7 +325,7 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
   const m = matters.find((x) => x.id === id),
     h = history.find((x) => x.id === hid),
     res = h?.research_result,
-    refs = res?.status === "draft" ? h?.citations ?? [] : [],
+    refs = res?.status === "draft" ? (h?.citations ?? []) : [],
     first = refs[0]?.source_id;
   const current =
     source && refs.some((x) => x.source_id === source.source_id)
@@ -602,7 +614,17 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
       </div>
     </section>
   );
-  const evidence = h ? <SourcePanel key={h.id + ":" + h.answer_version} history={h} current={current} openSource={openSource} detail={detail} /> : <p>Chọn một lượt tra cứu để xem nguồn.</p>;
+  const evidence = h ? (
+    <SourcePanel
+      key={h.id + ":" + h.answer_version}
+      history={h}
+      current={current}
+      openSource={openSource}
+      detail={detail}
+    />
+  ) : (
+    <p>Chọn một lượt tra cứu để xem nguồn.</p>
+  );
   const alert = msg && (
     <div className="alert row spread" role="status">
       {msg}
@@ -759,6 +781,7 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
               onClick={async () => {
                 try {
                   await api.logout();
+                  await endSso();
                 } finally {
                   exit();
                 }
@@ -779,6 +802,15 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
                       {m?.tax_types.map((t) => tax[t]).join(", ")} ·{" "}
                       {m?.tax_period} · {m?.client_name}
                     </span>
+                    {m && (
+                      <button
+                        className="history"
+                        disabled={!!busy}
+                        onClick={() => O("documents")}
+                      >
+                        <Files /> Tài liệu
+                      </button>
+                    )}
                     <button
                       className="history"
                       disabled={!!busy}
@@ -1497,6 +1529,9 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
           title={modal === "evidence" ? "Căn cứ pháp lý" : titles[modal]}
         >
           {alert}
+          {modal === "documents" && m && (
+            <Documents key={m.id} matter={m} user={u} />
+          )}
           {modal === "source" && source && detail(source)}
           {modal === "evidence" && evidence}
           {modal === "history" && (
@@ -1723,6 +1758,7 @@ function App({ user: u, exit }: { user: AuthUser; exit: () => void }) {
   );
 }
 const titles: Record<string, string> = {
+  documents: "Tài liệu hồ sơ",
   source: "Căn cứ pháp lý",
   history: "Lịch sử tra cứu",
   submit: "Gửi thẩm định",

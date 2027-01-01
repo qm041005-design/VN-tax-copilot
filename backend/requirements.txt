@@ -14,3 +14,4 @@ rank-bm25==0.2.2
 python-docx>=1.2.0,<2.0
 python-multipart==0.0.37      # nhận tệp tải lên (multipart/form-data)
 pypdf==7.4.2                  # lấy chữ trong PDF khách hàng tải lên
+fastembed==0.9.1
