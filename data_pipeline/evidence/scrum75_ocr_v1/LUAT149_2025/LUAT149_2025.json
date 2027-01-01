@@ -1,0 +1,46 @@
+{
+  "file": "LUAT149_2025.pdf",
+  "sha256": "5c9ee94f7139165174b437e042dcd9385d6d146bcee1fa4889a0f10ef7177183",
+  "engine": "tesseract",
+  "dpi": 250,
+  "mode": "ocr",
+  "unicode_form": "NFC",
+  "total_pages": 2,
+  "processed_pages": 2,
+  "pages_need_review": [
+    1,
+    2
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "source": "tesseract",
+      "chars": 2017,
+      "foreign_chars_fixed": 0,
+      "mean_conf": 93.02,
+      "color_ink_pct": 0.1058,
+      "suspicious_numbers": [],
+      "review_reasons": [
+        "có_con_dấu_hoặc_chữ_ký_màu"
+      ],
+      "needs_review": true,
+      "seconds": 2.3,
+      "text": "Người ký: CONG THONG TIN ĐIỆN TỪ CHÍNH PHU\nEmail: thongtinchinhphu@chinhphu.yn\n` Cơ quan: VAN PHÒNG CHÍNH PHÙ\nCHINHPHII.VNThời gian ký: 12.01.2026 16:09:03 +07:00\n\nVan ban gói dang Cang baØ\\\n\nQUÓC HOI CONG HÒA XA HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc\n\nLuật số: 149/2025/QH15\n\nLUẬT\nSỬA DOI, BO SUNG MỘT SO DIEU\nCUA LUAT THUE GIA TRI GIA TANG\n\nCăn cứ Hiến pháp nước Cộng hòa xã hội chủ nghĩa Việt Nam đã được\nsửa đổi, bồ sung một số điều theo Nghị quyết số 203/2025/QH15;\n\nQuốc hội ban hành Luật Sia đổi, bổ sung một số điều của Luật Thuê giá\ntrị gia tăng số 48/2024/QH15 đã được sửa đối, bề sung một số điều theo Luật số\n90/2023/QH15.\n\nĐiều 1. Sửa đỗi, bố sung một số điều của Luật Thuế giá trị gia tăng\n\n1. Sửa đổi, bd sung một số khoản của Điều 5 như sau:\n\na) Sửa đổi, bd sung khoản 1 như sau:\n\n“1, Sản phẩm cây trồng, rừng trồng, chăn nuôi, thủy sản nuôi trồng, đánh\nbắt chưa chế biến thành các sản phẩm khác hoặc chỉ qua sơ chế thông thường\ncủa tô chức, cá nhân tự sản xuất, đánh bắt bán ra và ở khâu nhập khẩu.\n\nDoanh nghiệp, hợp tác xã, liên hiệp hợp tác xã mua sản phẩm cây trồng,\nrừng trồng, chăn nuôi, thủy sản nuôi trồng, đánh bắt chưa chế biến thành các sản\nphẩm khác hoặc chỉ qua sơ chế thông thường bán cho doanh nghiệp, hợp tác xã,\nliên hiệp hợp tác xã khác thì không phải kê khai, tính nộp thuế giá trị gia tăng\nnhưng được khấu trừ thuế giá trị gia tăng đầu vào.”;\n\nb) Sửa đổi, bổ sung khoản 25 như sau:\n\n“25. Hàng hóa, dịch vụ của hộ, cá nhân sản xuất, kinh doanh có mức\ndoanh thu năm từ 500 triệu đồng trở xuống; tài sản của tổ chức, cá nhân không\nkinh doanh, không phải là người nộp thuế giá trị gia tăng bán ra; hàng dự trữ\nquốc gia do cơ quan dự trữ quốc gia bán ra; các khoản thu phí, lệ phí theo quy\nđịnh của pháp luật về phí và lệ phí.”.\n\n2. Sửa đôi, bd sung khoản 5 Điều 9 như sau:\n\n“5, Phế phẩm, phụ phẩm, phế liệu được thu hồi trong quá trình sản xuất\nthi áp dung mức thuế suất của mặt hàng phế phẩm, phụ phẩm, phế liệu đó.”.\n\n3. Bãi bỏ khoản 3 Điều 12 và điểm c khoản 9 Điều 15."
+    },
+    {
+      "page": 2,
+      "source": "tesseract",
+      "chars": 245,
+      "foreign_chars_fixed": 0,
+      "mean_conf": 89.21,
+      "color_ink_pct": 0.0,
+      "suspicious_numbers": [],
+      "review_reasons": [
+        "trang_cuối_(chữ_ký/con_dấu)"
+      ],
+      "needs_review": true,
+      "seconds": 0.76,
+      "text": "tì WAEai3 nô nel) ;\n\nĐiều 2. Hiệu lực thi hành\nLuật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2026.\n\nLuật này được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam\nkhóa XV, Kỳ họp thw 10 thông qua ngày 11 thang 12 năm 2025.\n\nTỊCH QUÓC HỘI"
+    }
+  ]
+}
