@@ -130,3 +130,6 @@ still is not present in the GitHub artifact, so only the Q1 topic and cited
 provisions—not an unseen prompt wording—are recorded here. See
 [`scrum58_ocr_verification_v1.md`](scrum58_ocr_verification_v1.md) for the
 earlier OCR handoff and [`README.md`](../ocr/README.md) for the OCR catalog.
+For the signed official PDF demo mapping selected during SCRUM-75
+continuation, see
+[`scrum75_signed_official_demo_mapping_v1.md`](scrum75_signed_official_demo_mapping_v1.md).

@@ -66,3 +66,42 @@ Kết quả đối chiếu OCR lượt hai nằm trong
 [`scrum66_ai_review_v1.json`](../evidence/scrum66_ai_review_v1.json).
 Các trang vẫn `pending_human_review`; rà soát OCR này không xác nhận hiệu lực
 pháp lý hay thay thế thẩm định của người có chuyên môn.
+
+## Bổ sung SCRUM-75
+
+Queue xác minh 335 đoạn thiếu trang nguồn nằm trong
+[`scrum75_missing_source_page_queue_v1.csv`](../evidence/scrum75_missing_source_page_queue_v1.csv):
+271 đoạn Nghị định 181 và 64 đoạn Thông tư 69. Các hàng đang
+`pending_duyen_verification`; `source_page` phải được điền sau khi đối chiếu
+bản signed official PDF.
+
+Luật 108/2025/QH15 và Luật 149/2025/QH15 đã được tải từ record chính thức,
+hash và OCR full-document lưu trong
+[`scrum75_official_laws_collection_v1.md`](../evidence/scrum75_official_laws_collection_v1.md).
+Luật 09/2026/QH16 chưa tìm thấy record/PDF chính thức trên Cổng Chính phủ;
+không OCR hoặc giả định nguồn cho đến khi số hiệu được xác nhận lại.
+
+## Bổ sung SCRUM-75 mẫu và chất lượng OCR
+
+Mẫu hỏi đáp chính thức 84703 đã lưu HTML/hash tại
+[`scrum75_qa_84703.html`](../evidence/scrum75_qa_84703.html).
+Văn bản hợp nhất `112/VBHN-VPQH` record 218215 đã tải PDF signed, hash và
+OCR 16 trang.
+
+Các số công văn `11675/BTC-TCT`, `1429/TCT-CS`, `4052/BTC-TCT` chưa có
+record/PDF chính thức xác nhận trên Cổng Chính phủ; chưa thu thập công văn
+PDF chính thức cho đến khi Thanh xác nhận số hiệu và source.
+
+Kiểm tra chất lượng OCR/số trang/điều khoản/bảng biểu cho 108/149/112 nằm trong
+[`scrum75_samples_and_ocr_quality_v1.md`](../evidence/scrum75_samples_and_ocr_quality_v1.md).
+Kết quả visual spot-check gồm bảng thuế trang 8 của 112/VBHN, trang ký cuối
+149/108 và trang ký cuối 112.
+
+## Bổ sung SCRUM-75 evidence register
+
+Evidence register:
+[`scrum75_evidence_register_v1.csv`](../evidence/scrum75_evidence_register_v1.csv).
+Danh sách trang chưa xác minh:
+[`scrum75_unverified_pages_v1.csv`](../evidence/scrum75_unverified_pages_v1.csv).
+Mô tả cách phân loại trang và 335 đoạn thiếu `source_page`:
+[`scrum75_evidence_and_unverified_register_v1.md`](../evidence/scrum75_evidence_and_unverified_register_v1.md).

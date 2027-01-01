@@ -1,0 +1,38 @@
+40
+trình nghiệp vụ, các tiêu chí quản lý và dữ liệu trên hệ thống. Các văn bản, thông
+báo, quyết định hành chính thuế tự động được ký bằng chữ ký số của cơ quan
+quản lý thuế và có giá trị pháp lý như văn bản giấy. Quá trình xử ly được ghi nhận)
+lưu lịch sử trên Hệ thống thông tin quản lý thuế và cho phép người nộp thuế trả
+cứu kiến nghị, phản hồi thông tin và yêu cầu làm rõ các thông tin liên quan.
+
+Điều 36. Bảo dam an toàn thông tin và quản lý rủi ro công nghệ thông tin
+1. Thực hiện quản lý rủi ro công nghệ thông tin trong công tác quản lý thuê
+theo quy định của pháp luật. |
+2. Các Bộ, cơ quan ngang Bộ, cơ quan thuộc Chính phú, chính quyền dia
+phương, các đơn vị có liên quan và cơ quan quản lý thuế có trách nhiệm:
+a) Bảo đảm an toàn, an ninh mạng và bảo mật thông tin người nộp thuế
+trong toàn bộ quá trình xây đựng, triển khai và vận hành Hệ thống thông tin quản
+lý thuế;
+b) Thực hiện quản lý rủi ro công nghệ thông tin trong công tác quản lý thuế;
+c) Bảo đảm đầy đủ quyền lợi, nghĩa vụ của người nộp thuế trong trường
+hợp xảy ra sự cỗ công nghệ, không làm gián đoạn việc thực hiện nghĩa vụ thuế
+của người nộp thuế.
+
+3. Trường hợp phát sinh sự cố kỹ thuật của Hệ thống thông tin quản lý thuế
+khi người nộp thuế thực hiện giao dịch điện tử dẫn đến người nộp thuế không thé
+thực hiện được nghĩa vụ thuế theo đúng thời hạn quy định thì người nộp thuế
+không bị xử phạt vi phạm hành chính về quản lý thuế, không tính tiền chậm nộp
+tiền thuế và không tính vào thời gian giải quyết hồ sơ thuế của cơ quan thuế trong
+thời gian xảy ra sự cố.
+
+4. Chính phủ quy định chỉ tiết Điều này.
+
+Chương VI
+QUYEN, NGHĨA VU; NHIEM VỤ, QUYEN HAN CUA BEN LIEN QUAN
+TRONG QUAN LY THUE
+Điều 37. Quyền và nghĩa vụ của người nộp thuế
+1. Người nộp thuế có các quyền sau:
+a) Được hé trợ, hướng dẫn thực hiện nghĩa vu thuế; cung cấp thông tin, tài
+liệu dé thực hiện nghĩa vụ, quyền lợi về thuế;
+b) Được tra cứu, xem, in và sử dụng chứng từ điện tử mà người nộp thuế
+đã gửi đến Hệ thống thông tin quản lý thuế theo quy định của Luật này và pháp
