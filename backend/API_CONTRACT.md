@@ -359,7 +359,7 @@ Giống `SourceHit`, thêm `content` (nguyên văn đầy đủ), `article_title
 ```json
 { "status": "ok", "database": true, "ai_enabled": true, "version": "0.1.0" }
 ```
-DB lỗi → `"status": "degraded", "database": false`. `ai_enabled` = server đã cấu hình model (không gọi thử model); `false` thì mọi lượt sẽ là hỏi lại / từ chối.
+DB lỗi → `"status": "degraded", "database": false`. `ai_enabled` = server đã cấu hình model và `RESEARCH_AI_ENABLED=true` (không gọi thử model); `false` thì mọi lượt sẽ là hỏi lại / từ chối.
 
 ### 3.13 Phê duyệt – `POST /matters/{id}/history/{history_id}/review` → 200 `HistoryItem`
 
@@ -521,7 +521,7 @@ Người thẩm định xem các bản đang chờ duyệt trong những hồ s�
 
 - Mọi 403 của người đã đăng nhập ghi `access.denied` (ai; `detail.request` = `METHOD path` đầy đủ, `resource_id` chỉ giữ 64 ký tự đầu; `detail.reason` = lý do); quản trị xem ở `GET /audit`.
 - `POST /research` quá `RESEARCH_QUOTA_PER_HOUR` lượt / giờ / người → 429 kèm `Retry-After`.
-- Mỗi lượt tra cứu lưu `provenance` (DAT 03): `request_id`, phiên bản prompt, chính sách guardrails, model, phiên bản từng nguồn đã tìm.
+- Mỗi lượt tra cứu lưu `provenance` (DAT 03): `request_id`, phiên bản prompt, chính sách guardrails, model (`null` khi AI tắt), phiên bản từng nguồn đã tìm.
 
 ### 3.31 Tài liệu khách hàng – `/matters/{id}/documents` (SCRUM-72)
 

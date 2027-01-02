@@ -63,6 +63,7 @@ def test_phe_duyet_ban_nhap_luu_nguoi_duyet_audit_va_word(ai_wired):  # noqa: F8
     assert "ĐÃ ĐƯỢC CHUYÊN GIA PHÊ DUYỆT" in text and "CHƯA ĐƯỢC" not in text
     assert "Người thẩm định: alice" in text and "Nhận xét: Đúng căn cứ" in text
     assert footer == "Đã được chuyên gia thẩm định"
+    assert "Kết quả: Có trích dẫn nguồn" in text and "nháp" not in text.lower()
     # Đã thẩm định thì không duyệt lại / đổi quyết định
     again = client.post(f"/api/v1/matters/{mid}/history/{hid}/review", headers=A, json={"decision": "rejected", "note": "x"})
     assert again.status_code == 409

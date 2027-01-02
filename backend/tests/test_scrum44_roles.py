@@ -85,6 +85,16 @@ def test_xuat_json_ho_so_co_audit_va_chan_tenant_khac(ai_wired):  # noqa: F811
         assert db.query(AuditLog).filter_by(action="matter.export_json", resource_id=mid).count() == 2
 
 
+@pytest.mark.parametrize("flag,on", [("true", True), ("TRUE", True), ("false", False), ("", False)])
+def test_tat_ai_thi_health_va_lich_su_khong_bao_co_model(client, monkeypatch, flag, on):
+    """RESEARCH_AI_ENABLED khác true thì provider không gọi model -> không được ghi là model đã trả lời."""
+    s = Settings(_env_file=None, research_ai_enabled=flag, research_assessor="a:b", research_completion="c:d",
+                 research_ai_model="gpt-x")
+    assert s.ai_enabled is on and s.research_ai_model == ("gpt-x" if on else "")
+    monkeypatch.setattr("app.main.settings", s)
+    assert client.get("/health").json()["ai_enabled"] is on
+
+
 def test_ma_request_va_trang_thai_ai(ai_wired):  # noqa: F811
     client = ai_wired
     r = client.get("/health", headers={"X-Request-ID": "abc12345-req"})

@@ -111,7 +111,6 @@ def health():
         db_ok = True
     except Exception:
         db_ok = False
-    # ai_enabled: server có cấu hình model không (không gọi thử model) -> frontend báo "AI chưa bật" thay vì chờ lỗi.
-    ai_enabled = bool(settings.research_assessor and settings.research_completion)
-    return {"status": "ok" if db_ok else "degraded", "database": db_ok, "ai_enabled": ai_enabled,
+    # ai_enabled: server có cấu hình và bật model không (không gọi thử model) -> frontend báo "AI chưa bật" thay vì chờ lỗi.
+    return {"status": "ok" if db_ok else "degraded", "database": db_ok, "ai_enabled": settings.ai_enabled,
             "version": settings.app_version}

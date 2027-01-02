@@ -201,7 +201,7 @@ def export_research_docx(result, sources, *, title='Ý kiến nghiên cứu thu�
         _line(doc, 'Người thẩm định', f"{_text(review['by'])} - lúc {_text(review['at'])}")
         if review.get('note'):
             _line(doc, banner[2], _text(review['note']))
-    statuses = {'draft': 'Bản nháp có trích dẫn nguồn', 'clarify': 'Cần bổ sung thông tin', 'abstain': 'Chưa đủ căn cứ kết luận'}
+    statuses = {'draft': 'Có trích dẫn nguồn', 'clarify': 'Cần bổ sung thông tin', 'abstain': 'Chưa đủ căn cứ kết luận'}
     _line(doc, 'Kết quả', statuses[result['status']])
     if matter_id:
         _line(doc, 'Hồ sơ', _text(matter_id))

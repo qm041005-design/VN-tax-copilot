@@ -15,6 +15,7 @@ Lưu ý bảo mật:
     KHÔNG ghi mật khẩu thật vào code hay commit file `.env` (đã nằm trong .gitignore).
     Mặc định bên dưới chỉ là mật khẩu dev trùng với docker-compose.yml.
 """
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -68,6 +69,7 @@ class Settings(BaseSettings):
     #   RESEARCH_COMPLETION: complete(messages) -> JSON text | dict                 (hàm gọi model; key/model tự đọc env)
     research_assessor: str = ""
     research_completion: str = ""
+    research_ai_enabled: str = ""  # cùng biến RESEARCH_AI_ENABLED của provider: chỉ "true" mới gọi model
     # KT09 / Q11: kênh xuất báo cáo được phép. "tai_ve" = tải về đọc nội bộ (bản nháp có dấu DỰ THẢO);
     # kênh khác (vd email) = gửi ra ngoài: chỉ bản đã duyệt, người nhận phải có trong allowed_recipients của hồ sơ.
     export_channels: str = "tai_ve,email"
@@ -81,6 +83,17 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         """Chuỗi CORS_ORIGINS -> danh sách origin (bỏ khoảng trắng, bỏ phần tử rỗng)."""
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def ai_enabled(self) -> bool:
+        return bool(self.research_assessor and self.research_completion) and self.research_ai_enabled.lower() == "true"
+
+    @model_validator(mode="after")
+    def _no_model_when_off(self):
+        """AI tắt thì không có model nào trả lời -> lịch sử (DAT 03) không được ghi tên model."""
+        if not self.ai_enabled:
+            self.research_ai_model = ""
+        return self
 
     @property
     def auth_token_map(self) -> dict[str, tuple[str, str, str]]:
