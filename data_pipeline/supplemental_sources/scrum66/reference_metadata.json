@@ -1,0 +1,59 @@
+{
+  "source_kinds": {
+    "normative_document": {
+      "authority_role": "primary_legal_basis",
+      "review": "Xác minh văn bản, điều khoản và kỳ áp dụng của tình huống."
+    },
+    "official_letter": {
+      "authority_role": "case_specific_guidance",
+      "review": "Ghi cơ quan ban hành, đối tượng nhận và nội dung vụ việc; kiểm tra căn cứ pháp lý được viện dẫn."
+    },
+    "official_qa": {
+      "authority_role": "reference_only",
+      "review": "Ghi cơ quan trả lời hoặc đơn vị đăng tải, đối tượng hỏi nếu đã xác minh và giới hạn theo tình huống."
+    },
+    "consolidated_text": {
+      "authority_role": "consolidated_reference",
+      "review": "Ghi cơ quan hợp nhất, các văn bản cấu thành và kiểm tra hiệu lực theo từng văn bản gốc."
+    }
+  },
+  "references": [
+    {
+      "doc_code": "93/VBHN-VPQH",
+      "source_kind": "consolidated_text",
+      "issuer": "Văn phòng Quốc hội",
+      "recipients": null,
+      "audience_status": "not_verified",
+      "applicability_scope": "Tra cứu bản hợp nhất Luật Thuế giá trị gia tăng, đối chiếu khoản 1 Điều 9 cho Q1.",
+      "authority_limit": "Đối chiếu Luật 48/2024/QH15, Luật 90/2025/QH15 và văn bản liên quan theo từng kỳ.",
+      "applicability_status": "reference_scope_recorded",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=215072&pageid=27160",
+      "pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/93-vbhn-vpqh1.pdf",
+      "pdf_sha256": null,
+      "issue_date": "2025-08-22",
+      "effective_date": null,
+      "expiry_date": null,
+      "rights_status": "pending_review_before_enterprise_ingestion",
+      "indexed": false
+    },
+    {
+      "doc_code": "QA-CHINHPHU-84703",
+      "source_kind": "official_qa",
+      "issuer": null,
+      "publisher": "Cổng Thông tin điện tử Chính phủ",
+      "recipients": null,
+      "audience_status": "not_verified",
+      "applicability_scope": "Tham khảo câu hỏi về tiền lương, tiền công từ năm 2026 cho Q3.",
+      "authority_limit": "Nguồn tham khảo theo tình huống. Dẫn khoản 1–2 Điều 29 Luật 109/2025/QH15 làm căn cứ.",
+      "applicability_status": "reference_scope_recorded",
+      "official_url": "https://chinhsachonline.chinhphu.vn/tu-2026-tien-luong-tien-cong-tinh-thue-thu-nhap-ca-nhan-theo-quy-dinh-nao-84703.htm",
+      "pdf_url": null,
+      "pdf_sha256": null,
+      "issue_date": null,
+      "effective_date": null,
+      "expiry_date": null,
+      "rights_status": "pending_review_before_enterprise_ingestion",
+      "indexed": false
+    }
+  ]
+}

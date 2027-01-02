@@ -1,0 +1,34 @@
+{
+  "snapshot_version": "v2.3",
+  "created_at": "2027-01-01T14:23:54.567389+00:00",
+  "base_sha256": "4ac2d7769dfb05e1d448e7951b11dc842d70bd2a24eaaccef5ea6ba6585c8d42",
+  "source_commit": "d427293cab6735e5e84cff21190cbe5ddb8413c8",
+  "source_hashes": {
+    "LUAT90_2025.pages.json": "3822411d8d36b9a01d9fd911ca7c467f05677aafd766e270d3f5b8ac101f655e",
+    "ND181_2025.pages.json": "0f3017a3b040aaaf59a51b68b9bb21fc858973505e2c4bacdeef29439670cc96",
+    "TT69_2025.pages.json": "091cc19d93f3a1431f2e5aff9a1c7d00203be2448fd6144046088937fcd2013b",
+    "ocr_pilot_manifest.json": "83eaf951e054af0035ec2acac99661ccaf13588e065f3f69ec1408eede2e5589",
+    "scrum66_review_queue_v1.csv": "56126e3cae7e2bdb0cb77fd710e688be4400fd39adcd07d72ff84b4220c6c701",
+    "scrum66_ocr_verification_v1.md": "b0ec6adc6c63d81a998a4e1251952ba35d4a1b2345fbe184f6851cf9520bb657",
+    "scrum66_ai_review_v1.json": "e03593cfdf9484b68c0c26d151d747759a01adf3a7d56fb7dab4729dcd79e489"
+  },
+  "law_article_start_pages": [
+    1,
+    16,
+    31,
+    32,
+    33,
+    33,
+    40,
+    53,
+    56,
+    57
+  ],
+  "verified_page_overrides": {
+    "181/2025/NĐ-CP::D17::K4::Pd": 20,
+    "181/2025/NĐ-CP::D17::K4::Pđ": 20,
+    "181/2025/NĐ-CP::D30::K3::Pb": 44,
+    "69/2025/TT-BTC::D8::K0::P0": 4,
+    "69/2025/TT-BTC::D10::K2::Pa": 10
+  }
+}

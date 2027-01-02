@@ -30,7 +30,7 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
             except Exception:
                 pass
 
-    total_ocr_pages = sum(
+    total_ocr_pages = summary.get("source_pdf_pages") or sum(
         raw_pages_map.get(d.get("source_file", ""), d.get("total_pages") or 0)
         for d in docs
         if not legal_metadata.get(d.get("doc_code"), {}).get("source_review")
@@ -38,7 +38,9 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
     total_files = summary.get("total_files", len(docs) + len(failed_docs))
     formats = summary.get("input_files_by_format")
     input_label = (
-        f"- Dữ liệu đầu vào: **{total_files}** tệp ({formats['ocr_json']} OCR JSON và {formats['gazette_txt']} TXT Công báo)"
+        f"- Dữ liệu đầu vào: **{total_files}** tệp ({formats['ocr_json']} OCR JSON và {formats['gazette_txt']} TXT Công báo"
+        + (f", {formats['signed_pdf_transcription']} bản chép PDF ký" if formats.get("signed_pdf_transcription") else "")
+        + ")"
         if formats else f"- Tổng số file OCR đầu vào: **{total_files}**"
     )
 
@@ -55,6 +57,10 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
         f"- Tổng số cảnh báo đoạn (`segment_issues`): **{len(seg_issues)}**",
         f"- Quan hệ văn bản được ghi nhận: **{sum(len(item.get('legal_relations', [])) for item in legal_metadata.values())}**",
         f"- Ghi nhận kỳ áp dụng hoặc chuyển tiếp: **{sum(len(item.get('applicability', [])) for item in legal_metadata.values())}**",
+        *(
+            [f"- Ngoại lệ ngày hiệu lực theo điều khoản: **{sum(len(item.get('effective_date_exceptions', [])) for item in legal_metadata.values())}**"]
+            if "scrum75_missing_page_queue" in summary else []
+        ),
         "",
         "## 2. Độ phủ văn bản / trang / điều khoản",
         "| File nguồn | Số hiệu (`doc_code`) | Loại | Sắc thuế | Trang bắt đầu đoạn đã ghi / Tổng trang PDF | Số đoạn | Số Điều | Ngày hiệu lực | Ngày hết hiệu lực toàn văn |",
@@ -119,12 +125,34 @@ def build_report(snapshot_path: Path, issues_path: Path, raw_dir: Path | None, a
     else:
         lines.append("- **Cảnh báo `segment_issues`:** 0 (0 trùng `stable_id`, 0 nhảy số Điều, 0 OCR chưa xác nhận).")
 
+    if "ocr_follow_up_flags" in summary:
+        lines[-1] = f"- **Cảnh báo cấu trúc đoạn (`segment_issues`):** {len(seg_issues)}."
+        lines.append(
+            f"- Hàng đợi SCRUM-66 còn **{summary['ocr_follow_up_flags']}** tín hiệu đối chiếu OCR. "
+            "Tín hiệu OCR tách riêng với lỗi cấu trúc và số trang đã gắn."
+        )
+    if "scrum75_missing_page_queue" in summary:
+        missing_pages = summary["scrum75_missing_page_queue"]
+        lines.append(
+            f"- Hàng đợi SCRUM-75 có **{missing_pages['total']}** đoạn, "
+            f"còn **{missing_pages['unmapped']}** đoạn chưa có trang bắt đầu. "
+            "Xem phương pháp theo từng mã đoạn ở `page_mapping_v2.3.csv`."
+        )
+        lines.append(
+            f"- SCRUM-75 còn **{summary['scrum75_ocr_review_pages']}** trang có cờ OCR "
+            "ở Luật 108, Luật 149 và văn bản hợp nhất 112."
+        )
+
     for code, metadata in legal_metadata.items():
         source_review = metadata.get("source_review")
         if source_review:
+            methods = (
+                f" Đối chiếu tự động bản OCR theo trang: **{source_review['automatically_mapped_pages']}** đoạn."
+                if "automatically_mapped_pages" in source_review else ""
+            )
             lines.append(
                 f"- `{code}`: đã xác minh trang bắt đầu cho **{source_review['verified_chunk_pages']}** đoạn. "
-                f"Còn **{source_review['unverified_chunk_pages']}** đoạn chưa có số trang PDF."
+                f"Còn **{source_review['unverified_chunk_pages']}** đoạn chưa có số trang PDF.{methods}"
             )
 
     lines.append(f"- **Kiểm tra rác OCR (BOM / số trang lạc):** {len(noise_hits)} lỗi phát hiện." + (f" Mẫu: {noise_hits[:5]}" if noise_hits else ""))

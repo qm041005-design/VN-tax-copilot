@@ -1,0 +1,18 @@
+{
+  "source_commit": "1b7c4c563e78b33de35198b9851adf5db5592fcb",
+  "source_hashes": {
+    "scrum75_evidence_and_unverified_register_v1.md": "115e80bedac2ea5a4a2871c9e0e95cc07527290f2853376ca231e58a0ff92255",
+    "scrum75_evidence_register_v1.csv": "8764f57f07b9af40005b44bcfc3e2943844b9a139aeb1e5ae188a00d50b46836",
+    "scrum75_missing_source_page_queue_v1.csv": "4812d1d241e75d1beff8d1baf58ac0522e242e4c8ab361b4496ea97b0859e7e6",
+    "scrum75_official_laws_collection_v1.md": "25fd1ef09b877ca3fa8ba40a087ee4ef6c2b492085363c50a98246092052eb2f",
+    "scrum75_samples_and_ocr_quality_v1.md": "049ddc60841fe22c98e5653e7262d206f9ab508c5b0dc2ff7f13fadbdf1e4c1f",
+    "scrum75_signed_official_demo_mapping_v1.md": "d668ecbe6a43f31df3c6f1feb9082675cf935128c3f221762ee17b8a95332618",
+    "scrum75_unverified_pages_v1.csv": "028fe41cc2dc7c55a029fe36e1636cc6183bbbc9ae21592d73b9214e4b825400",
+    "scrum75_ocr_v1/LUAT108_2025/LUAT108_2025.json": "d3a3f3a831fe2031c5897607b840365c90f2dc7c573cc9bd166a0797552a2363",
+    "scrum75_ocr_v1/LUAT149_2025/LUAT149_2025.json": "34daa816e4e2e447b4c124c04dbf151068a4fc08bd35f5b218f26ffbebe312d0",
+    "scrum75_ocr_v1/VBHN112_2026/VBHN112_2026.json": "bd88eb80fc227d2ceb2360ab43946d960b43f6c297a1dde00d546f07c4bb117d",
+    "law09_signed_transcription.json": "65ae3ee684ed6418e1e95fc354979adc4647a741d6142ba18d652f8a471cea0b"
+  },
+  "created_at": "2027-01-02T01:05:59+07:00",
+  "qa_archive_sha256": "0e1cfdf05e148630389fbcc916935dbe45b510e797105974b6a3f8a876de86cc"
+}

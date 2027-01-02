@@ -229,3 +229,6 @@ data_pipeline/local_data/snapshots/*
 !data_pipeline/local_data/snapshots/test_cases_*.md
 !data_pipeline/local_data/snapshots/log_nap_*.txt
 !data_pipeline/local_data/snapshots/acceptance_3_questions_*.md
+!data_pipeline/local_data/snapshots/source_register_v2.3.json
+!data_pipeline/local_data/snapshots/checksums_v2.3.txt
+!data_pipeline/local_data/snapshots/page_mapping_v2.3.csv
