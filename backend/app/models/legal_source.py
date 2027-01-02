@@ -19,6 +19,7 @@ from app.core.database import Base
 # Trạng thái hiệu lực (giá trị cột `status` ở cả 2 bảng)
 LEGAL_STATUSES = ("CHUA_XAC_DINH", "CON_HIEU_LUC", "HET_HIEU_LUC", "SUA_DOI_BO_SUNG", "CHUA_CO_HIEU_LUC", "BI_THAY_THE")
 STATUS_UNKNOWN = "CHUA_XAC_DINH"
+STATUS_ACTIVE = "CON_HIEU_LUC"  # chỉ trạng thái này được guardrails đưa vào đánh giá
 # 3 nhóm trạng thái tách bạch (nhóm 5, SCRUM-30): pháp lý = `status`; chất lượng OCR; chuyên gia duyệt
 OCR_QUALITY_STATUSES = ("RAW", "VERIFIED", "NEEDS_REVIEW")
 EXPERT_REVIEW_STATUSES = ("PENDING", "APPROVED", "REJECTED")
@@ -58,6 +59,7 @@ class LegalDocument(Base):
                                                         onupdate=_utcnow_naive)
 
     chunks: Mapped[list["LegalChunk"]] = relationship(back_populates="document")
+    applicability: Mapped[list["LegalApplicability"]] = relationship()
 
 
 class LegalChunk(Base):
@@ -86,6 +88,18 @@ class LegalChunk(Base):
     version: Mapped[str] = mapped_column(String(50), default="1.0")
 
     document: Mapped[LegalDocument] = relationship(back_populates="chunks")
+
+
+class LegalApplicability(Base):
+    """Ngoại lệ "áp dụng từ kỳ tính thuế năm X" sớm hơn ngày hiệu lực chung (legal_metadata.applicability của nhóm 5).
+    Bảng riêng của backend vì 2 bảng trên phải khớp từng cột với nhóm 5."""
+    __tablename__ = "legal_applicability"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    doc_id: Mapped[int] = mapped_column(ForeignKey("legal_documents.id"), index=True)
+    scope: Mapped[str] = mapped_column(Text)                      # vd "Thu nhập từ ... tiền lương ... của cá nhân cư trú"
+    first_tax_year: Mapped[int] = mapped_column(Integer)
+    source_provision: Mapped[str] = mapped_column(String(200))    # vd "Khoản 2 Điều 29"
+    source_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
 
 class LegalDocumentTaxScope(Base):

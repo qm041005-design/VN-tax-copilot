@@ -140,6 +140,52 @@ python -m scripts.import_legal_document --input snapshot_v1.0-scrum39.json --as-
 | Chọn lượt có trích dẫn tới văn bản **đã bị xóa** khỏi kho → Execute | **409** "Nguồn luật được trích dẫn không còn trong kho" |
 | Tạo hồ sơ thử → `DELETE /matters/{id}` → hỏi tiếp trên hồ sơ đó | **409** (hồ sơ đã lưu trữ chỉ được xem) |
 
+### Đăng nhập, 4 vai trò, quản trị (SCRUM-55)
+
+Cần `AUTH_USERS` (có 1 tài khoản `admin`) và `AUTH_SECRET` trong `.env`.
+
+| Làm gì | Đúng khi |
+|---|---|
+| `POST /auth/login` đúng tên + mật khẩu | **200**, có `access_token`, `user.roles` |
+| Sai mật khẩu hoặc tên lạ | **401**, cùng một thông báo |
+| Quản trị `POST /admin/users` tạo nhân viên `researcher` → nhân viên đăng nhập | **200** |
+| Quản trị `PATCH /admin/users/{id}` `{"is_active": false}` → token của nhân viên gọi `/me` | **401** ngay |
+| Nhân viên mở hồ sơ của người khác | **404** → quản trị `PUT /admin/matters/{id}/access/{user}` → **200** |
+| Người thẩm định bấm duyệt bản nháp chưa gửi | **409** "chưa được chuyên viên gửi thẩm định" |
+| Chuyên viên `POST .../history/{id}/submit` → sửa bản đó | submit **200** (`under_review`), sửa **409** |
+| Người tạo / người gửi bản nháp tự bấm duyệt | **403** "Không được tự phê duyệt…" |
+| Người gửi `POST .../history/{id}/withdraw` khi chưa ai duyệt → sửa bản đó | withdraw **200** (`draft`), sửa **201** |
+| Người khác rút lại, hoặc rút bản đã duyệt | **403** / **409** |
+| Người thẩm định `GET /reviews/pending` | **200**, chỉ bản chờ duyệt của hồ sơ được giao, số ở `X-Total-Count` |
+| Chuyên viên hoặc kiểm toán gọi `/reviews/pending` | **403** |
+| Người thẩm định hoặc quản trị tạo hồ sơ / tra cứu | **403** (chỉ chuyên viên) |
+| Người được cấp quyền đọc (chưa có quyền xuất) tải Word / JSON | **403** |
+| Quản trị `PUT .../access/{user}` `{"can_export": true}` → tải Word / JSON | Word **200**, JSON vẫn **403** |
+| Thêm `{"can_export_json": true}` → tải JSON; rồi `{"can_export": false}` → tải Word | JSON **200**; Word **403**, vẫn mở được hồ sơ |
+| Tải Word bản chưa duyệt | **200**, file đóng dấu "DỰ THẢO", chân trang ghi không gửi khách hàng |
+| Quản trị mở `/matters/{id}/history` khi chưa được cấp, hoặc tự cấp quyền / tự thêm vai trò cho mình | **404** / **409** |
+| `POST /auth/logout` → gọi `/me` bằng token cũ | **204**, rồi **401** |
+| Quản trị `GET /audit` | **200**, chỉ có `auth.*`, `user.*`, `access.*` |
+| Quản trị `GET /audit/verify` | **200**, `ok = true` |
+| Chuyên viên gọi `/admin/users` hoặc `/audit` | **403** |
+
+### SSO, xuất PDF / CSV, lưu tìm kiếm, ghi chú, xóa hồ sơ (RFP SEC 01, Q11, KT09, RES 08, DAT 03–05)
+
+| Làm gì | Đúng khi |
+|---|---|
+| Dựng Keycloak của Phúc, đặt `OIDC_ISSUER`, đăng nhập Keycloak (mật khẩu + OTP) → `GET /me` bằng access token | **200**, vai trò theo bảng `users` |
+| Sửa 1 ký tự của access token, hoặc dùng token cũ sau `POST /auth/logout` | **401** |
+| `GET .../export?format=pdf` (chạy bằng Docker) | Bản đã duyệt: **200**, file PDF giống bản Word. Bản chưa duyệt: **409** (Q11 v1.2) |
+| `GET /matters/{id}/export?format=csv` → mở bằng Excel | Tiếng Việt đúng dấu, mỗi lượt một dòng |
+| `?channel=email&recipient=...` với bản chưa duyệt / người nhận lạ / kênh lạ | **409** / **403** / **403** |
+| `PATCH /matters/{id}` `{"allowed_recipients": ["ketoan@abc.vn"]}` → duyệt bản → gửi đúng người nhận | **200**, nhật ký ghi kênh và người nhận |
+| `POST /matters/{id}/saved-searches` → `GET` → dùng `query` gọi `/research` | **201**, **200**, **201** |
+| Thẩm định viên được giao `POST .../history/{hid}/notes`; kiểm toán thử ghi | **201**; **403** |
+| Gọi `/research` quá 60 lần trong 1 giờ | **429** |
+| Kiểm toán thử tạo hồ sơ → quản trị xem `GET /audit?action=access.denied` | Có dòng ghi ai, gọi gì, lý do |
+| Quản trị `DELETE /admin/matters/{id}` khi hồ sơ chưa lưu trữ / đang `legal-hold` / đã lưu trữ | **409** / **409** / **200** |
+| Mở `history[i].provenance` của lượt vừa tra cứu | Có `request_id`, `prompt_version`, `source_snapshot` |
+
 ## Bước 6 – Test tự động
 
 ```powershell
@@ -149,7 +195,7 @@ $env:TEST_DATABASE_URL = "postgresql://vntax_admin:vntax_secret@localhost:5432/v
 python -m pytest -q
 ```
 
-Đúng khi: `113 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `112 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
+Đúng khi: `195 passed` trên PostgreSQL. Không đặt `TEST_DATABASE_URL` thì chạy trên SQLite: `194 passed, 1 skipped` (test migration chỉ chạy trên PostgreSQL).
 Lần đầu chưa có DB test: `docker compose exec db psql -U vntax_admin -d vntax_copilot -c "CREATE DATABASE vntax_test"`.
 ⚠️ **Không** trỏ `TEST_DATABASE_URL` vào `vntax_copilot` – test xóa sạch bảng.
 
@@ -174,7 +220,7 @@ Tắt backend/frontend: `Ctrl+C`. Tắt DB: `docker compose stop`.
 | `No module named 'ai_engine'` hoặc `'app'` | Chưa gõ `$env:PYTHONPATH = ".."`, hoặc không đứng trong thư mục `backend` |
 | `docker compose` báo thiếu `POSTGRES_USER` | Chưa có `.env` ở thư mục gốc → bước 0 |
 | Lỗi kết nối Docker / `dockerDesktopLinuxEngine` | Docker Desktop chưa bật |
-| `column ... does not exist` | DB tạo từ bản cũ → chạy 6 lệnh migration bên dưới |
+| `column ... does not exist` | DB tạo từ bản cũ → chạy các lệnh migration bên dưới |
 
 Migration (từ thư mục gốc, chạy lại nhiều lần vẫn an toàn, không mất dữ liệu):
 ```powershell
@@ -184,4 +230,8 @@ Get-Content backend\migrations\003_research_result.sql | docker compose exec -T 
 Get-Content backend\migrations\004_ocr_and_expert_review_status.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\005_tax_types_and_chunk_expiry.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 Get-Content backend\migrations\006_history_case_facts.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\007_history_review.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\008_history_versions.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\009_audit_hash_chain.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
+Get-Content backend\migrations\010_submit_and_logout.sql | docker compose exec -T db psql -U vntax_admin -d vntax_copilot
 ```

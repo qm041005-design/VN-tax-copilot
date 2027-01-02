@@ -9,7 +9,7 @@ from datetime import datetime, time
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import LegalDocument, LegalChunk, LegalDocumentTaxScope
+from app.models import LegalApplicability, LegalDocument, LegalChunk, LegalDocumentTaxScope
 from app.schemas.ingestion import ImportInput
 from app.services.legal_metadata import date_status
 
@@ -61,6 +61,7 @@ def ingest_legal_document(db: Session, payload: dict) -> ImportReceipt:
     for chunk, row in zip(data.chunks, rows):  # SCRUM-30: trạng thái OCR/duyệt của từng đoạn
         row.ocr_quality_status = chunk.ocr_quality_status or data.document.ocr_quality_status
         row.expert_review_status = "PENDING"
+    db.add_all(LegalApplicability(doc_id=doc.id, **a.model_dump()) for a in data.applicability)
     for tax_type in sorted(set(data.tax_types)):
         db.add(LegalDocumentTaxScope(doc_id=doc.id, tax_type=tax_type))
     db.flush()
