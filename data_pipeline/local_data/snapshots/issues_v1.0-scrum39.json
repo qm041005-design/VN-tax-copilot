@@ -1,0 +1,176 @@
+{
+  "snapshot_version": "v1.0-scrum39",
+  "created_at": "2026-11-29T08:58:41.956884+00:00",
+  "failed_documents": [
+    {
+      "source_file": "TT26_2015.json",
+      "error": "Không trích xuất được điều khoản hợp lệ nào cho văn bản '26/2015/TT-BTC'."
+    }
+  ],
+  "segment_issues": [
+    {
+      "doc_code": "109/2025/QH15",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [4, 5, 6, 7, 11, 12].",
+      "missing_articles": [
+        4,
+        5,
+        6,
+        7,
+        11,
+        12
+      ]
+    },
+    {
+      "doc_code": "48/2024/QH15",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].",
+      "missing_articles": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "doc_code": "67/2025/QH15",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19].",
+      "missing_articles": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "doc_code": "123/2020/NĐ-CP",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53].",
+      "missing_articles": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    {
+      "doc_code": "111/2013/TT-BTC",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [2, 3, 4, 5, 6].",
+      "missing_articles": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "doc_code": "219/2013/TT-BTC",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].",
+      "missing_articles": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "doc_code": "96/2015/TT-BTC",
+      "issue_type": "MISSING_ARTICLE_SEQUENCE",
+      "detail": "Phát hiện thiếu Điều số: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].",
+      "missing_articles": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ]
+}
