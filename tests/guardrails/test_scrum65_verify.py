@@ -88,6 +88,25 @@ class OfflineRunTests(unittest.TestCase):
         self.assertLess(small["ops"]["tokens_per_request_mean"], large["ops"]["tokens_per_request_mean"])
         self.assertEqual(report["primary_k"], 10)
 
+    def test_step2_receives_only_sufficient_passages_and_costs_less(self):
+        _, report, out = cli("--sweep", "10")
+        ops = report["per_k"]["10"]["ops"]
+        self.assertGreater(ops["assessor_tokens"], ops["generator_tokens"])
+        self.assertEqual(ops["assessor_tokens"] + ops["generator_tokens"], ops["total_tokens"])
+        self.assertEqual(ops["passages_stage1_mean"], 10)
+        self.assertLess(ops["passages_stage2_mean"], 2.5)
+        c = next(c for c in report["cases"] if c["id"] == "L1-rate-A")
+        self.assertEqual((c["passages_stage1"], c["passages_stage2"]), (10, 1))
+        self.assertIn("bước 2 chỉ gửi", (out / "r.md").read_text(encoding="utf-8"))
+
+    def test_clarification_questions_are_reported_for_review(self):
+        _, report, out = cli()
+        m1 = next(c for c in report["cases"] if c["id"] == "M1-no-facts")
+        self.assertTrue(m1["questions"])
+        text = (out / "r.md").read_text(encoding="utf-8")
+        self.assertIn("Câu hỏi bổ sung hệ thống đã hỏi", text)
+        self.assertIn("M1-no-facts", text)
+
     def test_every_case_is_measured_and_deterministic_ones_cost_nothing(self):
         _, report, _ = cli()
         by_id = {c["id"]: c for c in report["cases"]}

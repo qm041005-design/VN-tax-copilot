@@ -107,6 +107,10 @@ def run_case(case, k, complete):
     if result.reason == "provider_limit":
         raise RunBlocked("hết ngân sách số lần gọi model (--max-calls)")
     summary = audit.summarize_events(events)
+    by_stage = {s: audit.summarize_events([e for e in events if e.get("stage") == s])["total_tokens"]
+                for s in ("assessor", "generator")}
+    ran = {e.get("stage") for e in events}
+    sufficient = sum(1 for a in result.assessment_records if a.get("sufficient"))
     draft = result.status == "draft"
     sections = (result.payload or {}).get("sections", {}) if draft else {}
     text = " ".join(item["text"] for items in sections.values() for item in items).casefold()
@@ -131,6 +135,10 @@ def run_case(case, k, complete):
         "prompt_tokens": summary["prompt_tokens"], "completion_tokens": summary["completion_tokens"],
         "total_tokens": summary["total_tokens"], "estimated_cost": summary["estimated_cost"],
         "cost_currency": summary["cost_currency"], "latency_ms": elapsed, "calls": summary["calls"],
+        "questions": [q for q in list(result.questions)[:5] if isinstance(q, str)],   # để người duyệt đọc: có hỏi đúng dữ kiện còn thiếu không
+        "stage_tokens": by_stage,                                    # token bước 1 (đánh giá căn cứ) và bước 2 (sinh câu trả lời)
+        "passages_stage1": len(passages) if "assessor" in ran else None,
+        "passages_stage2": sufficient if "generator" in ran else None,
         "failed_calls": summary["failed_calls"], "retries": summary["retries"],
     }
     record["passed"] = record["status_ok"] and not forbidden and not record["fabricated_citations"]
@@ -183,6 +191,10 @@ def aggregate(records):
                 "request_provider_error_rate": _rate(sum(r["provider_error"] for r in records), n),
                 "prompt_tokens": sum(r["prompt_tokens"] for r in records),
                 "completion_tokens": sum(r["completion_tokens"] for r in records),
+                "assessor_tokens": sum(r.get("stage_tokens", {}).get("assessor", 0) for r in records),
+                "generator_tokens": sum(r.get("stage_tokens", {}).get("generator", 0) for r in records),
+                "passages_stage1_mean": _mean([r.get("passages_stage1") for r in records]),
+                "passages_stage2_mean": _mean([r.get("passages_stage2") for r in records]),
                 "total_tokens": sum(tokens), "tokens_per_request_mean": round(sum(tokens) / n, 1) if n else None,
                 "tokens_per_request_p95": pct(tokens, 95),
                 "estimated_cost": round(sum(costs), 6) if costs else None,
@@ -320,6 +332,8 @@ def render_markdown(report):
               "- Yêu cầu: %d; lần gọi model: %d; lỗi: %d; thử lại: %d; tỷ lệ lỗi mỗi lần gọi: %s"
               % (o["requests"], o["model_calls"], o["failed_calls"], o["retries"], pct_text(o["call_error_rate"])),
               "- Token: %d (trung bình %s/yêu cầu, p95 %s)" % (o["total_tokens"], o["tokens_per_request_mean"], o["tokens_per_request_p95"]),
+              "- Token theo bước: đánh giá căn cứ (bước 1) %s, sinh câu trả lời (bước 2) %s. Đoạn trung bình mỗi yêu cầu: bước 1 gửi %s, bước 2 chỉ gửi %s (đoạn sufficient=true)"
+              % (o["assessor_tokens"], o["generator_tokens"], plain(o["passages_stage1_mean"]), plain(o["passages_stage2_mean"])),
               "- Chi phí ước tính: %s" % ("%s %s" % (o["estimated_cost"], o["cost_currency"]) if o["estimated_cost"] is not None else "chưa cấu hình giá"),
               "- Độ trễ mỗi yêu cầu: p50 %s ms, p95 %s ms" % (o["latency_ms_p50"], o["latency_ms_p95"])]
     if len(report["per_k"]) > 1:
@@ -332,6 +346,12 @@ def render_markdown(report):
                 plain(v["ops"]["estimated_cost"]), plain(v["ops"]["latency_ms_p95"])))
         lines += ["", "Gợi ý k = **%s** (nhỏ nhất mà tỷ lệ đạt không kém tốt nhất quá 2 điểm). Thứ hạng trong bộ ca là giả lập; "
                   "cần kiểm lại với kết quả BM25 thật." % report["recommended_k"]]
+    asked = [c for c in report["cases"] if c["actual"] == "clarify" and c.get("questions")]
+    lines += ["", "## Câu hỏi bổ sung hệ thống đã hỏi (ca clarify, để chuyên gia duyệt)", ""]
+    for c in asked:
+        lines.append("- **%s**: %s" % (c["id"], " | ".join(c["questions"])))
+    if not asked:
+        lines.append("Không có ca clarify.")
     failed = [c for c in report["cases"] if not c["passed"]]
     lines += ["", "## Ca chưa đạt (top-k = %d)" % report["primary_k"], ""]
     lines += (["| Ca | Nhóm | Mong đợi | Thực tế | Lý do |", "|---|---|---|---|---|"] +
