@@ -19,7 +19,9 @@ Chỉ sufficient=true cho đoạn thực sự hỗ trợ toàn bộ nhận đị
 thiếu dữ kiện, hiệu lực chưa rõ hoặc xung đột chưa giải quyết thì false hoặc null.
 Trả đúng JSON: {"context_complete":true,"query_supported":true,"conflicts_resolved":true,
 "assessments":[{"passage_id":"ID nguyên bản","sufficient":true,"reason_code":"sufficient"}]}.
-Giữ đủ mỗi ID một lần, không thêm ID/khóa/tự phê duyệt/URL/nội dung giải thích.
+Mỗi ID tối đa một lần, không thêm ID/khóa/tự phê duyệt/URL/nội dung giải thích.
+Bắt buộc liệt kê đoạn có sufficient=true và đoạn liên quan đến xung đột hoặc hiệu lực chưa rõ; được bỏ qua
+đoạn rõ ràng không liên quan (đoạn bỏ qua coi là chưa đánh giá, không được dùng làm căn cứ). Liệt kê ít nhất một đoạn.
 reason_code: sufficient/irrelevant/temporal_unknown/conflict/missing_facts/unsupported/not_assessed.
 Các cờ tổng chỉ true khi toàn bộ câu hỏi có đủ dữ kiện/căn cứ và mọi xung đột đã giải quyết.
 Nếu chưa chắc, không đặt true. Chỉ JSON, không Markdown hoặc chuỗi suy luận.'''
@@ -55,7 +57,8 @@ def make_assessor(completion):
         if any(type(response[k]) is not bool for k in flags):
             raise SafeProviderError("provider_invalid_output")
         entries = response["assessments"]
-        if not isinstance(entries, list) or len(entries) != len(ids):
+        # SCRUM-65: GPT hay chỉ trả các đoạn liên quan (vd 3/10). Chấp nhận một phần; đoạn không trả về = chưa đánh giá.
+        if not isinstance(entries, list) or not 1 <= len(entries) <= len(ids):
             raise SafeProviderError("provider_invalid_output")
         seen, results = set(), []
         for item in entries:
@@ -75,6 +78,9 @@ def make_assessor(completion):
             elif not response["query_supported"]:
                 sufficient, code = False, "unsupported"
             results.append(EvidenceAssessment(pid, sufficient, code))
+        # Đoạn không được đánh giá không bao giờ là căn cứ (decide_abstention chỉ nhận sufficient is True),
+        # nhưng vẫn ghi vào hồ sơ đánh giá để kiểm toán thấy rõ.
+        results.extend(EvidenceAssessment(pid, None, "not_assessed") for pid in ids if pid not in seen)
         return results
     return assess
 
