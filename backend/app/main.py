@@ -57,7 +57,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=False,  # không dùng cookie
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     # Authorization: Bearer <token> (xem core/security.py). Thiếu ở đây thì trình duyệt chặn preflight.
     allow_headers=["Content-Type", "Authorization", "X-Request-ID"],
     # Mặc định JS cross-origin KHÔNG đọc được các header này: X-Total-Count để phân trang lịch sử,
