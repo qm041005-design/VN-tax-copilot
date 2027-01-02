@@ -49,3 +49,10 @@
 
 - **Lưu ý quan trọng:** Các Thông tư cũ (`219/2013/TT-BTC`, `26/2015/TT-BTC`, `78/2014/TT-BTC`, `96/2015/TT-BTC`, `111/2013/TT-BTC`) hiện vẫn để `expiry_date = null` theo thỏa thuận bản pilot, cần điền ngày hết hiệu lực và quan hệ `amends_doc_code`/`replaces_doc_code` trước đợt demo có AI.
 - Quyền sử dụng dữ liệu và phạm vi áp dụng sản xuất (`rights and applicability review`) vẫn ở trạng thái chờ duyệt (`pending_rights_and_applicability_review`).
+## Bổ sung đối chiếu nạp backend & lưu ý khi demo (v2.0-scrum49)
+- **Kết quả nạp backend importer:** Đã kiểm tra nạp trên `snapshot_v2.0-scrum49.json` (commit `7ebe615`, ngày `2026-12-09 22:43 +0700`, xem bằng chứng `log_nap_v2.0.txt`).
+- **Trường `expiry_date`:** Hiện để `null` (**chưa xác định**) trên cả 10 văn bản, bao gồm các Thông tư cũ (`111/2013/TT-BTC`, `219/2013/TT-BTC`, `26/2015/TT-BTC`, `78/2014/TT-BTC`, `96/2015/TT-BTC`).
+- **Các đoạn có lỗi OCR/công thức chưa đối chiếu (ngoài 8 đoạn chính của 10 ca test, cần lưu ý nếu bị hỏi khi demo):**
+  - `67/2025/QH15` — Điều 13 (lỗi dấu OCR: `"Ap dung thué suat 10%"`) — **chưa đối chiếu/chưa sửa OCR**.
+  - `67/2025/QH15` — Điều 7 (phần công thức) — **chưa đối chiếu/chưa sửa OCR**.
+  - `219/2013/TT-BTC` — Điều 12 (phần công thức khấu trừ) — **chưa đối chiếu/chưa sửa OCR**.

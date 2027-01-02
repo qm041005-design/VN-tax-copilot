@@ -13,7 +13,6 @@ import hashlib
 
 from ai_engine.providers.audit import audit_scope, summarize_events
 from ai_engine.guardrails.llm_assessor import PROMPT as ASSESSOR_PROMPT
-from ai_engine.synthesis.prompt_templates import PROMPT_VERSION
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -23,9 +22,11 @@ from app.core.security import CurrentUser, get_current_user
 from app.schemas.matter import HistoryCreate, HistoryOut
 from app.schemas.source import ResearchRequest, ResearchResponse
 from app.services import matter_service, source_service
-from app.services.guarded_research_service import research_from_rows
+from app.services.guarded_research_service import exception_notes, research_from_rows, unresolved_sources
 from ai_engine.guardrails import redact_text, to_contract
 from ai_engine.synthesis.backend_adapter import make_guarded_generator
+from ai_engine.synthesis.prompt_templates import PROMPT_VERSION
+from app.core.request_context import current_request_id
 from app.core.config import settings
 
 
@@ -50,6 +51,7 @@ def research_callbacks():
 
 router = APIRouter(prefix="/research", tags=["Research (Tra cứu)"])
 
+POLICY_VERSION = "SCRUM-32-v1"
 NO_SOURCE = "Không tìm thấy căn cứ pháp lý phù hợp – hệ thống không đưa ra câu trả lời."
 
 
@@ -58,10 +60,15 @@ NO_SOURCE = "Không tìm thấy căn cứ pháp lý phù hợp – hệ thống 
 def research(data: ResearchRequest, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user),
              callbacks=Depends(research_callbacks)):
     matter = _get_writable_or_error(db, user, data.matter_id)
+    quota = settings.research_quota_per_hour
+    if quota and matter_service.research_count_last_hour(db, user) >= quota:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Đã dùng hết {quota} lượt tra cứu trong 1 giờ, thử lại sau",
+                            headers={"Retry-After": "600"})
     period = data.tax_period or matter.tax_period
     try:
         rows = source_service.search(db, data.question, data.doc_type, data.research_as_of, data.limit,
-                                     tax_type=data.tax_type.value if data.tax_type else None, tax_period=period)
+                                     tax_type=data.tax_type.value if data.tax_type else None, tax_period=period,
+                                     facts=data.material_facts)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     hits = [source_service.to_hit(c) for c, _ in rows]
@@ -75,6 +82,12 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
     warnings.append("Nguồn tìm thấy chưa xác minh đầy đủ hiệu lực, chuyển tiếp và khả năng áp dụng.")
     if data.tax_type:
         warnings.append("Bộ lọc sắc thuế chỉ tìm văn bản đã được gán nhãn; nguồn chưa phân loại bị loại.")
+    warnings += exception_notes(data.question, rows, tax_period=period, material_facts=data.material_facts)
+    unresolved = unresolved_sources(rows, question=data.question, tax_period=period, material_facts=data.material_facts,
+                                    as_of=data.research_as_of) if result.status != "draft" else []
+    if unresolved:
+        warnings.append(f"Chưa xác định được hiệu lực trong kỳ {period or 'tra cứu'} nên chưa đánh giá: "
+                        + "; ".join(unresolved) + ". Thử chọn kỳ theo tháng/quý hoặc chuyển chuyên gia.")
     # Preserve candidate references in history for existing UI when no answer exists.
     # Once there is an answer, only keep its validated citation IDs.
     cited = [h for h in hits if h.source_id in result.citation_ids] if result.status == "draft" else hits
@@ -89,7 +102,10 @@ def research(data: ResearchRequest, db: Session = Depends(get_db), user: Current
         citations=[h.model_dump(include={"source_id", "title", "legal_identifier", "dieu", "khoan", "diem", "url"})
                    for h in cited],
         warnings=warnings, research_result=contract,
-    ), guardrail_audit={"policy_version": "SCRUM-32-v1", "status": result.status, "reason": result.reason,
+    ), provenance={"request_id": current_request_id.get(), "prompt_version": PROMPT_VERSION,
+                    "policy_version": POLICY_VERSION, "model": (settings.research_ai_model or None) if generate else None,
+                    "source_snapshot": [f"{c.id}@{c.version}" for c, _ in rows]},
+       guardrail_audit={"policy_version": POLICY_VERSION, "status": result.status, "reason": result.reason,
                        "assessment_records": list(result.assessment_records),
                        "generator_prompt_version": PROMPT_VERSION,
                        "assessor_prompt_sha256": hashlib.sha256(ASSESSOR_PROMPT.encode()).hexdigest(),

@@ -18,7 +18,7 @@ def _preflight(client, method: str, origin: str = ORIGIN, path: str = "/api/v1/m
 
 
 def test_preflight_from_frontend_is_allowed(client):
-    for method in ("POST", "PATCH", "DELETE", "GET"):
+    for method in ("POST", "PUT", "PATCH", "DELETE", "GET"):
         r = _preflight(client, method)
         assert r.status_code == 200, f"preflight {method} phải 200, nhận {r.status_code}"
         assert r.headers["access-control-allow-origin"] == ORIGIN

@@ -20,16 +20,22 @@ SITUATIONAL = "situational"
 _LEGAL_REF = re.compile(
     r"(?<!\w)(?:điều|khoản|điểm)\s+\d+[a-zđ]?(?!\w)"
     r"|(?<!\w)\d{1,4}/\d{4}/[a-zđ0-9][a-zđ0-9-]*(?!\w)"
-    r"|(?<!\w)\d{1,4}/\d{4}/(?:tt|nđ|nq|qđ)-[a-zđ0-9-]+(?!\w)",
+    r"|(?<!\w)\d{1,4}/\d{4}/(?:tt|nđ|nq|qđ)-[a-zđ0-9-]+(?!\w)"
+    # Dạng rút gọn có từ khóa văn bản: "Luật 109/2025", "Nghị định số 70/2025" (không khớp ngày/tháng như "3/2025").
+    r"|(?<!\w)(?:bộ luật|luật|nghị định|thông tư|nghị quyết)\s+(?:số\s+)?\d{1,4}/\d{4}(?![/\w])",
     re.I,
 )
 
 # Dấu hiệu tình huống cụ thể: có chủ thể/giả định/hồ sơ => cần dữ kiện, không phải tra cứu thuần túy.
 _SITUATIONAL_MARKERS = (
     "tôi", "chúng tôi", "của tôi", "công ty", "doanh nghiệp tôi", "khách hàng", "đơn vị tôi",
-    "trường hợp", "tình huống", "giả sử", "nếu ", "hợp đồng", "hóa đơn số",
-    "có được", "có phải", "có nên", "có bị", "phải nộp", "được khấu trừ", "áp dụng cho",
-    "tính thuế", "tính giúp", "xác định giúp", "ông ", "bà ",
+    # "trường hợp nào"/"tình huống nào" là cách hỏi tra cứu quen thuộc; chỉ cụm trỏ vào tình huống cụ thể mới tính.
+    "trường hợp này", "trường hợp sau", "trường hợp của", "trường hợp cụ thể", "trường hợp dưới đây",
+    "tình huống này", "tình huống sau", "tình huống của", "tình huống cụ thể", "tình huống dưới đây",
+    "giả sử", "nếu ", "hợp đồng", "hóa đơn số",
+    "có được", "có phải", "có nên", "có bị", "phải nộp", "được khấu trừ",
+    # Chỉ các mệnh lệnh tính toán. "áp dụng cho kỳ nào" và "kỳ tính thuế" là cách hỏi tra cứu quen thuộc.
+    "hãy tính", "tính thuế cho", "tính giúp", "tính hộ", "tính số thuế", "xác định giúp", "ông ", "bà ",
 )
 _AMOUNT = re.compile(r"\d[\d.,]*\s*(?:triệu|tỷ|nghìn|ngàn|đồng|vnd|usd)\b", re.I)
 _DATE = re.compile(r"\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b")
