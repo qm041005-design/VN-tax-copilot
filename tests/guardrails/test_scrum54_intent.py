@@ -11,6 +11,10 @@ LOOKUPS = [
     "Khoản 2 Điều 9 Nghị định 70/2025/NĐ-CP sửa đổi nội dung nào?",
     "Điều 4 Luật 99/2099/QH99 cho phép giảm thuế đối với trường hợp nào?",      # "trường hợp nào" là câu hỏi tra cứu
     "Những tình huống nào được miễn thuế theo Điều 6 Luật 99/2099/QH99?",
+    "Luật 109/2025/QH15 có hiệu lực từ ngày nào và áp dụng cho kỳ tính thuế nào?",   # câu hỏi hiệu lực/kỳ áp dụng
+    "Hiệu lực và kỳ áp dụng của Luật 109/2025 như thế nào?",                          # số hiệu rút gọn
+    "Nghị định số 70/2025 có hiệu lực từ ngày nào?",
+    "Kỳ tính thuế năm theo Điều 8 Luật 109/2025/QH15 được xác định thế nào?",
 ]
 SITUATIONALS = [
     "Thuế suất GTGT của hàng hóa là bao nhiêu?",                          # không nêu điều khoản
@@ -19,6 +23,9 @@ SITUATIONALS = [
     "Nếu hợp đồng ký ngày 15/03/2026 thì Điều 9 Luật 48/2024/QH15 có áp dụng không?",  # giả định + ngày
     "Theo Điều 9, khách hàng của chúng tôi có được khấu trừ không?",
     "Điều 9 Luật 48/2024/QH15: tôi, với tư cách cá nhân, có phải nộp thuế không?",  # dấu câu
+    "Hãy tính thuế cho lô hàng theo Điều 3 Luật 99/2099/QH99",
+    "Doanh thu tháng 3/2025 của tôi chịu thuế theo Luật 109/2025 thế nào?",           # "3/2025" là tháng, không phải số hiệu
+    "Hiệu lực của Luật thuế mới ra sao, áp dụng cho tôi từ kỳ nào?",
     "Trong trường hợp này, Điều 4 Luật 99/2099/QH99 áp dụng thế nào?",      # trỏ vào một trường hợp cụ thể
     "Với tình huống sau, Điều 4 Luật 99/2099/QH99 có giảm thuế không?",
     "",
